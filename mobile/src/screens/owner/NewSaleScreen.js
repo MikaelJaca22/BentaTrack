@@ -58,6 +58,20 @@ export default function NewSaleScreen() {
     );
   }, [products, search]);
 
+  const groupedProducts = useMemo(() => {
+    const groups = new Map();
+    for (const p of filtered) {
+      const category = p.category?.trim() || 'Uncategorized';
+      if (!groups.has(category)) groups.set(category, []);
+      groups.get(category).push(p);
+    }
+    return [...groups.entries()].sort(([a], [b]) => {
+      if (a === 'Uncategorized') return 1;
+      if (b === 'Uncategorized') return -1;
+      return a.localeCompare(b);
+    });
+  }, [filtered]);
+
   const cartQty = (id) => cart.find((c) => c.product.id === id)?.quantity || 0;
 
   function addToCart(p) {
@@ -217,25 +231,37 @@ export default function NewSaleScreen() {
                     <Text className="text-xs text-gray500 mt-1">Add products from the Stock screen.</Text>
                   </View>
                 ) : (
-                  <View className="gap-2">
-                    {filtered.map((p) => (
-                      <View key={String(p.id)} className="flex-row items-center justify-between bg-white border border-gray200 rounded-xl p-3">
-                        <View className="flex-row items-center flex-1 pr-2 gap-3">
-                          <ProductImage src={p.imageUrl} alt={p.name} size={44} iconSize={16} />
-                          <View className="flex-1">
-                            <Text className="text-sm font-medium text-ink" numberOfLines={1}>{p.name}</Text>
-                            <Text className="text-xs text-gray500">
-                              {formatMoney(p.price)} · {p.stockQty} in stock
-                            </Text>
-                          </View>
+                  <View className="gap-4">
+                    {groupedProducts.map(([category, items]) => (
+                      <View key={category}>
+                        <View className="flex-row items-baseline justify-between mb-2">
+                          <Text className="text-sm font-semibold text-ink">{category}</Text>
+                          <Text className="text-xs text-gray500">
+                            {items.length} {items.length === 1 ? 'item' : 'items'}
+                          </Text>
                         </View>
-                        <Pressable
-                          onPress={() => addToCart(p)}
-                          disabled={p.stockQty <= 0 || cartQty(p.id) >= p.stockQty}
-                          className={`p-2.5 rounded-lg bg-black ${p.stockQty <= 0 || cartQty(p.id) >= p.stockQty ? 'opacity-40' : ''}`}
-                        >
-                          <Plus size={16} color="#FFFFFF" />
-                        </Pressable>
+                        <View className="gap-2">
+                          {items.map((p) => (
+                            <View key={String(p.id)} className="flex-row items-center justify-between bg-white border border-gray200 rounded-xl p-3">
+                              <View className="flex-row items-center flex-1 pr-2 gap-3">
+                                <ProductImage src={p.imageUrl} alt={p.name} size={44} iconSize={16} />
+                                <View className="flex-1">
+                                  <Text className="text-sm font-medium text-ink" numberOfLines={1}>{p.name}</Text>
+                                  <Text className="text-xs text-gray500">
+                                    {formatMoney(p.price)} · {p.stockQty} in stock
+                                  </Text>
+                                </View>
+                              </View>
+                              <Pressable
+                                onPress={() => addToCart(p)}
+                                disabled={p.stockQty <= 0 || cartQty(p.id) >= p.stockQty}
+                                className={`p-2.5 rounded-lg bg-black ${p.stockQty <= 0 || cartQty(p.id) >= p.stockQty ? 'opacity-40' : ''}`}
+                              >
+                                <Plus size={16} color="#FFFFFF" />
+                              </Pressable>
+                            </View>
+                          ))}
+                        </View>
                       </View>
                     ))}
                   </View>

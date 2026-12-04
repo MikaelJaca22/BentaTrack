@@ -138,7 +138,7 @@ The empty-by-default rule is not weakened by an opt-in developer script that onl
 npm run seed                    # creates dev accounts + a 32-item product catalogue
 ```
 
-It creates (or reuses) two accounts — store owner `kaeljaca` (password `kael1234`) and supplier `jasmine` (password `jasmine1234`) — links the supplier to the owner, and inserts 32 catalogue products (brand + name, e.g. "NESTEA Apple") with preset price and cost values, 50 units of stock, a reorder level of 10 and their generated product photo. It is idempotent: existing usernames and product names are skipped rather than duplicated, and existing catalogue rows from older databases get their `image_url` backfilled. It takes no username argument and does not validate against the product zod schema (values are inserted directly).
+It creates (or reuses) two accounts — store owner `kaeljaca` (password `kael1234`) and supplier `jasmine` (password `jasmine1234`) — links the supplier to the owner, and inserts 32 catalogue products (brand + name, e.g. "NESTEA Apple") with preset price and cost values, product-type categories (Iced Tea, Coffee, Creamer, Milk, Chocolate Drink, Condiments, Seasoning, Soup Mixes, Breading Mixes), 50 units of stock, a reorder level of 10 and their generated product photo. It is idempotent: existing usernames and product names are skipped rather than duplicated, and existing catalogue rows from older databases get their `image_url` and legacy brand-based category backfilled. It takes no username argument and does not validate against the product zod schema (values are inserted directly).
 
 ### Product photos
 

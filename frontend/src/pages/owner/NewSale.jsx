@@ -63,6 +63,20 @@ export default function NewSale() {
     );
   }, [products, search]);
 
+  const groupedProducts = useMemo(() => {
+    const groups = new Map();
+    for (const p of filtered) {
+      const category = p.category?.trim() || 'Uncategorized';
+      if (!groups.has(category)) groups.set(category, []);
+      groups.get(category).push(p);
+    }
+    return [...groups.entries()].sort(([a], [b]) => {
+      if (a === 'Uncategorized') return 1;
+      if (b === 'Uncategorized') return -1;
+      return a.localeCompare(b);
+    });
+  }, [filtered]);
+
   const cartQty = (id) => cart.find((c) => c.product.id === id)?.quantity || 0;
 
   function addToCart(p) {
@@ -254,38 +268,50 @@ export default function NewSale() {
               hint="Type a product name. Add products from the Products screen first."
             />
           ) : (
-            <div className="grid sm:grid-cols-2 gap-2">
-              {filtered.map((p) => (
-                <div
-                  key={p.id}
-                  className="bg-white border border-gray200 rounded-xl p-3 flex items-center justify-between gap-2"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <ProductImage
-                      src={p.imageUrl}
-                      alt={p.name}
-                      className="w-12 h-12 shrink-0"
-                      iconSize={16}
-                    />
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-black truncate">{p.name}</p>
-                      <p className="text-xs text-black">
-                        {formatMoney(p.price)} · {p.stockQty} in stock
-                        {p.productCode ? ` · ${p.productCode}` : ''}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => addToCart(p)}
-                    disabled={p.stockQty <= 0 || cartQty(p.id) >= p.stockQty}
-                    aria-label={`Add ${p.name}`}
-                    className="group relative p-2.5 rounded-lg bg-white text-black disabled:opacity-40 touch-target shrink-0"
-                  >
-                    <span className="group-hover:scale-110 inline-flex h-6 w-6 items-center justify-center rounded-md bg-black">
-                      <SquarePlus size={14} strokeWidth={1.5} className="text-white" />
+            <div className="space-y-4">
+              {groupedProducts.map(([category, items]) => (
+                <section key={category}>
+                  <div className="mb-2 flex items-baseline justify-between">
+                    <h3 className="text-sm font-semibold text-black">{category}</h3>
+                    <span className="text-xs text-black">
+                      {items.length} {items.length === 1 ? 'item' : 'items'}
                     </span>
-                  </button>
-                </div>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-2">
+                    {items.map((p) => (
+                      <div
+                        key={p.id}
+                        className="bg-white border border-gray200 rounded-xl p-3 flex items-center justify-between gap-2"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <ProductImage
+                            src={p.imageUrl}
+                            alt={p.name}
+                            className="w-12 h-12 shrink-0"
+                            iconSize={16}
+                          />
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-black truncate">{p.name}</p>
+                            <p className="text-xs text-black">
+                              {formatMoney(p.price)} · {p.stockQty} in stock
+                              {p.productCode ? ` · ${p.productCode}` : ''}
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => addToCart(p)}
+                          disabled={p.stockQty <= 0 || cartQty(p.id) >= p.stockQty}
+                          aria-label={`Add ${p.name}`}
+                          className="group relative p-2.5 rounded-lg bg-white text-black disabled:opacity-40 touch-target shrink-0"
+                        >
+                          <span className="group-hover:scale-110 inline-flex h-6 w-6 items-center justify-center rounded-md bg-black">
+                            <SquarePlus size={14} strokeWidth={1.5} className="text-white" />
+                          </span>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </section>
               ))}
             </div>
           )}
