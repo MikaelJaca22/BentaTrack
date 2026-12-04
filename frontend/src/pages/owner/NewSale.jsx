@@ -294,7 +294,6 @@ export default function NewSale() {
             cart={cart}
             total={grandTotal}
             onReview={() => setStep('review')}
-            onMore={() => toast.info('Keep adding items')}
           />
         </div>
       )}
@@ -436,7 +435,7 @@ export default function NewSale() {
   );
 }
 
-function CartBar({ cart, total, onReview, onMore }) {
+function CartBar({ cart, total, onReview }) {
   return (
     <div className="sticky bottom-20 md:bottom-4 bg-white border border-gray200 rounded-xl p-3 flex items-center justify-between gap-3">
       <div className="text-sm">
@@ -444,9 +443,6 @@ function CartBar({ cart, total, onReview, onMore }) {
         <span className="font-bold text-black">{formatMoney(total)}</span>
       </div>
       <div className="flex gap-2">
-        <Button variant="ghost" onClick={onMore}>
-          More Items
-        </Button>
         <Button onClick={onReview} disabled={cart.length === 0}>
           Review Cart
         </Button>
