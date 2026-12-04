@@ -240,7 +240,7 @@ export default function NewSale() {
               autoFocus
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by product name or code"
+              placeholder="Search by product name"
               className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-gray300 text-sm focus:outline-none focus:ring-2 focus:ring-black"
             />
           </div>
@@ -251,7 +251,7 @@ export default function NewSale() {
             <EmptyState
               icon={Search}
               title="No products found"
-              hint="Type a product name or code. Add products from the Products screen first."
+              hint="Type a product name. Add products from the Products screen first."
             />
           ) : (
             <div className="grid sm:grid-cols-2 gap-2">

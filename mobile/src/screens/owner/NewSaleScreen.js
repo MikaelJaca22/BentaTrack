@@ -203,7 +203,7 @@ export default function NewSaleScreen() {
                   <TextInput
                     value={search}
                     onChangeText={setSearch}
-                    placeholder="Search product name or code"
+                    placeholder="Search product name"
                     className="flex-1 ml-2 py-3 text-sm text-ink"
                   />
                 </View>
