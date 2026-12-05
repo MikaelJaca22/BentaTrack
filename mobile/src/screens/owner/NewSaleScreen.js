@@ -305,11 +305,11 @@ export default function NewSaleScreen() {
                           </View>
                           <View className="flex-row items-center justify-between mt-2">
                             <View className="flex-row items-center gap-2">
-                              <Pressable onPress={() => setQty(c.product.id, c.quantity - 1)} className="p-2 rounded-lg bg-white border border-black active:bg-gray100">
+                              <Pressable onPress={() => setQty(c.product.id, c.quantity - 1)} className="p-2 rounded-lg bg-white/10 border border-black active:bg-white/20">
                                 <Minus size={14} color="#000000" />
                               </Pressable>
                               <Text className="w-8 text-center text-sm font-medium">{c.quantity}</Text>
-                              <Pressable onPress={() => setQty(c.product.id, c.quantity + 1)} className="p-2 rounded-lg bg-white border border-black active:bg-gray100">
+                              <Pressable onPress={() => setQty(c.product.id, c.quantity + 1)} className="p-2 rounded-lg bg-white/10 border border-black active:bg-white/20">
                                 <Plus size={14} color="#000000" />
                               </Pressable>
                             </View>
