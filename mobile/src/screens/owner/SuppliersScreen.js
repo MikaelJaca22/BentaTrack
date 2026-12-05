@@ -112,7 +112,7 @@ export default function SuppliersScreen() {
       <OnBgText className="text-sm font-semibold mb-2">Register Supplier (find an account)</OnBgText>
       <View className="flex-row items-center bg-white/60 border border-gray300 rounded-xl px-3 mb-3">
         <Search size={16} color="#A3A3A3" />
-        <TextInput value={q} onChangeText={setQ} placeholder="Search by name or username" className="flex-1 ml-2 py-3 text-sm text-ink" />
+        <TextInput value={q} onChangeText={setQ} placeholder="Search by name or username" placeholderTextColor="#000000" className="flex-1 ml-2 py-3 text-sm text-ink" />
       </View>
       <OnBgText className="text-xs mb-3">
         Only suppliers who created their own accounts can be linked. There are no preloaded suppliers.

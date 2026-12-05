@@ -306,7 +306,7 @@ function ProductPicker({ products, lines, onAdd }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search product"
-          className="glass-field w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-black"
+          className="glass-field w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm placeholder:text-black placeholder:opacity-100 focus:outline-none focus:ring-2 focus:ring-black"
         />
       </div>
       <div className="mt-2 space-y-1">

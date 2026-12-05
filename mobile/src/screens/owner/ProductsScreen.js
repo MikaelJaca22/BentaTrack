@@ -155,6 +155,7 @@ export default function ProductsScreen() {
           value={search}
           onChangeText={setSearch}
           placeholder="Search products"
+          placeholderTextColor="#000000"
           className="flex-1 ml-2 py-3 text-sm text-ink"
         />
       </View>

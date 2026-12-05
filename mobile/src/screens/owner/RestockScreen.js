@@ -218,7 +218,7 @@ function CreateRequest({ visible, onClose, onCreated, preselect }) {
             <Text className="mb-1.5 text-sm font-medium text-ink">Add products</Text>
             <View className="flex-row items-center bg-white/60 border border-gray300 rounded-xl px-3 mb-2">
               <Search size={16} color="#A3A3A3" />
-              <TextInput value={pq} onChangeText={setPq} placeholder="Search product" className="flex-1 ml-2 py-2.5 text-sm text-ink" />
+              <TextInput value={pq} onChangeText={setPq} placeholder="Search product" placeholderTextColor="#000000" className="flex-1 ml-2 py-2.5 text-sm text-ink" />
             </View>
             {filtered.map((p) => (
               <Pressable key={String(p.id)} onPress={() => addLine(p)} className="flex-row items-center justify-between px-3 py-2.5 rounded-lg border border-gray200 mb-1.5">
