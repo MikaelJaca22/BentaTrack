@@ -97,7 +97,7 @@ input[type='submit']:hover:not(:disabled) {
 
 /* Fade animations for changing tabs on the navbar */
 .nav-tab {
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .nav-tab-active {

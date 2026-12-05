@@ -25,6 +25,8 @@ function SupplierTabs() {
         headerShown: false,
         tabBarActiveTintColor: '#000000',
         tabBarInactiveTintColor: '#A3A3A3',
+        tabBarActiveBackgroundColor: 'rgba(255, 255, 255, 0.55)',
+        tabBarItemStyle: { borderRadius: 10, marginHorizontal: 3 },
         tabBarStyle: {
           backgroundColor: 'transparent',
           borderTopColor: 'rgba(255, 255, 255, 0.65)',
