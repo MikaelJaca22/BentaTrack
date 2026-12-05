@@ -81,19 +81,19 @@ export default function Login() {
         </form>
 
         {/* Link-style actions, outside the form */}
-        <div className="flex items-center justify-center gap-6 mt-4">
+        <div className="flex items-center justify-center gap-3 mt-4">
           <button
             type="submit"
             form="login-form"
             disabled={busy}
-            className="text-sm font-semibold text-primary hover:text-primaryDark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center rounded-xl border border-gray200 bg-white px-4 py-2.5 text-sm font-semibold text-black shadow-sm transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy ? 'Signing in…' : 'Sign In'}
           </button>
           <Link
             to="/create-account"
             onClick={(e) => handleFadeLink(e, '/create-account')}
-            className="text-sm font-semibold text-primary hover:text-primaryDark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm transition-colors"
+            className="inline-flex items-center justify-center rounded-xl border border-gray200 bg-white px-4 py-2.5 text-sm font-semibold text-black shadow-sm transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             Create Account
           </Link>
