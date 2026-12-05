@@ -5,11 +5,12 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { extractError } from '../../api/client.js';
 import Button from '../../components/Button.jsx';
 import Input from '../../components/Input.jsx';
-import { SYSTEM_TITLE } from '../../config.js';
+import useAuthFade from './useAuthFade.js';
 
 export default function CreateAccount() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const { fadeClass, handleFadeLink } = useAuthFade();
   const [role, setRole] = useState('store_owner');
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
@@ -52,17 +53,27 @@ export default function CreateAccount() {
     role === 'store_owner' ? 'Enter your full name' : 'Enter your supplier name';
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray100 px-4 py-10">
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-6">
-          <h1 className="text-lg font-bold text-black">BentaTrack:</h1>
-          <p className="mt-1 text-xs text-black">{SYSTEM_TITLE}</p>
+    <div
+      className="min-h-screen flex bg-gray100 bg-cover bg-no-repeat px-4 py-10"
+      style={{
+        backgroundImage: "url('/login-bg.png')",
+        backgroundPosition: 'center bottom',
+      }}
+    >
+      <div className={`m-auto w-full max-w-sm rounded-xl border border-gray200 bg-white p-5 ${fadeClass}`}>
+        <div className="text-center mb-4">
+          <h1 className="sr-only">BentaTrack</h1>
+          <img
+            src="/logo.png"
+            alt="BentaTrack logo"
+            className="mx-auto h-24 w-auto"
+          />
         </div>
 
         <form
           id="create-account-form"
           onSubmit={onSubmit}
-          className="bg-white border border-gray200 rounded-xl p-6 space-y-4"
+          className="rounded-xl border border-gray200 bg-white p-4 space-y-3"
         >
           {/* Account type toggle */}
           <div>
@@ -90,43 +101,47 @@ export default function CreateAccount() {
             </div>
           </div>
 
-          <Input
-            label={nameLabel}
-            name="name"
-            placeholder={namePlaceholder}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            error={fieldErr.name}
-          />
-          <Input
-            label="Username"
-            name="username"
-            placeholder="4-20 characters: letters, numbers, _ or ."
-            autoComplete="username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            error={fieldErr.username}
-          />
-          <Input
-            label="Password"
-            name="password"
-            type="password"
-            placeholder="At least 8 characters"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            error={fieldErr.password}
-          />
-          <Input
-            label="Confirm Password"
-            name="confirm"
-            type="password"
-            placeholder="Re-enter your password"
-            autoComplete="new-password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            error={fieldErr.confirm}
-          />
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              label={nameLabel}
+              name="name"
+              placeholder={namePlaceholder}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              error={fieldErr.name}
+            />
+            <Input
+              label="Username"
+              name="username"
+              placeholder="4-20 characters"
+              autoComplete="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              error={fieldErr.username}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              label="Password"
+              name="password"
+              type="password"
+              placeholder="At least 8 characters"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              error={fieldErr.password}
+            />
+            <Input
+              label="Confirm Password"
+              name="confirm"
+              type="password"
+              placeholder="Re-enter your password"
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              error={fieldErr.confirm}
+            />
+          </div>
 
           {error ? (
             <p className="flex items-center gap-1.5 text-sm font-medium text-black">
@@ -140,9 +155,10 @@ export default function CreateAccount() {
         </form>
 
         {/* Link-style actions, outside the form */}
-        <div className="flex items-center justify-center gap-6 mt-4">
+        <div className="flex items-center justify-center gap-6 mt-3">
           <Link
             to="/login"
+            onClick={(e) => handleFadeLink(e, '/login')}
             className="text-sm font-semibold text-primary hover:text-primaryDark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm transition-colors"
           >
             Back to Sign In

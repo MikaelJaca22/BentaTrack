@@ -80,9 +80,10 @@ export default function AppLayout() {
     <div
       className="min-h-screen flex flex-col"
       style={{
-        backgroundImage: "url('/ormoc-city-wet-market-exterior.png')",
+        backgroundColor: '#F5F5F5',
+        backgroundImage: "url('/login-bg.png')",
         backgroundSize: 'cover',
-        backgroundPosition: 'center',
+        backgroundPosition: 'center bottom',
         backgroundRepeat: 'no-repeat',
       }}
     >

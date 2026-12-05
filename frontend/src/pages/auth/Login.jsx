@@ -3,12 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { extractError } from '../../api/client.js';
-import { SYSTEM_TITLE } from '../../config.js';
 import Input from '../../components/Input.jsx';
+import useAuthFade from './useAuthFade.js';
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const { fadeClass, handleFadeLink } = useAuthFade();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -30,30 +31,21 @@ export default function Login() {
 
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center px-4 py-10"
+      className="fixed inset-0 overflow-hidden flex flex-col items-center justify-center px-4 py-10 bg-gray100 bg-cover bg-no-repeat"
       style={{
-        backgroundColor: 'white',
+        backgroundImage: "url('/login-bg.png')",
+        backgroundPosition: 'center bottom',
       }}
     >
-      <div className="w-full max-w-sm">
+      <div className={`w-full max-w-sm ${fadeClass}`}>
         <div className="text-center mb-8">
           <div className="flex justify-center mb-3">
             <img
-              src="/logo.jpg"
-              alt="Che-Che Variety Store logo"
+              src="/logo.png"
+              alt="BentaTrack logo"
               className="h-28 w-auto"
             />
           </div>
-          <h1
-            className="text-2xl font-bold text-primary leading-snug"
-          >
-            BentaTrack:
-          </h1>
-          <p
-            className="mt-1.5 text-sm font-bold text-black leading-snug"
-          >
-            {SYSTEM_TITLE}
-          </p>
         </div>
 
         <form
@@ -100,6 +92,7 @@ export default function Login() {
           </button>
           <Link
             to="/create-account"
+            onClick={(e) => handleFadeLink(e, '/create-account')}
             className="text-sm font-semibold text-primary hover:text-primaryDark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm transition-colors"
           >
             Create Account
