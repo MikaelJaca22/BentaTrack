@@ -252,10 +252,10 @@ export default function Reports() {
           <Button variant="secondary" icon={MonitorDown} onClick={() => window.print()}>
             Print / PDF
           </Button>
-          <Button variant="ghost" icon={Share} onClick={shareSummary}>
+          <Button variant="ghostOnBg" icon={Share} onClick={shareSummary}>
             Share
           </Button>
-          <Button variant="ghost" icon={FileDown} onClick={downloadExcel}>
+          <Button variant="ghostOnBg" icon={FileDown} onClick={downloadExcel}>
             Excel
           </Button>
         </div>

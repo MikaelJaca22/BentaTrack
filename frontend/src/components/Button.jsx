@@ -12,6 +12,7 @@ export default function Button({
     primary: 'glass-field border text-black hover:bg-gray100',
     secondary: 'glass-field border text-primary hover:bg-gray200',
     ghost: 'bg-transparent text-primary hover:bg-gray100',
+    ghostOnBg: 'bg-transparent text-on-bg hover:bg-black/20',
   };
   return (
     <button
