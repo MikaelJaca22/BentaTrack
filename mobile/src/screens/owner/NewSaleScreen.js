@@ -34,7 +34,6 @@ export default function NewSaleScreen() {
   const [result, setResult] = useState(null);
 
   async function loadProducts() {
-    setLoading(true);
     try {
       const res = await client.get('/products');
       setProducts(res.data.products.filter((p) => p.isActive));

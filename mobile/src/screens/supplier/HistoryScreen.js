@@ -17,7 +17,6 @@ export default function HistoryScreen() {
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       // Each status is fetched separately. Filtering one /restock page would hide
       // completed requests whenever 50 newer requests of other statuses pushed

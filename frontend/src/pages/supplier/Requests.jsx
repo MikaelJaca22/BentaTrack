@@ -7,6 +7,7 @@ import { useToast } from '../../components/Toast.jsx';
 import Badge from '../../components/Badge.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
+import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
 const FILTERS = [
   { id: '', label: 'All' },
@@ -24,7 +25,6 @@ export default function Requests() {
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       const q = filter ? `?status=${filter}&limit=200` : '?limit=200';
       const res = await client.get(`/restock${q}`);
@@ -39,6 +39,9 @@ export default function Requests() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Refreshes requests in the background when returning to this tab.
+  useRefreshOnTabActivate(load);
 
   return (
     <div className="space-y-4">

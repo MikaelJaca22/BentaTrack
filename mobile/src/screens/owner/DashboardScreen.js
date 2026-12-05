@@ -23,7 +23,6 @@ export default function DashboardScreen() {
   useEffect(() => {
     if (!isFocused) return;
     async function load() {
-      setLoading(true);
       try {
         const today = new Date().toISOString().slice(0, 10);
         // The report endpoint aggregates over the whole date range in SQL, so

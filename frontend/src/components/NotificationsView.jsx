@@ -7,6 +7,7 @@ import { useToast } from './Toast.jsx';
 import Button from './Button.jsx';
 import EmptyState from './EmptyState.jsx';
 import { SkeletonList } from './Skeleton.jsx';
+import useRefreshOnTabActivate from '../hooks/useRefreshOnTabActivate.js';
 
 const TYPE_ICON = {
   low_stock: Box,
@@ -28,7 +29,6 @@ export default function NotificationsView({ refreshUnread }) {
   const [loadingMore, setLoadingMore] = useState(false);
 
   const load = useCallback(() => {
-    setLoading(true);
     client
       .get('/notifications')
       .then((res) => {
@@ -65,6 +65,9 @@ export default function NotificationsView({ refreshUnread }) {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Refreshes the inbox in the background when returning to this tab.
+  useRefreshOnTabActivate(load);
 
   async function markRead(n) {
     try {

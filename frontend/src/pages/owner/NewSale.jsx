@@ -19,6 +19,7 @@ import Button from '../../components/Button.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ProductImage from '../../components/ProductImage.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
+import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
 export default function NewSale() {
   const toast = useToast();
@@ -37,7 +38,6 @@ export default function NewSale() {
   const [saleResult, setSaleResult] = useState(null); // receipt after commit
 
   async function loadProducts() {
-    setLoadingProducts(true);
     try {
       const res = await client.get('/products');
       setProducts(res.data.products.filter((p) => p.isActive));
@@ -52,6 +52,9 @@ export default function NewSale() {
     loadProducts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Refreshes stock levels in the background when returning to this tab.
+  useRefreshOnTabActivate(loadProducts);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

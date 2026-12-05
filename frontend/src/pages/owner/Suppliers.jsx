@@ -7,6 +7,7 @@ import Badge from '../../components/Badge.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
+import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
 export default function Suppliers() {
   const toast = useToast();
@@ -18,7 +19,6 @@ export default function Suppliers() {
   const [toUnlink, setToUnlink] = useState(null);
 
   const loadLinked = useCallback(async () => {
-    setLoading(true);
     try {
       const res = await client.get('/suppliers/linked');
       setLinked(res.data.suppliers);
@@ -32,6 +32,9 @@ export default function Suppliers() {
   useEffect(() => {
     loadLinked();
   }, [loadLinked]);
+
+  // Refreshes linked suppliers in the background when returning to this tab.
+  useRefreshOnTabActivate(loadLinked);
 
   useEffect(() => {
     const term = q.trim();

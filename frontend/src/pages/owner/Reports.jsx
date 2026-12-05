@@ -8,6 +8,7 @@ import { useToast } from '../../components/Toast.jsx';
 import Button from '../../components/Button.jsx';
 import Badge from '../../components/Badge.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
+import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
 const TABS = [
   { id: 'sales', label: 'Sales', icon: PieChart },
@@ -39,7 +40,6 @@ export default function Reports() {
   const [to, setTo] = useState(rangeForPreset('30d').to);
 
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       if (tab === 'inventory') {
         const res = await client.get('/reports/inventory');
@@ -61,6 +61,9 @@ export default function Reports() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Refreshes the active report in the background when returning to this tab.
+  useRefreshOnTabActivate(load);
 
   function applyPreset(p) {
     setPreset(p);

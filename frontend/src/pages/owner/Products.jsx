@@ -12,6 +12,7 @@ import EmptyState from '../../components/EmptyState.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import ProductImage from '../../components/ProductImage.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
+import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
 const empty = {
   productCode: '',
@@ -42,7 +43,6 @@ export default function Products() {
   const [toDelete, setToDelete] = useState(null);
 
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       const q = search.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
       const res = await client.get(`/products${q}`);
@@ -58,6 +58,9 @@ export default function Products() {
     const t = setTimeout(load, 250);
     return () => clearTimeout(t);
   }, [load]);
+
+  // Refreshes stock levels in the background when returning to this tab.
+  useRefreshOnTabActivate(load);
 
   function openNew() {
     setForm(empty);

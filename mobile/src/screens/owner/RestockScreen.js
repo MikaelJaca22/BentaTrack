@@ -25,7 +25,6 @@ export default function RestockScreen({ route }) {
   const opened = useRef(false);
 
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       // limit=200 is the server maximum, so long request histories are not
       // silently truncated at the default 50.

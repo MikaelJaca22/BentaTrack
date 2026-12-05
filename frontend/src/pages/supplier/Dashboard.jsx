@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, CheckCircle2, ArrowUpFromLine, ArrowRight } from 'lucide-react';
 import client from '../../api/client.js';
@@ -7,6 +7,7 @@ import { SkeletonList } from '../../components/Skeleton.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import Badge from '../../components/Badge.jsx';
 import ProductGallery from '../../components/ProductGallery.jsx';
+import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
 export default function SupplierDashboard() {
   const toast = useToast();
@@ -15,11 +16,9 @@ export default function SupplierDashboard() {
   const [recent, setRecent] = useState([]);
   const [images, setImages] = useState([]);
 
-  useEffect(() => {
-    async function load() {
-      setLoading(true);
-      try {
-        // Counts must come from the server: filtering a single page of /restock would
+  const load = useCallback(async () => {
+    try {
+      // Counts must come from the server: filtering a single page of /restock would
       // under-report once a supplier has more than 50 requests. limit=1 is
       // enough because pagination.total counts every matching row.
       const countFor = async (status) => {
@@ -36,14 +35,19 @@ export default function SupplierDashboard() {
       setCounts({ pending, accepted, delivered });
       setRecent(all.data.requests);
       setImages(gallery.data.images || []);
-      } catch (e) {
-        toast.error('Could not load dashboard');
-      } finally {
-        setLoading(false);
-      }
+    } catch (e) {
+      toast.error('Could not load dashboard');
+    } finally {
+      setLoading(false);
     }
-    load();
   }, [toast]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  // Refreshes figures in the background when returning to this tab.
+  useRefreshOnTabActivate(load);
 
   if (loading) {
     return (

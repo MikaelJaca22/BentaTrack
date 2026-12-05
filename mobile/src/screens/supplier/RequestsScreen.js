@@ -26,7 +26,6 @@ export default function RequestsScreen() {
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       const q = filter ? `?status=${filter}&limit=200` : '?limit=200';
       const res = await client.get(`/restock${q}`);

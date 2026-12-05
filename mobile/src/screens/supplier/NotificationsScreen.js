@@ -26,7 +26,6 @@ export default function SupplierNotificationsScreen() {
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(() => {
-    setLoading(true);
     client
       // limit=200 is the server maximum.
       .get('/notifications?limit=200')

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CreditCard,
@@ -15,6 +15,7 @@ import { SkeletonList } from '../../components/Skeleton.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import Badge from '../../components/Badge.jsx';
 import ProductGallery from '../../components/ProductGallery.jsx';
+import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
 export default function Dashboard() {
   const toast = useToast();
@@ -23,39 +24,42 @@ export default function Dashboard() {
   const [receipts, setReceipts] = useState([]);
   const [images, setImages] = useState([]);
 
-  useEffect(() => {
-    async function load() {
-      setLoading(true);
-      try {
-        const today = new Date().toISOString().slice(0, 10);
-        // The report endpoint aggregates over the whole date range in SQL, so
-        // these figures are exact. Summing /sales here would only add up the
-        // first page (50 rows) and silently under-report a busy day.
-        const [report, prod, restock, gallery] = await Promise.all([
-          client.get(`/reports/sales?from=${today}&to=${today}`),
-          client.get('/products?lowStock=true'),
-          client.get('/restock?status=pending&limit=1'),
-          client.get('/products/gallery'),
-        ]);
-        setStats({
-          todaySales: report.data.summary.totalSales,
-          todayCount: report.data.summary.transactionCount,
-          lowStock: prod.data.products.length,
-          // pagination.total counts every matching row, not just this page.
-          pending: restock.data.pagination.total,
-        });
-        setImages(gallery.data.images || []);
-        // Recent receipts (any date) for the list.
-        const recent = await client.get('/sales?limit=6');
-        setReceipts(recent.data.sales);
-      } catch (e) {
-        toast.error('Could not load dashboard');
-      } finally {
-        setLoading(false);
-      }
+  const load = useCallback(async () => {
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      // The report endpoint aggregates over the whole date range in SQL, so
+      // these figures are exact. Summing /sales here would only add up the
+      // first page (50 rows) and silently under-report a busy day.
+      const [report, prod, restock, gallery] = await Promise.all([
+        client.get(`/reports/sales?from=${today}&to=${today}`),
+        client.get('/products?lowStock=true'),
+        client.get('/restock?status=pending&limit=1'),
+        client.get('/products/gallery'),
+      ]);
+      setStats({
+        todaySales: report.data.summary.totalSales,
+        todayCount: report.data.summary.transactionCount,
+        lowStock: prod.data.products.length,
+        // pagination.total counts every matching row, not just this page.
+        pending: restock.data.pagination.total,
+      });
+      setImages(gallery.data.images || []);
+      // Recent receipts (any date) for the list.
+      const recent = await client.get('/sales?limit=6');
+      setReceipts(recent.data.sales);
+    } catch (e) {
+      toast.error('Could not load dashboard');
+    } finally {
+      setLoading(false);
     }
-    load();
   }, [toast]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  // Refreshes figures in the background when returning to this tab.
+  useRefreshOnTabActivate(load);
 
   if (loading) {
     return (

@@ -30,7 +30,6 @@ export default function ProductsScreen() {
   const [adjustForm, setAdjustForm] = useState({ quantity: '', reason: '' });
 
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       const q = search.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
       const res = await client.get(`/products${q}`);

@@ -8,6 +8,7 @@ import Badge from '../../components/Badge.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
 import Button from '../../components/Button.jsx';
+import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
 export default function History() {
   const toast = useToast();
@@ -20,7 +21,6 @@ export default function History() {
   // hide completed requests whenever 50 newer requests of other statuses pushed
   // them off the first page.
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       const [done, declined] = await Promise.all([
         client.get(`/restock?status=completed&limit=${limit}`),
@@ -42,6 +42,9 @@ export default function History() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Refreshes history in the background when returning to this tab.
+  useRefreshOnTabActivate(load);
 
   if (loading) return <SkeletonList rows={4} />;
 

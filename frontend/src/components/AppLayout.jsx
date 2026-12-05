@@ -1,5 +1,5 @@
-import { useEffect, useState, useCallback } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { memo, useEffect, useRef, useState, useCallback } from 'react';
+import { useLocation, useOutlet } from 'react-router-dom';
 import client from '../api/client.js';
 import BottomNav from './BottomNav.jsx';
 import TopBar from './TopBar.jsx';
@@ -47,6 +47,50 @@ Object.assign(ICONS, {
   FileClock,
 });
 
+// Avoid re-rendering every hidden tab whenever the layout updates (for
+// example when the unread badge polls). The active page's element is rebuilt
+// on each render, but cached hidden elements keep the same identity.
+const CachedOutlet = memo(function CachedOutlet({ element, active }) {
+  return <div className={active ? undefined : 'hidden'}>{element}</div>;
+});
+
+// Keeps the page for every tab the user has already opened mounted so going
+// back to it is instant (no skeleton flash) and its local state is preserved.
+// Detail screens (receipts, restock requests) are rendered normally and are
+// still mounted/unmounted per navigation.
+function KeepAliveOutlet({ context, tabPaths }) {
+  const outlet = useOutlet(context);
+  const { pathname } = useLocation();
+  const cacheRef = useRef(new Map());
+  const previousPath = useRef(null);
+
+  const isTab = tabPaths.includes(pathname);
+  const wasCached = isTab && cacheRef.current.has(pathname);
+  if (isTab) cacheRef.current.set(pathname, outlet);
+
+  useEffect(() => {
+    if (wasCached && previousPath.current !== null) {
+      window.dispatchEvent(
+        new CustomEvent('bentatrack:tab-active', { detail: pathname })
+      );
+    }
+    previousPath.current = pathname;
+  }, [pathname, wasCached]);
+
+  return (
+    <div>
+      {[...cacheRef.current.entries()].map(([path, element]) => (
+        <CachedOutlet
+          key={path}
+          element={element}
+          active={path === pathname}
+        />
+      ))}
+      {!isTab && <div key={pathname}>{outlet}</div>}
+    </div>
+  );
+}
+
 export default function AppLayout() {
   const { pathname } = useLocation();
   const [unread, setUnread] = useState(0);
@@ -59,6 +103,7 @@ export default function AppLayout() {
     icon: ICONS[n.icon],
     badge: n.icon === 'BellDot' ? unread : 0,
   }));
+  const tabPaths = baseNav.map((n) => n.to);
 
   const refreshUnread = useCallback(() => {
     client
@@ -93,7 +138,11 @@ export default function AppLayout() {
         notificationsPath={`${navBase}/notifications`}
       />
       <main className="flex-1 px-4 md:px-8 py-5 pb-28 max-w-5xl w-full mx-auto">
-        <Outlet context={{ refreshUnread }} />
+        <KeepAliveOutlet
+          key={navBase}
+          context={{ refreshUnread }}
+          tabPaths={tabPaths}
+        />
       </main>
       <BottomNav items={items} />
     </div>

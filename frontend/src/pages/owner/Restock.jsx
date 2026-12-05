@@ -11,6 +11,7 @@ import Badge from '../../components/Badge.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ProductImage from '../../components/ProductImage.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
+import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
 export default function Restock() {
   const toast = useToast();
@@ -22,7 +23,6 @@ export default function Restock() {
   const [creating, setCreating] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       // limit=200 is the server maximum, so a large catalogue of requests is
       // shown in one page rather than silently truncated at the default 50.
@@ -38,6 +38,9 @@ export default function Restock() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Refreshes requests in the background when returning to this tab.
+  useRefreshOnTabActivate(load);
 
   // Open create flow when arriving from the low-stock alert.
   useEffect(() => {

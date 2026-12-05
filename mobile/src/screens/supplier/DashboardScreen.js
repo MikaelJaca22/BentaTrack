@@ -22,7 +22,6 @@ export default function SupplierDashboardScreen() {
   useEffect(() => {
     if (!isFocused) return;
     async function load() {
-      setLoading(true);
       try {
         // Counts come from the server: filtering one page of /restock would
       // under-report once a supplier has more than 50 requests. limit=1 is
