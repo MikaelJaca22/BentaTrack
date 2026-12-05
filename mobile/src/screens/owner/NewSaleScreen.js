@@ -19,6 +19,15 @@ import Button from '../../components/Button.js';
 import ProductImage from '../../components/ProductImage.js';
 import { SkeletonList } from '../../components/Skeleton.js';
 
+// Category headings sit directly on the shared photo backdrop, so they use
+// white text with a soft shadow instead of the dark ink used inside glass cards.
+const labelOnBg = {
+  color: '#FFFFFF',
+  textShadowColor: 'rgba(0, 0, 0, 0.5)',
+  textShadowOffset: { width: 0, height: 1 },
+  textShadowRadius: 3,
+};
+
 export default function NewSaleScreen() {
   const toast = useToast();
   const navigation = useNavigation();
@@ -235,8 +244,8 @@ export default function NewSaleScreen() {
                     {groupedProducts.map(([category, items]) => (
                       <View key={category}>
                         <View className="flex-row items-baseline justify-between mb-2">
-                          <Text className="text-sm font-semibold text-ink">{category}</Text>
-                          <Text className="text-xs text-gray500">
+                          <Text className="text-sm font-semibold" style={labelOnBg}>{category}</Text>
+                          <Text className="text-xs" style={labelOnBg}>
                             {items.length} {items.length === 1 ? 'item' : 'items'}
                           </Text>
                         </View>

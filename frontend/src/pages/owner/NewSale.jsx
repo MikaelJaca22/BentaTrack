@@ -272,8 +272,8 @@ export default function NewSale() {
               {groupedProducts.map(([category, items]) => (
                 <section key={category}>
                   <div className="mb-2 flex items-baseline justify-between">
-                    <h3 className="text-sm font-semibold text-black">{category}</h3>
-                    <span className="text-xs text-black">
+                    <h3 className="text-sm font-semibold text-on-bg">{category}</h3>
+                    <span className="text-xs text-on-bg opacity-80">
                       {items.length} {items.length === 1 ? 'item' : 'items'}
                     </span>
                   </div>

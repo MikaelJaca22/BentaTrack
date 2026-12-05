@@ -51,6 +51,14 @@
   box-shadow: 0 8px 32px rgba(15, 23, 42, 0.12);
 }
 
+/* Labels that sit directly on the store-photo backdrop (for example the
+   category headings on New Sale) use white text with a soft shadow so they
+   stay legible over the busy, mid-tone artwork. */
+.text-on-bg {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 10px rgba(0, 0, 0, 0.28);
+}
+
 /* Without backdrop blur, keep the panels readable instead of nearly clear. */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .glass {
