@@ -371,7 +371,7 @@ export default function NewSale() {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => setQty(c.product.id, c.quantity - 1)}
-                          className="backdrop-blur-md inline-flex items-center justify-center p-2 rounded-lg bg-white/10 border border-black text-black hover:bg-white/20 touch-target"
+                          className="inline-flex items-center justify-center p-2 rounded-lg border border-gray300 touch-target"
                           aria-label="Decrease"
                         >
                           <Minus size={14} strokeWidth={1.5} />
@@ -382,7 +382,7 @@ export default function NewSale() {
                         <button
                           onClick={() => setQty(c.product.id, c.quantity + 1)}
                           disabled={c.quantity >= c.product.stockQty}
-                          className="backdrop-blur-md inline-flex items-center justify-center p-2 rounded-lg bg-white/10 border border-black text-black hover:bg-white/20 disabled:opacity-40 touch-target"
+                          className="inline-flex items-center justify-center p-2 rounded-lg border border-gray300 disabled:opacity-40 touch-target"
                           aria-label="Increase"
                         >
                           <SquarePlus size={14} strokeWidth={1.5} />
