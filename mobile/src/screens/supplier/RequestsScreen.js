@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Pressable } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { Inbox } from 'lucide-react-native';
 import client, { extractError } from '../../api/client.js';
+import { formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.js';
 import Badge from '../../components/Badge.js';
 import { SkeletonList } from '../../components/Skeleton.js';
@@ -84,7 +85,7 @@ export default function RequestsScreen() {
                 <View className="flex-1 pr-2">
                   <Text className="text-sm font-medium text-ink">Request #{r.id}</Text>
                   <Text className="text-xs text-gray500">
-                    {r.itemCount} item(s) · {r.counterpart} · {r.createdAt}
+                    {r.itemCount} item(s) · {r.counterpart} · {formatDateTime(r.createdAt)}
                   </Text>
                 </View>
                 <Badge status={r.status} />

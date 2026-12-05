@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { History as HistoryIcon } from 'lucide-react';
 import client, { extractError } from '../../api/client.js';
+import { formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.jsx';
 import Badge from '../../components/Badge.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
@@ -63,7 +64,7 @@ export default function History() {
               <div>
                 <p className="text-sm font-medium text-black">Request #{r.id}</p>
                 <p className="text-xs text-black">
-                  {r.itemCount} item(s) · {r.counterpart} · {r.updatedAt}
+                  {r.itemCount} item(s) · {r.counterpart} · {formatDateTime(r.updatedAt)}
                 </p>
               </div>
               <Badge status={r.status} />

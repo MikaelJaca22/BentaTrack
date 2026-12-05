@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, ScrollView, Modal, TextInput } from 'react-native';
 import { Check, AlertTriangle, RefreshCw, Clock } from 'lucide-react-native';
 import client, { extractError } from '../../api/client.js';
+import { formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.js';
 import Button from '../../components/Button.js';
 import Badge from '../../components/Badge.js';
@@ -128,7 +129,8 @@ export default function RestockDetailScreen({ route, navigation }) {
       <View className="bg-white border border-gray200 rounded-xl p-4 mb-3">
         <Row label="Store Owner" value={data.storeOwner.name} />
         <Row label="Supplier" value={data.supplier.name} />
-        <Row label="Created" value={data.createdAt} />
+        <Row label="Created" value={formatDateTime(data.createdAt)} />
+        {data.acceptedAt ? <Row label="Accepted" value={formatDateTime(data.acceptedAt)} /> : null}
         {data.note ? <Row label="Note" value={data.note} /> : null}
         {data.declineReason ? <Row label="Declined reason" value={data.declineReason} /> : null}
       </View>
@@ -183,7 +185,7 @@ export default function RestockDetailScreen({ route, navigation }) {
                 {e.actorName} · {e.eventType}
               </Text>
               {e.message ? <Text className="text-xs text-gray500">{e.message}</Text> : null}
-              <Text className="text-[11px] text-gray400">{e.createdAt}</Text>
+              <Text className="text-[11px] text-gray400">{formatDateTime(e.createdAt)}</Text>
             </View>
           </View>
         ))}

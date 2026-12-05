@@ -13,6 +13,29 @@ export function formatMoney(amount) {
   })}`;
 }
 
+// API timestamps are ISO 8601 UTC. Render them in the viewer's local time so a
+// supplier acceptance shows the actual local time it happened, not UTC.
+export function formatDateTime(value) {
+  if (!value) return '—';
+  let raw = String(value);
+  // Older API responses used SQLite's zone-less UTC format; parse it as UTC
+  // instead of letting the browser treat it as local time.
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw)) {
+    raw = `${raw.replace(' ', 'T')}Z`;
+  }
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return d.toLocaleString('en-PH', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true,
+  });
+}
+
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
 
 // Static product photos are served from the API origin, not under /api.

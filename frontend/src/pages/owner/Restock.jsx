@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { SquarePlus, Truck, X, Minus, Search } from 'lucide-react';
 import client, { extractError } from '../../api/client.js';
+import { formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.jsx';
 import Button from '../../components/Button.jsx';
 import Input from '../../components/Input.jsx';
@@ -71,7 +72,7 @@ export default function Restock() {
               <div>
                 <p className="text-sm font-medium text-black">Request #{r.id}</p>
                 <p className="text-xs text-black">
-                  {r.itemCount} item(s) · {r.counterpart} · {r.createdAt}
+                  {r.itemCount} item(s) · {r.counterpart} · {formatDateTime(r.createdAt)}
                 </p>
               </div>
               <Badge status={r.status} />

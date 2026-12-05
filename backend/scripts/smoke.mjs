@@ -156,6 +156,16 @@ async function main() {
 
   const acc = await request('POST', `/restock/${rid}/accept`, { token: supToken });
   assert(acc.status === 200 && acc.data.status === 'accepted', 'accept request');
+  assert(
+    typeof acc.data.acceptedAt === 'string' && /Z$/.test(acc.data.acceptedAt),
+    'accept response includes exact UTC acceptance time'
+  );
+  assert(
+    acc.data.events.some(
+      (e) => e.eventType === 'accepted' && e.createdAt === acc.data.acceptedAt
+    ),
+    'acceptance event time matches acceptedAt'
+  );
 
   const del = await request('POST', `/restock/${rid}/deliver`, { token: supToken, body: { items: [{ itemId, quantityDelivered: 3 }] } });
   assert(del.status === 200 && del.data.status === 'delivered' && del.data.items[0].quantityDelivered === 3, 'deliver');

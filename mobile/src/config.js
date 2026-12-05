@@ -10,6 +10,33 @@ export function formatMoney(amount) {
   return `${CURRENCY_SYMBOL}${n.toFixed(2)}`;
 }
 
+// API timestamps are ISO 8601 UTC. Render them in the device's local time so a
+// supplier acceptance shows the actual local time it happened, not UTC.
+export function formatDateTime(value) {
+  if (!value) return '—';
+  let raw = String(value);
+  // Older API responses used SQLite's zone-less UTC format; parse it as UTC
+  // instead of letting JavaScript treat it as local time.
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw)) {
+    raw = `${raw.replace(' ', 'T')}Z`;
+  }
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return String(value);
+  try {
+    return d.toLocaleString('en-PH', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
+    });
+  } catch {
+    return d.toLocaleString();
+  }
+}
+
 import Constants from 'expo-constants';
 
 // In Expo Go the dev server's host is the computer running the backend, so

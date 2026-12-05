@@ -5,6 +5,7 @@ import { notify } from '../utils/notify.js';
 import { raiseLowStockAlerts } from '../utils/stockAlerts.js';
 import { parsePagination } from '../utils/query.js';
 import { resolveProductImage } from '../utils/productImages.js';
+import { toIsoUtc } from '../utils/datetime.js';
 
 const itemQty = z.object({
   productId: z.number().int().positive(),
@@ -81,13 +82,17 @@ function buildRequest(id) {
        WHERE re.request_id = ? ORDER BY re.id ASC`
     )
     .all(id);
+  // The acceptance time comes from the event log, so it is the exact moment
+  // the supplier pressed Accept rather than the request's creation time.
+  const acceptedEvent = events.find((e) => e.event_type === 'accepted');
   return {
     id: req.id,
     status: req.status,
     note: req.note,
     declineReason: req.decline_reason,
-    createdAt: req.created_at,
-    updatedAt: req.updated_at,
+    createdAt: toIsoUtc(req.created_at),
+    updatedAt: toIsoUtc(req.updated_at),
+    acceptedAt: acceptedEvent ? toIsoUtc(acceptedEvent.created_at) : null,
     storeOwner: { id: owner.id, name: owner.name },
     supplier: { id: supplier.id, name: supplier.name },
     items: items.map((it) => ({
@@ -107,7 +112,7 @@ function buildRequest(id) {
       eventType: e.event_type,
       message: e.message,
       actorName: e.actor_name,
-      createdAt: e.created_at,
+      createdAt: toIsoUtc(e.created_at),
     })),
   };
 }
@@ -231,8 +236,8 @@ export function list(req, res, next) {
         note: r.note,
         itemCount: r.item_count,
         counterpart: r.counterpart_name || '',
-        createdAt: r.created_at,
-        updatedAt: r.updated_at,
+        createdAt: toIsoUtc(r.created_at),
+        updatedAt: toIsoUtc(r.updated_at),
       })),
       pagination: { total, limit, offset, hasMore: offset + rows.length < total },
     });

@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate, useOutletContext } from 'react-router-dom';
 import { ArrowLeft, Check, AlertTriangle, RefreshCw, Clock } from 'lucide-react';
 import client, { extractError } from '../../api/client.js';
+import { formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.jsx';
 import Button from '../../components/Button.jsx';
 import Input from '../../components/Input.jsx';
@@ -155,7 +156,10 @@ export default function RestockDetail() {
       <div className="bg-white border border-gray200 rounded-xl p-4 space-y-1 text-sm">
         <Line label="Store Owner" value={data.storeOwner.name} />
         <Line label="Supplier" value={data.supplier.name} />
-        <Line label="Created" value={data.createdAt} />
+        <Line label="Created" value={formatDateTime(data.createdAt)} />
+        {data.acceptedAt ? (
+          <Line label="Accepted" value={formatDateTime(data.acceptedAt)} />
+        ) : null}
         {data.note ? <Line label="Note" value={data.note} /> : null}
         {data.declineReason ? (
           <Line label="Declined reason" value={data.declineReason} />
@@ -225,7 +229,7 @@ export default function RestockDetail() {
                   {e.actorName} · <span className="font-medium">{e.eventType}</span>
                 </p>
                 {e.message ? <p className="text-xs text-black">{e.message}</p> : null}
-                <p className="text-[11px] text-black">{e.createdAt}</p>
+                <p className="text-[11px] text-black">{formatDateTime(e.createdAt)}</p>
               </div>
             </div>
           ))}

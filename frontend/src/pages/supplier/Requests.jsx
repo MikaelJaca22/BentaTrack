@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Mail } from 'lucide-react';
 import client, { extractError } from '../../api/client.js';
+import { formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.jsx';
 import Badge from '../../components/Badge.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
@@ -76,7 +77,7 @@ export default function Requests() {
               <div>
                 <p className="text-sm font-medium text-black">Request #{r.id}</p>
                 <p className="text-xs text-black">
-                  {r.itemCount} item(s) · {r.counterpart} · {r.createdAt}
+                  {r.itemCount} item(s) · {r.counterpart} · {formatDateTime(r.createdAt)}
                 </p>
               </div>
               <Badge status={r.status} />
