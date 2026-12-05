@@ -47,7 +47,7 @@ export default function Restock() {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <p className="text-sm text-black">Create and track restock requests to suppliers.</p>
+        <p className="text-sm text-on-bg">Create and track restock requests to suppliers.</p>
         <Button icon={SquarePlus} onClick={() => setCreating(true)}>
           New Request
         </Button>
