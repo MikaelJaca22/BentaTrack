@@ -4,6 +4,7 @@ import { Search, UserPlus, Trash2, Users } from 'lucide-react-native';
 import client, { extractError } from '../../api/client.js';
 import { useToast } from '../../components/Toast.js';
 import Button from '../../components/Button.js';
+import OnBgText from '../../components/OnBgText.js';
 import { SkeletonList } from '../../components/Skeleton.js';
 
 export default function SuppliersScreen() {
@@ -84,7 +85,7 @@ export default function SuppliersScreen() {
 
   return (
     <ScrollView className="flex-1" contentContainerStyle={{ padding: 16 }}>
-      <Text className="text-sm font-semibold text-ink mb-2">Linked Suppliers</Text>
+      <OnBgText className="text-sm font-semibold mb-2">Linked Suppliers</OnBgText>
       {loading ? (
         <SkeletonList rows={2} />
       ) : linked.length === 0 ? (
@@ -108,19 +109,19 @@ export default function SuppliersScreen() {
         </View>
       )}
 
-      <Text className="text-sm font-semibold text-ink mb-2">Register Supplier (find an account)</Text>
+      <OnBgText className="text-sm font-semibold mb-2">Register Supplier (find an account)</OnBgText>
       <View className="flex-row items-center bg-white/60 border border-gray300 rounded-xl px-3 mb-3">
         <Search size={16} color="#A3A3A3" />
         <TextInput value={q} onChangeText={setQ} placeholder="Search by name or username" className="flex-1 ml-2 py-3 text-sm text-ink" />
       </View>
-      <Text className="text-xs text-gray500 mb-3">
+      <OnBgText className="text-xs mb-3">
         Only suppliers who created their own accounts can be linked. There are no preloaded suppliers.
-      </Text>
+      </OnBgText>
 
       {searching ? (
         <SkeletonList rows={2} />
       ) : q.trim() === '' ? null : results.length === 0 ? (
-        <Text className="text-sm text-gray500">No matching suppliers found.</Text>
+        <OnBgText className="text-sm">No matching suppliers found.</OnBgText>
       ) : (
         <View className="bg-white/60 border border-gray200 rounded-xl overflow-hidden">
           {results.map((s, i) => (

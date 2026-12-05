@@ -80,7 +80,7 @@ export default function Suppliers() {
   return (
     <div className="space-y-5">
       <section>
-        <h2 className="text-sm font-semibold text-black mb-3">Linked Suppliers</h2>
+        <h2 className="text-sm font-semibold text-on-bg mb-3">Linked Suppliers</h2>
         {loading ? (
           <SkeletonList rows={2} />
         ) : linked.length === 0 ? (
@@ -111,7 +111,7 @@ export default function Suppliers() {
       </section>
 
       <section>
-        <h2 className="text-sm font-semibold text-black mb-3">Register Supplier (find an account)</h2>
+        <h2 className="text-sm font-semibold text-on-bg mb-3">Register Supplier (find an account)</h2>
         <div className="relative mb-3">
           <Search size={16} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-black" />
           <input
@@ -122,14 +122,14 @@ export default function Suppliers() {
           />
         </div>
         {q.trim() === '' ? (
-          <p className="text-xs text-black">
+          <p className="text-xs text-on-bg opacity-90">
             Only suppliers who created their own accounts can be linked. There are no preloaded
             suppliers.
           </p>
         ) : searching ? (
           <SkeletonList rows={2} />
         ) : results.length === 0 ? (
-          <p className="text-sm text-black">No matching suppliers found.</p>
+          <p className="text-sm text-on-bg">No matching suppliers found.</p>
         ) : (
           <div className="glass border rounded-xl divide-y divide-gray200">
             {results.map((s) => (
