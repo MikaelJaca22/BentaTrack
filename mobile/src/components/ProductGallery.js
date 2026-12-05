@@ -3,6 +3,7 @@ import { View, Text, useWindowDimensions } from 'react-native';
 import { Images } from 'lucide-react-native';
 import ProductImage from './ProductImage.js';
 import GlassSurface from './GlassSurface.js';
+import OnBgText from './OnBgText.js';
 
 // Grid of every product photo visible to the signed-in user. Used on both the
 // store-owner and supplier dashboards.
@@ -21,7 +22,7 @@ export default function ProductGallery({
 
   return (
     <View className="mb-5">
-      <Text className="text-sm font-semibold text-ink mb-2">{title}</Text>
+      <OnBgText className="text-sm font-semibold mb-2">{title}</OnBgText>
 
       {images.length === 0 ? (
         <GlassSurface className="w-full" innerClassName="border-dashed">

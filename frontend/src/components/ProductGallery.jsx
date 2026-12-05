@@ -10,7 +10,7 @@ export default function ProductGallery({
 }) {
   return (
     <section>
-      <h2 className="text-sm font-semibold text-black mb-3">{title}</h2>
+      <h2 className="text-sm font-semibold text-on-bg mb-3">{title}</h2>
 
       {images.length === 0 ? (
         <div className="glass border border-dashed rounded-xl py-10 px-6 text-center">
