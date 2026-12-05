@@ -79,7 +79,7 @@ export default function ReceiptScreen({ route }) {
 
   if (loading) {
     return (
-      <View className="flex-1 items-center justify-center bg-gray100">
+      <View className="flex-1 items-center justify-center">
         <ActivityIndicator color="#000000" />
       </View>
     );
@@ -87,7 +87,7 @@ export default function ReceiptScreen({ route }) {
   if (!data) return null;
 
   return (
-    <View className="flex-1 bg-gray100">
+    <View className="flex-1">
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         <View className="flex-row justify-end gap-2 mb-3">
           <Button variant="secondary" icon={Printer} onPress={() => printOrShare(false)} disabled={busy}>

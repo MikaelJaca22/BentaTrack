@@ -168,7 +168,7 @@ export default function Products() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search products"
-            className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-gray300 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+            className="glass-field w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-black"
           />
         </div>
         <Button icon={SquarePlus} onClick={openNew}>
@@ -190,7 +190,7 @@ export default function Products() {
           {products.map((p) => (
             <div
               key={p.id}
-              className={`bg-white border rounded-xl p-4 ${
+              className={`glass border rounded-xl p-4 ${
                 p.isActive ? 'border-gray200' : 'border-gray200 opacity-60'
               }`}
             >

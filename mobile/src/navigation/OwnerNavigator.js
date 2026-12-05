@@ -1,8 +1,9 @@
 import React from 'react';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { BlurView } from 'expo-blur';
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -21,6 +22,7 @@ import RestockDetailScreen from '../screens/owner/RestockDetailScreen.js';
 import SuppliersScreen from '../screens/owner/SuppliersScreen.js';
 import ReportsScreen from '../screens/owner/ReportsScreen.js';
 import NotificationsScreen from '../screens/owner/NotificationsScreen.js';
+import ScreenBackground from '../components/ScreenBackground.js';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -35,11 +37,20 @@ function OwnerTabs() {
         tabBarActiveTintColor: '#000000',
         tabBarInactiveTintColor: '#A3A3A3',
         tabBarStyle: {
-          backgroundColor: '#FFFFFF',
-          borderTopColor: '#E5E5E5',
+          backgroundColor: 'transparent',
+          borderTopColor: 'rgba(255, 255, 255, 0.65)',
           height: baseHeight + insets.bottom,
           paddingTop: 6,
         },
+        tabBarBackground: () => (
+          <BlurView
+            intensity={60}
+            tint="light"
+            blurMethod="dimezisBlurView"
+            style={StyleSheet.absoluteFill}
+          />
+        ),
+        sceneStyle: { backgroundColor: 'transparent' },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '500' },
       }}
     >
@@ -74,29 +85,35 @@ function OwnerTabs() {
 
 export default function OwnerNavigator() {
   return (
-    <Stack.Navigator
-      screenOptions={{
-        headerStyle: { backgroundColor: '#FFFFFF' },
-        headerTintColor: '#000000',
-        headerTitleStyle: { fontWeight: '600', color: '#0A0A0A' },
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: '#F5F5F5' },
-      }}
-    >
-      <Stack.Screen name="Tabs" component={OwnerTabs} options={{ headerShown: false }} />
-      <Stack.Screen name="Receipt" component={ReceiptScreen} options={{ title: 'Receipt' }} />
-      <Stack.Screen
-        name="RestockDetail"
-        component={RestockDetailScreen}
-        options={{ title: 'Restock Request' }}
-      />
-      <Stack.Screen name="Suppliers" component={SuppliersScreen} options={{ title: 'Suppliers' }} />
-      <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: 'Reports' }} />
-      <Stack.Screen
-        name="Notifications"
-        component={NotificationsScreen}
-        options={{ title: 'Notifications' }}
-      />
-    </Stack.Navigator>
+    <ScreenBackground>
+      <Stack.Navigator
+        screenOptions={{
+          headerStyle: { backgroundColor: 'rgba(255, 255, 255, 0.78)' },
+          headerTintColor: '#000000',
+          headerTitleStyle: { fontWeight: '600', color: '#0A0A0A' },
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: 'transparent' },
+        }}
+      >
+        <Stack.Screen name="Tabs" component={OwnerTabs} options={{ headerShown: false }} />
+        <Stack.Screen name="Receipt" component={ReceiptScreen} options={{ title: 'Receipt' }} />
+        <Stack.Screen
+          name="RestockDetail"
+          component={RestockDetailScreen}
+          options={{ title: 'Restock Request' }}
+        />
+        <Stack.Screen
+          name="Suppliers"
+          component={SuppliersScreen}
+          options={{ title: 'Suppliers' }}
+        />
+        <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: 'Reports' }} />
+        <Stack.Screen
+          name="Notifications"
+          component={NotificationsScreen}
+          options={{ title: 'Notifications' }}
+        />
+      </Stack.Navigator>
+    </ScreenBackground>
   );
 }

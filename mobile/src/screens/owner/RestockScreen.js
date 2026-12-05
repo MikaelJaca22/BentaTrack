@@ -51,7 +51,7 @@ export default function RestockScreen({ route }) {
   }, [route.params]);
 
   return (
-    <View className="flex-1 bg-gray100">
+    <View className="flex-1">
       <TopHeader title="Restock" notificationsPath="Notifications" />
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         <Button icon={Plus} className="mb-4" onPress={() => setCreating(true)}>
@@ -61,13 +61,13 @@ export default function RestockScreen({ route }) {
         {loading ? (
           <SkeletonList rows={3} />
         ) : requests.length === 0 ? (
-          <View className="items-center py-12 border border-dashed border-gray300 rounded-xl bg-white">
+          <View className="items-center py-12 border border-dashed border-gray300 rounded-xl bg-white/60">
             <Truck size={30} color="#A3A3A3" />
             <Text className="mt-3 text-sm font-semibold text-ink">No restock requests yet</Text>
             <Text className="text-xs text-gray500 mt-1">Create a request to send to a supplier.</Text>
           </View>
         ) : (
-          <View className="bg-white border border-gray200 rounded-xl overflow-hidden">
+          <View className="bg-white/60 border border-gray200 rounded-xl overflow-hidden">
             {requests.map((r, i) => (
               <Pressable
                 key={String(r.id)}
@@ -189,7 +189,7 @@ function CreateRequest({ visible, onClose, onCreated, preselect }) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View className="flex-1 bg-black/40 justify-end">
-        <View className="bg-white rounded-t-xl p-5 max-h-[92%]">
+        <View className="bg-white/90 rounded-t-xl p-5 max-h-[92%]">
           <Text className="text-base font-semibold text-ink mb-4">Create Restock Request</Text>
           <ScrollView>
             {suppliers.length === 0 ? (
@@ -204,7 +204,7 @@ function CreateRequest({ visible, onClose, onCreated, preselect }) {
                     key={String(s.id)}
                     onPress={() => setSupplierId(String(s.id))}
                     className={`flex-row items-center justify-between px-3 py-3 rounded-xl border mb-2 ${
-                      supplierId === String(s.id) ? 'bg-black border-black' : 'bg-white border-gray300'
+                      supplierId === String(s.id) ? 'bg-black border-black' : 'bg-white/60 border-gray300'
                     }`}
                   >
                     <Text className={supplierId === String(s.id) ? 'text-white text-sm' : 'text-ink text-sm'}>
@@ -216,7 +216,7 @@ function CreateRequest({ visible, onClose, onCreated, preselect }) {
             )}
 
             <Text className="mb-1.5 text-sm font-medium text-ink">Add products</Text>
-            <View className="flex-row items-center bg-white border border-gray300 rounded-xl px-3 mb-2">
+            <View className="flex-row items-center bg-white/60 border border-gray300 rounded-xl px-3 mb-2">
               <Search size={16} color="#A3A3A3" />
               <TextInput value={pq} onChangeText={setPq} placeholder="Search product" className="flex-1 ml-2 py-2.5 text-sm text-ink" />
             </View>

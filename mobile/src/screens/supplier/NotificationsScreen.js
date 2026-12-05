@@ -72,7 +72,7 @@ export default function SupplierNotificationsScreen() {
   }
 
   return (
-    <View className="flex-1 bg-gray100">
+    <View className="flex-1">
       <TopHeader title="Alerts" />
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         {loading ? (
@@ -93,7 +93,7 @@ export default function SupplierNotificationsScreen() {
             ) : null}
 
             {items.length === 0 ? (
-              <View className="items-center justify-center py-16 px-6 border border-dashed border-gray300 rounded-xl bg-white">
+              <View className="items-center justify-center py-16 px-6 border border-dashed border-gray300 rounded-xl bg-white/60">
                 <Bell size={32} color="#A3A3A3" style={{ marginBottom: 12 }} />
                 <Text className="text-sm font-semibold text-ink">No notifications</Text>
                 <Text className="mt-1 text-xs text-gray500 text-center">
@@ -101,7 +101,7 @@ export default function SupplierNotificationsScreen() {
                 </Text>
               </View>
             ) : (
-              <View className="bg-white border border-gray200 rounded-xl overflow-hidden">
+              <View className="bg-white/60 border border-gray200 rounded-xl overflow-hidden">
                 {items.map((n, i) => {
                   const Icon = TYPE_ICON[n.type] || Bell;
                   return (

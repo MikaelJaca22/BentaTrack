@@ -163,7 +163,7 @@ export default function NewSale() {
     const low = saleResult.lowStock || [];
     return (
       <div className="space-y-5">
-        <div className="bg-white border border-gray200 rounded-xl p-5">
+        <div className="glass border rounded-xl p-5">
           <div className="flex items-center gap-2 text-black">
             <Check size={18} strokeWidth={1.5} />
             <h2 className="text-base font-semibold">Sale recorded</h2>
@@ -186,7 +186,7 @@ export default function NewSale() {
         </div>
 
         {low.length > 0 ? (
-          <div className="bg-white border-2 border-primary rounded-xl p-5">
+          <div className="glass border-2 border-primary rounded-xl p-5">
             <div className="flex items-center gap-2 text-black">
               <AlertTriangle size={18} strokeWidth={1.5} />
               <h3 className="text-sm font-semibold">Output: low-stock alert</h3>
@@ -217,7 +217,7 @@ export default function NewSale() {
             </Button>
           </div>
         ) : (
-          <div className="bg-white border border-gray200 rounded-xl p-5 text-sm text-black">
+          <div className="glass border rounded-xl p-5 text-sm text-black">
             All items are sufficiently stocked. Continue to reports when ready.
           </div>
         )}
@@ -234,8 +234,8 @@ export default function NewSale() {
             key={s}
             className={`px-3 py-1.5 rounded-xl border ${
               step === s
-                ? 'bg-white text-black border-black'
-                : 'bg-white text-black border-gray300'
+                ? 'glass-strong text-black border-black'
+                : 'glass-field text-black border-gray300'
             }`}
           >
             {i + 1}. {s === 'search' ? 'Add Items' : s === 'review' ? 'Review Cart' : 'Payment'}
@@ -255,7 +255,7 @@ export default function NewSale() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by product name"
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-gray300 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+              className="glass-field w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-black"
             />
           </div>
 
@@ -281,7 +281,7 @@ export default function NewSale() {
                     {items.map((p) => (
                       <div
                         key={p.id}
-                        className="bg-white border border-gray200 rounded-xl p-3 flex items-center justify-between gap-2"
+                        className="glass border rounded-xl p-3 flex items-center justify-between gap-2"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <ProductImage
@@ -302,7 +302,7 @@ export default function NewSale() {
                           onClick={() => addToCart(p)}
                           disabled={p.stockQty <= 0 || cartQty(p.id) >= p.stockQty}
                           aria-label={`Add ${p.name}`}
-                          className="group relative p-2.5 rounded-lg bg-white text-black disabled:opacity-40 touch-target shrink-0"
+                          className="glass-field group relative p-2.5 rounded-lg text-black disabled:opacity-40 touch-target shrink-0"
                         >
                           <span className="group-hover:scale-110 inline-flex h-6 w-6 items-center justify-center rounded-md bg-black">
                             <SquarePlus size={14} strokeWidth={1.5} className="text-white" />
@@ -339,7 +339,7 @@ export default function NewSale() {
             />
           ) : (
             <>
-              <div className="bg-white border border-gray200 rounded-xl divide-y divide-gray200">
+              <div className="glass border rounded-xl divide-y divide-gray200">
                 {cart.map((c) => (
                   <div key={c.product.id} className="p-4">
                     <div className="flex items-start justify-between gap-2">
@@ -410,7 +410,7 @@ export default function NewSale() {
 
       {step === 'payment' && (
         <div className="space-y-4">
-          <div className="bg-white border border-gray200 rounded-xl p-4 space-y-2">
+          <div className="glass border rounded-xl p-4 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-black">Grand total</span>
               <span className="font-bold text-black">{formatMoney(grandTotal)}</span>
@@ -428,7 +428,7 @@ export default function NewSale() {
               step="0.01"
               value={tendered}
               onChange={(e) => setTendered(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray300 text-sm focus:outline-none focus:ring-2 focus:ring-primary touch-target"
+              className="glass-field w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-primary touch-target"
               placeholder="0.00"
             />
             <div className="mt-2 flex items-center justify-between text-sm">
@@ -463,7 +463,7 @@ export default function NewSale() {
 
 function CartBar({ cart, total, onReview }) {
   return (
-    <div className="sticky bottom-20 md:bottom-4 bg-white border border-gray200 rounded-xl p-3 flex items-center justify-between gap-3">
+    <div className="glass-strong sticky bottom-20 md:bottom-4 border rounded-xl p-3 flex items-center justify-between gap-3">
       <div className="text-sm">
         <span className="text-black">{cart.length} item(s) · </span>
         <span className="font-bold text-black">{formatMoney(total)}</span>

@@ -198,8 +198,8 @@ export default function Reports() {
             onClick={() => setTab(t.id)}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium border ${
               tab === t.id
-                ? 'bg-white text-black border-black'
-                : 'bg-white text-black border-gray300'
+                ? 'glass-strong text-black border-black'
+                : 'glass-field text-black border-gray300'
             }`}
           >
             <t.icon size={15} strokeWidth={1.5} /> {t.label}
@@ -222,8 +222,8 @@ export default function Reports() {
                 onClick={() => applyPreset(v)}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border ${
                   preset === v
-                    ? 'bg-white text-black border-black'
-                    : 'bg-white text-black border-gray300'
+                    ? 'glass-strong text-black border-black'
+                    : 'glass-field text-black border-gray300'
                 }`}
               >
                 {l}
@@ -237,14 +237,14 @@ export default function Reports() {
               type="date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
-              className="px-2 py-1.5 rounded-lg border border-gray300 text-xs"
+              className="glass-field px-2 py-1.5 rounded-lg border text-xs"
             />
             <span className="text-xs text-black">to</span>
             <input
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
-              className="px-2 py-1.5 rounded-lg border border-gray300 text-xs"
+              className="glass-field px-2 py-1.5 rounded-lg border text-xs"
             />
           </div>
         )}
@@ -282,7 +282,7 @@ export default function Reports() {
 
 function Card({ children, className = '' }) {
   return (
-    <div className={`bg-white border border-gray200 rounded-xl p-4 ${className}`}>{children}</div>
+    <div className={`glass border rounded-xl p-4 ${className}`}>{children}</div>
   );
 }
 

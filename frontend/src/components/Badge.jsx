@@ -2,14 +2,14 @@ import { X, AlertTriangle } from 'lucide-react';
 
 // Status badges use the system accent (primary) and danger colors.
 const styles = {
-  pending: 'bg-white text-primary border border-primary',
-  accepted: 'bg-gray200 text-primary border border-gray200',
-  delivered: 'bg-white text-black border border-black',
-  completed: 'bg-white text-black border border-black',
-  declined: 'bg-white text-black border border-gray400',
-  discrepancy: 'bg-white text-black border-2 border-danger',
-  low: 'bg-white text-black border-2 border-danger',
-  default: 'bg-white text-primary border border-gray300',
+  pending: 'glass-field text-primary border border-primary',
+  accepted: 'glass-field text-primary border',
+  delivered: 'glass-field text-black border border-black',
+  completed: 'glass-field text-black border border-black',
+  declined: 'glass-field text-black border border-gray400',
+  discrepancy: 'glass-field text-black border-2 border-danger',
+  low: 'glass-field text-black border-2 border-danger',
+  default: 'glass-field text-primary border border-gray300',
 };
 
 const labels = {

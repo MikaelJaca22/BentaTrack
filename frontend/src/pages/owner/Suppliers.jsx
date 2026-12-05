@@ -90,7 +90,7 @@ export default function Suppliers() {
             hint="Search below to link suppliers who have created their own accounts."
           />
         ) : (
-          <div className="bg-white border border-gray200 rounded-xl divide-y divide-gray200">
+          <div className="glass border rounded-xl divide-y divide-gray200">
             {linked.map((s) => (
               <div key={s.id} className="flex items-center justify-between px-4 py-3">
                 <div>
@@ -118,7 +118,7 @@ export default function Suppliers() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search suppliers by name or username"
-            className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-gray300 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+            className="glass-field w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-black"
           />
         </div>
         {q.trim() === '' ? (
@@ -131,7 +131,7 @@ export default function Suppliers() {
         ) : results.length === 0 ? (
           <p className="text-sm text-black">No matching suppliers found.</p>
         ) : (
-          <div className="bg-white border border-gray200 rounded-xl divide-y divide-gray200">
+          <div className="glass border rounded-xl divide-y divide-gray200">
             {results.map((s) => (
               <div key={s.id} className="flex items-center justify-between px-4 py-3">
                 <div>

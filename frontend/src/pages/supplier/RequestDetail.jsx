@@ -123,7 +123,7 @@ export default function RequestDetail() {
         <Badge status={data.status} />
       </div>
 
-      <div className="bg-white border border-gray200 rounded-xl p-4 space-y-1 text-sm">
+      <div className="glass border rounded-xl p-4 space-y-1 text-sm">
         <Line label="Store Owner" value={data.storeOwner.name} />
         <Line label="Created" value={formatDateTime(data.createdAt)} />
         {data.acceptedAt ? (
@@ -135,7 +135,7 @@ export default function RequestDetail() {
         ) : null}
       </div>
 
-      <div className="bg-white border border-gray200 rounded-xl divide-y divide-gray200">
+      <div className="glass border rounded-xl divide-y divide-gray200">
         <div className="px-4 py-2 text-xs font-medium text-black">Items</div>
         {data.items.map((it) => (
           <div key={it.id} className="px-4 py-3 text-sm">
@@ -160,7 +160,7 @@ export default function RequestDetail() {
       </div>
 
       {data.status === 'discrepancy' ? (
-        <div className="bg-white border-2 border-primary rounded-xl p-4">
+        <div className="glass border-2 border-primary rounded-xl p-4">
           <div className="flex items-center gap-2 text-black">
             <AlertTriangle size={16} strokeWidth={1.5} />
             <p className="text-sm font-semibold">Output: report discrepancy</p>
@@ -181,7 +181,7 @@ export default function RequestDetail() {
 
       {/* Can fulfil? */}
       {canAct ? (
-        <div className="bg-white border-2 border-primary rounded-xl p-4 no-print">
+        <div className="glass border-2 border-primary rounded-xl p-4 no-print">
           <p className="text-sm font-semibold text-black mb-3">Can fulfil this request?</p>
           <div className="flex flex-wrap gap-2">
             <Button icon={Check} onClick={accept} disabled={busy}>
@@ -204,7 +204,7 @@ export default function RequestDetail() {
         </div>
       ) : null}
 
-      <div className="bg-white border border-gray200 rounded-xl p-4">
+      <div className="glass border rounded-xl p-4">
         <p className="text-xs font-medium text-black mb-3">History</p>
         <div className="space-y-3">
           {data.events.map((e) => (
@@ -282,7 +282,7 @@ export default function RequestDetail() {
                 onChange={(e) =>
                   setDelivered((prev) => ({ ...prev, [it.id]: Number(e.target.value) }))
                 }
-                className="w-20 px-3 py-2 rounded-xl border border-gray300 text-sm text-center focus:outline-none focus:ring-2 focus:ring-black"
+                className="glass-field w-20 px-3 py-2 rounded-xl border text-sm text-center focus:outline-none focus:ring-2 focus:ring-black"
               />
             </div>
           ))}

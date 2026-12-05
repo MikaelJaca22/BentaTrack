@@ -51,7 +51,7 @@ export default function Login() {
         <form
           id="login-form"
           onSubmit={onSubmit}
-          className="bg-white border border-gray200 rounded-xl p-6 space-y-4"
+          className="glass border rounded-xl p-6 space-y-4"
         >
           <Input
             label="Username"
@@ -86,14 +86,14 @@ export default function Login() {
             type="submit"
             form="login-form"
             disabled={busy}
-            className="inline-flex items-center justify-center rounded-xl border border-gray200 bg-white px-4 py-2.5 text-sm font-semibold text-black shadow-sm transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="glass inline-flex items-center justify-center rounded-xl border px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy ? 'Signing in…' : 'Sign In'}
           </button>
           <Link
             to="/create-account"
             onClick={(e) => handleFadeLink(e, '/create-account')}
-            className="inline-flex items-center justify-center rounded-xl border border-gray200 bg-white px-4 py-2.5 text-sm font-semibold text-black shadow-sm transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="glass inline-flex items-center justify-center rounded-xl border px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             Create Account
           </Link>

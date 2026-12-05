@@ -9,8 +9,8 @@ export default function Button({
   const base =
     'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors touch-target focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed';
   const styles = {
-    primary: 'bg-white text-black hover:bg-gray100',
-    secondary: 'bg-white text-primary hover:bg-gray200',
+    primary: 'glass-field border text-black hover:bg-gray100',
+    secondary: 'glass-field border text-primary hover:bg-gray200',
     ghost: 'bg-transparent text-primary hover:bg-gray100',
   };
   return (

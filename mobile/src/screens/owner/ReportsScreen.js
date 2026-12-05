@@ -176,7 +176,7 @@ export default function ReportsScreen({ navigation }) {
   }
 
   return (
-    <ScrollView className="flex-1 bg-gray100" contentContainerStyle={{ padding: 16 }}>
+    <ScrollView className="flex-1" contentContainerStyle={{ padding: 16 }}>
       {/* Tabs */}
       <View className="flex-row gap-2 mb-3">
         {TABS.map((t) => (
@@ -184,7 +184,7 @@ export default function ReportsScreen({ navigation }) {
             key={t.id}
             onPress={() => setTab(t.id)}
             className={`flex-row items-center gap-1.5 px-3 py-2 rounded-xl border ${
-              tab === t.id ? 'bg-black border-black' : 'bg-white border-gray300'
+              tab === t.id ? 'bg-black border-black' : 'bg-white/60 border-gray300'
             }`}
           >
             <t.icon size={15} color={tab === t.id ? '#FFFFFF' : '#525252'} />
@@ -208,7 +208,7 @@ export default function ReportsScreen({ navigation }) {
               key={v}
               onPress={() => applyPreset(v)}
               className={`px-2.5 py-1.5 rounded-lg border ${
-                preset === v ? 'bg-black border-black' : 'bg-white border-gray300'
+                preset === v ? 'bg-black border-black' : 'bg-white/60 border-gray300'
               }`}
             >
               <Text className={`text-xs font-medium ${preset === v ? 'text-white' : 'text-gray600'}`}>
@@ -225,7 +225,7 @@ export default function ReportsScreen({ navigation }) {
             value={from}
             onChangeText={setFrom}
             placeholder="YYYY-MM-DD"
-            className="flex-1 px-3 py-2 rounded-lg border border-gray300 text-xs bg-white"
+            className="flex-1 px-3 py-2 rounded-lg border border-gray300 text-xs bg-white/60"
             placeholderTextColor="#A3A3A3"
           />
           <Text className="text-xs text-gray500">to</Text>
@@ -233,7 +233,7 @@ export default function ReportsScreen({ navigation }) {
             value={to}
             onChangeText={setTo}
             placeholder="YYYY-MM-DD"
-            className="flex-1 px-3 py-2 rounded-lg border border-gray300 text-xs bg-white"
+            className="flex-1 px-3 py-2 rounded-lg border border-gray300 text-xs bg-white/60"
             placeholderTextColor="#A3A3A3"
           />
         </View>
@@ -264,7 +264,7 @@ function ActionBtn({ icon: Icon, label, onPress, disabled }) {
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      className={`flex-row items-center gap-1.5 bg-white border border-gray300 rounded-xl px-3 py-2 flex-1 justify-center ${
+      className={`flex-row items-center gap-1.5 bg-white/60 border border-gray300 rounded-xl px-3 py-2 flex-1 justify-center ${
         disabled ? 'opacity-50' : 'active:bg-gray100'
       }`}
     >
@@ -275,12 +275,12 @@ function ActionBtn({ icon: Icon, label, onPress, disabled }) {
 }
 
 function Card({ children }) {
-  return <View className="bg-white border border-gray200 rounded-xl p-4 mb-3">{children}</View>;
+  return <View className="bg-white/60 border border-gray200 rounded-xl p-4 mb-3">{children}</View>;
 }
 
 function Metric({ label, value }) {
   return (
-    <View className="flex-1 min-w-[42%] bg-white border border-gray200 rounded-xl p-4">
+    <View className="flex-1 min-w-[42%] bg-white/60 border border-gray200 rounded-xl p-4">
       <Text className="text-xs text-gray500">{label}</Text>
       <Text className="text-lg font-bold text-ink mt-1">{value}</Text>
     </View>

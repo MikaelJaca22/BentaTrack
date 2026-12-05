@@ -88,7 +88,7 @@ export default function SupplierDashboard() {
             hint="Restock requests from store owners will appear here."
           />
         ) : (
-          <div className="bg-white border border-gray200 rounded-xl divide-y divide-gray200">
+          <div className="glass border rounded-xl divide-y divide-gray200">
             {recent.map((r) => (
               <Link
                 key={r.id}
@@ -113,7 +113,7 @@ export default function SupplierDashboard() {
 
 function Stat({ icon: Icon, label, value }) {
   return (
-    <div className="bg-white border border-gray200 rounded-xl p-4">
+    <div className="glass border rounded-xl p-4">
       <div className="flex items-center gap-2 text-black">
         <Icon size={15} />
         <span className="text-[11px] font-medium">{label}</span>

@@ -4,7 +4,7 @@ import { NavLink } from 'react-router-dom';
 // the viewport so the tabs stay reachable no matter how far the page is scrolled.
 export default function BottomNav({ items }) {
   return (
-    <nav className="no-print fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray200 flex justify-around px-1 py-1">
+    <nav className="glass-nav no-print fixed bottom-0 left-0 right-0 z-40 border-t flex justify-around px-1 py-1">
       {items.map((it) => (
         <NavLink
           key={it.to}

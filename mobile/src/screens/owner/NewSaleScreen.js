@@ -133,13 +133,13 @@ export default function NewSaleScreen() {
   }
 
   return (
-    <View className="flex-1 bg-gray100">
+    <View className="flex-1">
       <TopHeader title="New Sale" notificationsPath="Notifications" />
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         {/* Result / low-stock panel */}
         {result ? (
           <View className="gap-4">
-            <View className="bg-white border border-gray200 rounded-xl p-5">
+            <View className="bg-white/60 border border-gray200 rounded-xl p-5">
               <View className="flex-row items-center gap-2">
                 <Check size={18} color="#000000" />
                 <Text className="text-base font-semibold text-ink">Sale recorded</Text>
@@ -158,7 +158,7 @@ export default function NewSaleScreen() {
             </View>
 
             {result.lowStock.length > 0 ? (
-              <View className="bg-white border-2 border-black rounded-xl p-5">
+              <View className="bg-white/60 border-2 border-black rounded-xl p-5">
                 <View className="flex-row items-center gap-2">
                   <AlertTriangle size={18} color="#000000" />
                   <Text className="text-sm font-semibold text-ink">Output: low-stock alert</Text>
@@ -187,7 +187,7 @@ export default function NewSaleScreen() {
                 </Button>
               </View>
             ) : (
-              <View className="bg-white border border-gray200 rounded-xl p-5">
+              <View className="bg-white/60 border border-gray200 rounded-xl p-5">
                 <Text className="text-sm text-gray600">All items are sufficiently stocked.</Text>
               </View>
             )}
@@ -200,7 +200,7 @@ export default function NewSaleScreen() {
                 <View
                   key={s}
                   className={`px-3 py-1.5 rounded-xl border ${
-                    step === s ? 'bg-black border-black' : 'bg-white border-gray300'
+                    step === s ? 'bg-black border-black' : 'bg-white/60 border-gray300'
                   }`}
                 >
                   <Text className={`text-xs font-medium ${step === s ? 'text-white' : 'text-gray500'}`}>
@@ -212,7 +212,7 @@ export default function NewSaleScreen() {
 
             {step === 'search' && (
               <>
-                <View className="flex-row items-center bg-white border border-gray300 rounded-xl px-3 mb-3">
+                <View className="flex-row items-center bg-white/60 border border-gray300 rounded-xl px-3 mb-3">
                   <Search size={16} color="#A3A3A3" />
                   <TextInput
                     value={search}
@@ -242,7 +242,7 @@ export default function NewSaleScreen() {
                         </View>
                         <View className="gap-2">
                           {items.map((p) => (
-                            <View key={String(p.id)} className="flex-row items-center justify-between bg-white border border-gray200 rounded-xl p-3">
+                            <View key={String(p.id)} className="flex-row items-center justify-between bg-white/60 border border-gray200 rounded-xl p-3">
                               <View className="flex-row items-center flex-1 pr-2 gap-3">
                                 <ProductImage src={p.imageUrl} alt={p.name} size={44} iconSize={16} />
                                 <View className="flex-1">
@@ -268,7 +268,7 @@ export default function NewSaleScreen() {
                 )}
 
                 {cart.length > 0 && (
-                  <View className="mt-4 flex-row items-center justify-between bg-white border border-gray200 rounded-xl p-3">
+                  <View className="mt-4 flex-row items-center justify-between bg-white/60 border border-gray200 rounded-xl p-3">
                     <Text className="text-sm text-ink">
                       {cart.length} · <Text className="font-bold">{formatMoney(grandTotal)}</Text>
                     </Text>
@@ -284,7 +284,7 @@ export default function NewSaleScreen() {
                   <EmptyCart onBack={() => setStep('search')} />
                 ) : (
                   <>
-                    <View className="bg-white border border-gray200 rounded-xl overflow-hidden">
+                    <View className="bg-white/60 border border-gray200 rounded-xl overflow-hidden">
                       {cart.map((c, i) => (
                         <View key={String(c.product.id)} className={`p-4 ${i > 0 ? 'border-t border-gray200' : ''}`}>
                           <View className="flex-row justify-between">
@@ -333,7 +333,7 @@ export default function NewSaleScreen() {
 
             {step === 'payment' && (
               <>
-                <View className="bg-white border border-gray200 rounded-xl p-4 mb-3">
+                <View className="bg-white/60 border border-gray200 rounded-xl p-4 mb-3">
                   <View className="flex-row justify-between">
                     <Text className="text-sm text-gray600">Grand total</Text>
                     <Text className="text-sm font-bold text-ink">{formatMoney(grandTotal)}</Text>
@@ -347,7 +347,7 @@ export default function NewSaleScreen() {
                   value={tendered}
                   onChangeText={setTendered}
                   placeholder="0.00"
-                  className="bg-white border border-gray300 rounded-xl px-3.5 py-3 text-sm text-ink mb-2"
+                  className="bg-white/60 border border-gray300 rounded-xl px-3.5 py-3 text-sm text-ink mb-2"
                 />
                 <View className="flex-row justify-between mb-4">
                   <Text className="text-sm text-gray600">Change due</Text>
@@ -375,7 +375,7 @@ export default function NewSaleScreen() {
 
 function EmptyCart({ onBack }) {
   return (
-    <View className="items-center py-12 border border-dashed border-gray300 rounded-xl bg-white">
+    <View className="items-center py-12 border border-dashed border-gray300 rounded-xl bg-white/60">
       <ShoppingCart size={30} color="#A3A3A3" />
       <Text className="mt-3 text-sm font-semibold text-ink">Cart is empty</Text>
       <View className="mt-4">

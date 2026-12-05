@@ -1,11 +1,20 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  Pressable,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AlertCircle } from 'lucide-react-native';
 import { useAuth } from '../../context/AuthContext.js';
 import { extractError } from '../../api/client.js';
 import Button from '../../components/Button.js';
 import Input from '../../components/Input.js';
+import GlassSurface from '../../components/GlassSurface.js';
+import ScreenBackground from '../../components/ScreenBackground.js';
 import { SYSTEM_TITLE } from '../../config.js';
 
 export default function CreateAccountScreen({ navigation }) {
@@ -49,81 +58,85 @@ export default function CreateAccountScreen({ navigation }) {
   const nameLabel = role === 'store_owner' ? 'Store Owner Name' : 'Supplier Name';
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1"
-    >
-      <ScrollView
-        contentContainerStyle={{
-          padding: 24,
-          paddingTop: insets.top + 24,
-          paddingBottom: insets.bottom + 24,
-        }}
+    <ScreenBackground>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        className="flex-1"
       >
-        <View className="mb-6">
-          <Text className="text-lg font-bold text-ink">Create Account</Text>
-          <Text className="mt-1 text-xs text-gray500">{SYSTEM_TITLE}</Text>
-        </View>
-
-        <View className="bg-white border border-gray200 rounded-xl p-5">
-          <Text className="mb-1.5 text-sm font-medium text-ink">Account Type</Text>
-          <View className="flex-row gap-2 mb-4">
-            {[
-              { v: 'store_owner', l: 'Store Owner' },
-              { v: 'supplier', l: 'Supplier' },
-            ].map((opt) => (
-              <Pressable
-                key={opt.v}
-                onPress={() => setRole(opt.v)}
-                className={`flex-1 rounded-xl py-3 items-center border ${
-                  role === opt.v ? 'bg-black border-black' : 'bg-white border-gray300'
-                }`}
-              >
-                <Text className={`text-sm font-medium ${role === opt.v ? 'text-white' : 'text-black'}`}>
-                  {opt.l}
-                </Text>
-              </Pressable>
-            ))}
+        <ScrollView
+          contentContainerStyle={{
+            padding: 24,
+            paddingTop: insets.top + 24,
+            paddingBottom: insets.bottom + 24,
+          }}
+        >
+          <View className="mb-6">
+            <Text className="text-lg font-bold text-ink">Create Account</Text>
+            <Text className="mt-1 text-xs text-gray500">{SYSTEM_TITLE}</Text>
           </View>
 
-          <Input label={nameLabel} value={name} onChangeText={setName} error={fieldErr.name} />
-          <Input
-            label="Username"
-            autoCapitalize="none"
-            value={username}
-            onChangeText={setUsername}
-            error={fieldErr.username}
-          />
-          <Input
-            label="Password"
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-            error={fieldErr.password}
-          />
-          <Input
-            label="Confirm Password"
-            secureTextEntry
-            value={confirm}
-            onChangeText={setConfirm}
-            error={fieldErr.confirm}
-          />
+          <GlassSurface className="w-full" rounded="rounded-2xl" intensity={55} blurred>
+            <View className="p-5">
+              <Text className="mb-1.5 text-sm font-medium text-ink">Account Type</Text>
+              <View className="flex-row gap-2 mb-4">
+                {[
+                  { v: 'store_owner', l: 'Store Owner' },
+                  { v: 'supplier', l: 'Supplier' },
+                ].map((opt) => (
+                  <Pressable
+                    key={opt.v}
+                    onPress={() => setRole(opt.v)}
+                    className={`flex-1 rounded-xl py-3 items-center border ${
+                      role === opt.v ? 'bg-black border-black' : 'bg-white/60 border-white/70'
+                    }`}
+                  >
+                    <Text className={`text-sm font-medium ${role === opt.v ? 'text-white' : 'text-black'}`}>
+                      {opt.l}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
 
-          {error ? (
-            <View className="flex-row items-center gap-1.5 mb-3">
-              <AlertCircle size={16} color="#000000" />
-              <Text className="text-sm font-medium text-black">{error}</Text>
+              <Input label={nameLabel} value={name} onChangeText={setName} error={fieldErr.name} />
+              <Input
+                label="Username"
+                autoCapitalize="none"
+                value={username}
+                onChangeText={setUsername}
+                error={fieldErr.username}
+              />
+              <Input
+                label="Password"
+                secureTextEntry
+                value={password}
+                onChangeText={setPassword}
+                error={fieldErr.password}
+              />
+              <Input
+                label="Confirm Password"
+                secureTextEntry
+                value={confirm}
+                onChangeText={setConfirm}
+                error={fieldErr.confirm}
+              />
+
+              {error ? (
+                <View className="flex-row items-center gap-1.5 mb-3">
+                  <AlertCircle size={16} color="#000000" />
+                  <Text className="text-sm font-medium text-black">{error}</Text>
+                </View>
+              ) : null}
+
+              <Button onPress={onSubmit} disabled={busy} className="mb-2">
+                {busy ? 'Creating…' : 'Create Account'}
+              </Button>
+              <Button variant="secondary" onPress={() => navigation.goBack()}>
+                Back to Sign In
+              </Button>
             </View>
-          ) : null}
-
-          <Button onPress={onSubmit} disabled={busy} className="mb-2">
-            {busy ? 'Creating…' : 'Create Account'}
-          </Button>
-          <Button variant="secondary" onPress={() => navigation.goBack()}>
-            Back to Sign In
-          </Button>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+          </GlassSurface>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </ScreenBackground>
   );
 }

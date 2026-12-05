@@ -41,7 +41,7 @@ export function ToastProvider({ children }) {
           <div
             key={t.id}
             role="status"
-            className="flex items-center gap-2.5 bg-white text-black text-sm rounded-xl px-4 py-3 shadow-lg border border-black"
+            className="glass-strong flex items-center gap-2.5 text-black text-sm rounded-xl px-4 py-3 border border-black"
           >
             {icons[t.type]}
             <span className="flex-1">{t.message}</span>

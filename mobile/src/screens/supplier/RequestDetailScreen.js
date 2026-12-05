@@ -95,7 +95,7 @@ export default function RequestDetailScreen({ route, navigation }) {
 
   if (loading) {
     return (
-      <View className="flex-1 bg-gray100 p-4">
+      <View className="flex-1 p-4">
         <SkeletonList rows={4} />
       </View>
     );
@@ -106,13 +106,13 @@ export default function RequestDetailScreen({ route, navigation }) {
   const canDeliver = data.status === 'accepted' || data.status === 'discrepancy';
 
   return (
-    <ScrollView className="flex-1 bg-gray100" contentContainerStyle={{ padding: 16 }}>
+    <ScrollView className="flex-1" contentContainerStyle={{ padding: 16 }}>
       <View className="flex-row items-center gap-2 mb-3">
         <Text className="text-base font-semibold text-ink">Request #{data.id}</Text>
         <Badge status={data.status} />
       </View>
 
-      <View className="bg-white border border-gray200 rounded-xl p-4 mb-3">
+      <View className="bg-white/60 border border-gray200 rounded-xl p-4 mb-3">
         <Row label="Store Owner" value={data.storeOwner.name} />
         <Row label="Created" value={formatDateTime(data.createdAt)} />
         {data.acceptedAt ? <Row label="Accepted" value={formatDateTime(data.acceptedAt)} /> : null}
@@ -120,7 +120,7 @@ export default function RequestDetailScreen({ route, navigation }) {
         {data.declineReason ? <Row label="Declined reason" value={data.declineReason} /> : null}
       </View>
 
-      <View className="bg-white border border-gray200 rounded-xl mb-3">
+      <View className="bg-white/60 border border-gray200 rounded-xl mb-3">
         <Text className="px-4 py-2 text-xs font-medium text-gray600">Items</Text>
         {data.items.map((it, i) => (
           <View key={String(it.id)} className={`px-4 py-3 ${i > 0 ? 'border-t border-gray200' : ''}`}>
@@ -138,7 +138,7 @@ export default function RequestDetailScreen({ route, navigation }) {
       </View>
 
       {data.status === 'discrepancy' ? (
-        <View className="bg-white border-2 border-black rounded-xl p-4 mb-3">
+        <View className="bg-white/60 border-2 border-black rounded-xl p-4 mb-3">
           <View className="flex-row items-center gap-2">
             <AlertTriangle size={16} color="#0A0A0A" />
             <Text className="text-sm font-semibold text-ink">Output: report discrepancy</Text>
@@ -155,7 +155,7 @@ export default function RequestDetailScreen({ route, navigation }) {
       ) : null}
 
       {canAct ? (
-        <View className="bg-white border-2 border-black rounded-xl p-4 mb-3">
+        <View className="bg-white/60 border-2 border-black rounded-xl p-4 mb-3">
           <Text className="text-sm font-semibold text-ink mb-3">Can fulfil this request?</Text>
           <View className="flex-row gap-2">
             <Button icon={Check} onPress={accept} disabled={busy} className="flex-1">
@@ -176,7 +176,7 @@ export default function RequestDetailScreen({ route, navigation }) {
         </View>
       ) : null}
 
-      <View className="bg-white border border-gray200 rounded-xl p-4">
+      <View className="bg-white/60 border border-gray200 rounded-xl p-4">
         <Text className="text-xs font-medium text-gray600 mb-3">History</Text>
         {data.events.map((e) => (
           <View key={String(e.id)} className="flex-row gap-2 mb-3">
@@ -193,14 +193,14 @@ export default function RequestDetailScreen({ route, navigation }) {
       {/* Decline modal */}
       <Modal visible={declineOpen} transparent animationType="slide" onRequestClose={() => setDeclineOpen(false)}>
         <View className="flex-1 bg-black/40 justify-end">
-          <View className="bg-white rounded-t-xl p-5">
+          <View className="bg-white/90 rounded-t-xl p-5">
             <Text className="text-base font-semibold text-ink mb-3">Decline request</Text>
             <TextInput
               multiline
               value={reason}
               onChangeText={setReason}
               placeholder="Reason (required) — why you cannot fulfil this request"
-              className="px-3 py-3 rounded-xl border border-gray300 text-sm bg-white min-h-[80px]"
+              className="px-3 py-3 rounded-xl border border-gray300 text-sm bg-white/60 min-h-[80px]"
               textAlignVertical="top"
               placeholderTextColor="#A3A3A3"
             />
@@ -219,7 +219,7 @@ export default function RequestDetailScreen({ route, navigation }) {
       {/* Deliver modal */}
       <Modal visible={deliverOpen} transparent animationType="slide" onRequestClose={() => setDeliverOpen(false)}>
         <View className="flex-1 bg-black/40 justify-end">
-          <View className="bg-white rounded-t-xl p-5 max-h-[85%]">
+          <View className="bg-white/90 rounded-t-xl p-5 max-h-[85%]">
             <Text className="text-base font-semibold text-ink mb-3">Enter delivered quantities</Text>
             <ScrollView>
               {data.items.map((it) => (
@@ -233,7 +233,7 @@ export default function RequestDetailScreen({ route, navigation }) {
                     keyboardType="numeric"
                     value={String(delivered[it.id] ?? 0)}
                     onChangeText={(v) => setDelivered((prev) => ({ ...prev, [it.id]: Number(v) }))}
-                    className="w-20 px-3 py-2 rounded-xl border border-gray300 text-center text-sm bg-white"
+                    className="w-20 px-3 py-2 rounded-xl border border-gray300 text-center text-sm bg-white/60"
                   />
                 </View>
               ))}

@@ -83,17 +83,17 @@ export default function SuppliersScreen() {
   }
 
   return (
-    <ScrollView className="flex-1 bg-gray100" contentContainerStyle={{ padding: 16 }}>
+    <ScrollView className="flex-1" contentContainerStyle={{ padding: 16 }}>
       <Text className="text-sm font-semibold text-ink mb-2">Linked Suppliers</Text>
       {loading ? (
         <SkeletonList rows={2} />
       ) : linked.length === 0 ? (
-        <View className="flex-row items-center gap-2 py-6 border border-dashed border-gray300 rounded-xl bg-white justify-center">
+        <View className="flex-row items-center gap-2 py-6 border border-dashed border-gray300 rounded-xl bg-white/60 justify-center">
           <Users size={22} color="#A3A3A3" />
           <Text className="text-sm font-semibold text-ink">No linked suppliers</Text>
         </View>
       ) : (
-        <View className="bg-white border border-gray200 rounded-xl overflow-hidden mb-5">
+        <View className="bg-white/60 border border-gray200 rounded-xl overflow-hidden mb-5">
           {linked.map((s, i) => (
             <View key={String(s.id)} className={`flex-row items-center justify-between px-4 py-3 ${i > 0 ? 'border-t border-gray200' : ''}`}>
               <View>
@@ -109,7 +109,7 @@ export default function SuppliersScreen() {
       )}
 
       <Text className="text-sm font-semibold text-ink mb-2">Register Supplier (find an account)</Text>
-      <View className="flex-row items-center bg-white border border-gray300 rounded-xl px-3 mb-3">
+      <View className="flex-row items-center bg-white/60 border border-gray300 rounded-xl px-3 mb-3">
         <Search size={16} color="#A3A3A3" />
         <TextInput value={q} onChangeText={setQ} placeholder="Search by name or username" className="flex-1 ml-2 py-3 text-sm text-ink" />
       </View>
@@ -122,7 +122,7 @@ export default function SuppliersScreen() {
       ) : q.trim() === '' ? null : results.length === 0 ? (
         <Text className="text-sm text-gray500">No matching suppliers found.</Text>
       ) : (
-        <View className="bg-white border border-gray200 rounded-xl overflow-hidden">
+        <View className="bg-white/60 border border-gray200 rounded-xl overflow-hidden">
           {results.map((s, i) => (
             <View key={String(s.id)} className={`flex-row items-center justify-between px-4 py-3 ${i > 0 ? 'border-t border-gray200' : ''}`}>
               <View className="flex-1 pr-2">

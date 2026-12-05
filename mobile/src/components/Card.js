@@ -1,13 +1,16 @@
 import { View, Text } from 'react-native';
+import GlassSurface from './GlassSurface.js';
 
-// Generic white card. Pass optional title.
+// Generic glass card. Pass optional title.
 export default function Card({ title, className = '', children }) {
   return (
-    <View className={`bg-white border border-gray200 rounded-xl p-4 ${className}`}>
-      {title ? (
-        <Text className="text-sm font-semibold text-ink mb-3">{title}</Text>
-      ) : null}
-      {children}
-    </View>
+    <GlassSurface className={`w-full ${className}`}>
+      <View className="p-4">
+        {title ? (
+          <Text className="text-sm font-semibold text-ink mb-3">{title}</Text>
+        ) : null}
+        {children}
+      </View>
+    </GlassSurface>
   );
 }

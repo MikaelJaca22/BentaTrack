@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, useWindowDimensions } from 'react-native';
 import { Images } from 'lucide-react-native';
 import ProductImage from './ProductImage.js';
+import GlassSurface from './GlassSurface.js';
 
 // Grid of every product photo visible to the signed-in user. Used on both the
 // store-owner and supplier dashboards.
@@ -23,17 +24,19 @@ export default function ProductGallery({
       <Text className="text-sm font-semibold text-ink mb-2">{title}</Text>
 
       {images.length === 0 ? (
-        <View className="items-center justify-center py-10 px-6 border border-dashed border-gray300 rounded-xl bg-white">
-          <Images size={30} color="#A3A3A3" />
-          <Text className="mt-3 text-sm font-semibold text-ink">No product images yet</Text>
-          <Text className="mt-1 text-xs text-gray500 text-center">{hint}</Text>
-        </View>
+        <GlassSurface className="w-full" innerClassName="border-dashed">
+          <View className="items-center justify-center py-10 px-6">
+            <Images size={30} color="#A3A3A3" />
+            <Text className="mt-3 text-sm font-semibold text-ink">No product images yet</Text>
+            <Text className="mt-1 text-xs text-gray500 text-center">{hint}</Text>
+          </View>
+        </GlassSurface>
       ) : (
         <View className="flex-row flex-wrap" style={{ gap }}>
           {images.map((image) => (
-            <View
+            <GlassSurface
               key={String(image.id)}
-              className="bg-white border border-gray200 rounded-xl p-2"
+              innerClassName="p-2"
               style={{ width: tileWidth }}
             >
               <ProductImage
@@ -46,7 +49,7 @@ export default function ProductGallery({
               <Text className="mt-2 text-[11px] leading-tight text-gray600" numberOfLines={2}>
                 {image.name}
               </Text>
-            </View>
+            </GlassSurface>
           ))}
         </View>
       )}

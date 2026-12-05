@@ -21,9 +21,9 @@ export default function Modal({ open, onClose, title, children, footer }) {
       <div
         role="dialog"
         aria-modal="true"
-        className="relative w-full sm:max-w-lg bg-white border border-gray300 rounded-t-xl sm:rounded-xl max-h-[90vh] overflow-y-auto"
+        className="glass-strong relative w-full sm:max-w-lg border rounded-t-xl sm:rounded-xl max-h-[90vh] overflow-y-auto"
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray200 sticky top-0 bg-white">
+        <div className="glass-strong flex items-center justify-between px-5 py-4 border-b sticky top-0">
           <h2 className="text-base font-semibold text-black">{title}</h2>
           <button
             onClick={onClose}
@@ -35,7 +35,7 @@ export default function Modal({ open, onClose, title, children, footer }) {
         </div>
         <div className="px-5 py-4">{children}</div>
         {footer ? (
-          <div className="px-5 py-4 border-t border-gray200 flex justify-end gap-2 sticky bottom-0 bg-white">
+          <div className="glass-strong px-5 py-4 border-t flex justify-end gap-2 sticky bottom-0">
             {footer}
           </div>
         ) : null}

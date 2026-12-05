@@ -13,7 +13,7 @@ export default function ProductGallery({
       <h2 className="text-sm font-semibold text-black mb-3">{title}</h2>
 
       {images.length === 0 ? (
-        <div className="border border-dashed border-gray300 rounded-xl bg-white py-10 px-6 text-center">
+        <div className="glass border border-dashed rounded-xl py-10 px-6 text-center">
           <Images size={30} strokeWidth={1.5} className="text-black mx-auto mb-3" />
           <p className="text-sm font-semibold text-black">No product images yet</p>
           <p className="mt-1 text-xs text-black max-w-sm mx-auto">{hint}</p>
@@ -23,7 +23,7 @@ export default function ProductGallery({
           {images.map((image) => (
             <figure
               key={image.id}
-              className="bg-white border border-gray200 rounded-xl p-2 min-w-0"
+              className="glass border rounded-xl p-2 min-w-0"
             >
               <ProductImage
                 src={image.imageUrl}

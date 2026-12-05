@@ -43,7 +43,7 @@ export default function RequestsScreen() {
   }, [load, isFocused]);
 
   return (
-    <View className="flex-1 bg-gray100">
+    <View className="flex-1">
       <TopHeader title="Requests" notificationsPath="Alerts" />
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         <View className="flex-row flex-wrap gap-1.5 mb-4">
@@ -52,7 +52,7 @@ export default function RequestsScreen() {
               key={f.id || 'all'}
               onPress={() => setFilter(f.id)}
               className={`px-3 py-1.5 rounded-lg border ${
-                filter === f.id ? 'bg-black border-black' : 'bg-white border-gray300'
+                filter === f.id ? 'bg-black border-black' : 'bg-white/60 border-gray300'
               }`}
             >
               <Text className={`text-xs font-medium ${filter === f.id ? 'text-white' : 'text-gray600'}`}>
@@ -65,7 +65,7 @@ export default function RequestsScreen() {
         {loading ? (
           <SkeletonList rows={4} />
         ) : requests.length === 0 ? (
-          <View className="items-center justify-center py-16 px-6 border border-dashed border-gray300 rounded-xl bg-white">
+          <View className="items-center justify-center py-16 px-6 border border-dashed border-gray300 rounded-xl bg-white/60">
             <Inbox size={32} color="#A3A3A3" style={{ marginBottom: 12 }} />
             <Text className="text-sm font-semibold text-ink">No requests</Text>
             <Text className="mt-1 text-xs text-gray500 text-center">
@@ -73,7 +73,7 @@ export default function RequestsScreen() {
             </Text>
           </View>
         ) : (
-          <View className="bg-white border border-gray200 rounded-xl overflow-hidden">
+          <View className="bg-white/60 border border-gray200 rounded-xl overflow-hidden">
             {requests.map((r, i) => (
               <Pressable
                 key={String(r.id)}

@@ -43,13 +43,13 @@ export default function HistoryScreen() {
   }, [load, isFocused]);
 
   return (
-    <View className="flex-1 bg-gray100">
+    <View className="flex-1">
       <TopHeader title="History" notificationsPath="Alerts" />
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         {loading ? (
           <SkeletonList rows={4} />
         ) : rows.length === 0 ? (
-          <View className="items-center justify-center py-16 px-6 border border-dashed border-gray300 rounded-xl bg-white">
+          <View className="items-center justify-center py-16 px-6 border border-dashed border-gray300 rounded-xl bg-white/60">
             <HistoryIcon size={32} color="#A3A3A3" style={{ marginBottom: 12 }} />
             <Text className="text-sm font-semibold text-ink">No history yet</Text>
             <Text className="mt-1 text-xs text-gray500 text-center">
@@ -57,7 +57,7 @@ export default function HistoryScreen() {
             </Text>
           </View>
         ) : (
-          <View className="bg-white border border-gray200 rounded-xl overflow-hidden">
+          <View className="bg-white/60 border border-gray200 rounded-xl overflow-hidden">
             {rows.map((r, i) => (
               <Pressable
                 key={String(r.id)}

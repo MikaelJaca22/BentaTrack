@@ -54,7 +54,7 @@ export default function History() {
           hint="Completed and declined requests will appear here."
         />
       ) : (
-        <div className="bg-white border border-gray200 rounded-xl divide-y divide-gray200">
+        <div className="glass border rounded-xl divide-y divide-gray200">
           {rows.map((r) => (
             <button
               key={r.id}

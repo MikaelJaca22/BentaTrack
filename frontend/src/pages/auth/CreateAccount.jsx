@@ -60,7 +60,7 @@ export default function CreateAccount() {
         backgroundPosition: 'center bottom',
       }}
     >
-      <div className={`m-auto w-full max-w-sm rounded-xl border border-gray200 bg-white p-5 ${fadeClass}`}>
+      <div className={`glass m-auto w-full max-w-sm rounded-xl border p-5 ${fadeClass}`}>
         <div className="text-center mb-4">
           <h1 className="sr-only">BentaTrack</h1>
           <img
@@ -73,7 +73,7 @@ export default function CreateAccount() {
         <form
           id="create-account-form"
           onSubmit={onSubmit}
-          className="rounded-xl border border-gray200 bg-white p-4 space-y-3"
+          className="glass-strong rounded-xl border p-4 space-y-3"
         >
           {/* Account type toggle */}
           <div>
@@ -91,8 +91,8 @@ export default function CreateAccount() {
                   onClick={() => setRole(opt.v)}
                   className={`rounded-xl px-3 py-2.5 text-sm font-medium border touch-target ${
                     role === opt.v
-                      ? 'bg-white text-black border-black'
-                      : 'bg-white text-primary border-gray300'
+                      ? 'glass-strong text-black border-black'
+                      : 'glass-field text-primary border-gray300'
                   }`}
                 >
                   {opt.l}

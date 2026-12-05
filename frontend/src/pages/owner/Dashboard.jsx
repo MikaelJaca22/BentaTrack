@@ -122,14 +122,14 @@ export default function Dashboard() {
             hint="Start a new sale to record your first receipt."
             action={
               <Link to="/owner/sale">
-                <button className="inline-flex items-center gap-1.5 bg-white text-black border border-black rounded-xl px-4 py-2.5 text-sm font-medium touch-target">
+                <button className="glass-field inline-flex items-center gap-1.5 text-black border border-black rounded-xl px-4 py-2.5 text-sm font-medium touch-target">
                   <Tag size={14} strokeWidth={1.5} /> New Sale
                 </button>
               </Link>
             }
           />
         ) : (
-          <div className="bg-white border border-gray200 rounded-xl divide-y divide-gray200">
+          <div className="glass border rounded-xl divide-y divide-gray200">
             {receipts.map((r) => (
               <Link
                 key={r.id}
@@ -157,7 +157,7 @@ export default function Dashboard() {
 
 function StatCard({ icon: Icon, label, value, sub, to }) {
   const inner = (
-    <div className="bg-white border border-gray200 rounded-xl p-4 h-full hover:border-primary transition-colors">
+    <div className="glass border rounded-xl p-4 h-full hover:border-primary transition-colors">
       <div className="flex items-center gap-2 text-black">
         <Icon size={16} />
         <span className="text-xs font-medium">{label}</span>

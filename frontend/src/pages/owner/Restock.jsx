@@ -62,7 +62,7 @@ export default function Restock() {
           hint="When stock runs low, create a request to send to a supplier."
         />
       ) : (
-        <div className="bg-white border border-gray200 rounded-xl divide-y divide-gray200">
+        <div className="glass border rounded-xl divide-y divide-gray200">
           {requests.map((r) => (
             <button
               key={r.id}
@@ -204,7 +204,7 @@ function CreateRequestModal({ open, onClose, onCreated, preselect }) {
     >
       <div className="space-y-4">
         {noSuppliers ? (
-          <div className="border border-gray300 rounded-xl p-4 text-sm text-black">
+          <div className="glass-field border rounded-xl p-4 text-sm text-black">
             No suppliers linked yet. Link a supplier first from the{' '}
             <span className="font-medium text-black">Suppliers</span> screen.
           </div>
@@ -214,7 +214,7 @@ function CreateRequestModal({ open, onClose, onCreated, preselect }) {
             <select
               value={supplierId}
               onChange={(e) => setSupplierId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray300 text-sm focus:outline-none focus:ring-2 focus:ring-black touch-target"
+              className="glass-field w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-black touch-target"
             >
               <option value="">Select a supplier</option>
               {suppliers.map((s) => (
@@ -253,7 +253,7 @@ function CreateRequestModal({ open, onClose, onCreated, preselect }) {
                     min="1"
                     value={l.quantity}
                     onChange={(e) => setQty(l.productId, e.target.value)}
-                    className="w-14 text-center py-1.5 rounded-lg border border-gray300 text-sm"
+                    className="glass-field w-14 text-center py-1.5 rounded-lg border text-sm"
                   />
                   <button
                     onClick={() => setQty(l.productId, l.quantity + 1)}
@@ -306,7 +306,7 @@ function ProductPicker({ products, lines, onAdd }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search product"
-          className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-gray300 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+          className="glass-field w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-black"
         />
       </div>
       <div className="mt-2 space-y-1">
@@ -317,7 +317,7 @@ function ProductPicker({ products, lines, onAdd }) {
             <button
               key={p.id}
               onClick={() => onAdd(p)}
-              className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-gray200 hover:bg-gray100 text-left"
+              className="glass-field w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border hover:bg-gray100 text-left"
             >
               <span className="flex items-center gap-2 min-w-0">
                 <ProductImage

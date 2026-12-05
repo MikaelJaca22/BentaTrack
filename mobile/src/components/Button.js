@@ -12,7 +12,7 @@ export default function Button({
     'flex-row items-center justify-center gap-2 rounded-xl px-4 min-h-[48px]';
   const styles = {
     primary: 'bg-black active:bg-gray800',
-    secondary: 'bg-white border border-black active:bg-gray100',
+    secondary: 'bg-white/60 border border-black active:bg-gray100',
     ghost: 'bg-transparent active:bg-gray100',
   };
   const textColor = variant === 'primary' ? 'text-white' : 'text-black';

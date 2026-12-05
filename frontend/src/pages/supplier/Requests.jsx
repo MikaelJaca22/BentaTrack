@@ -49,8 +49,8 @@ export default function Requests() {
             onClick={() => setFilter(f.id)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap ${
               filter === f.id
-                ? 'bg-white text-black border-black'
-                : 'bg-white text-black border-gray300'
+                ? 'glass-strong text-black border-black'
+                : 'glass-field text-black border-gray300'
             }`}
           >
             {f.label}
@@ -67,7 +67,7 @@ export default function Requests() {
           hint="There are no requests matching this filter."
         />
       ) : (
-        <div className="bg-white border border-gray200 rounded-xl divide-y divide-gray200">
+        <div className="glass border rounded-xl divide-y divide-gray200">
           {requests.map((r) => (
             <button
               key={r.id}

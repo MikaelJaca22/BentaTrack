@@ -153,7 +153,7 @@ export default function RestockDetail() {
         <Badge status={data.status} />
       </div>
 
-      <div className="bg-white border border-gray200 rounded-xl p-4 space-y-1 text-sm">
+      <div className="glass border rounded-xl p-4 space-y-1 text-sm">
         <Line label="Store Owner" value={data.storeOwner.name} />
         <Line label="Supplier" value={data.supplier.name} />
         <Line label="Created" value={formatDateTime(data.createdAt)} />
@@ -166,7 +166,7 @@ export default function RestockDetail() {
         ) : null}
       </div>
 
-      <div className="bg-white border border-gray200 rounded-xl divide-y divide-gray200">
+      <div className="glass border rounded-xl divide-y divide-gray200">
         <div className="px-4 py-2 text-xs font-medium text-black">Items</div>
         {data.items.map((it) => (
           <div key={it.id} className="px-4 py-3 text-sm">
@@ -192,7 +192,7 @@ export default function RestockDetail() {
 
       {/* Store verifies delivery? actions */}
       {canVerify ? (
-        <div className="bg-white border-2 border-primary rounded-xl p-4 no-print">
+        <div className="glass border-2 border-primary rounded-xl p-4 no-print">
           <p className="text-sm font-semibold text-black mb-1">Store verifies delivery?</p>
           <p className="text-xs text-black mb-3">
             Enter quantity received per item. If every item matches delivered, confirm to complete
@@ -218,7 +218,7 @@ export default function RestockDetail() {
       ) : null}
 
       {/* Event timeline */}
-      <div className="bg-white border border-gray200 rounded-xl p-4">
+      <div className="glass border rounded-xl p-4">
         <p className="text-xs font-medium text-black mb-3">History</p>
         <div className="space-y-3">
           {data.events.map((e) => (
@@ -277,7 +277,7 @@ export default function RestockDetail() {
                 onChange={(e) =>
                   setReceived((prev) => ({ ...prev, [it.id]: Number(e.target.value) }))
                 }
-                className="w-20 px-3 py-2 rounded-xl border border-gray300 text-sm text-center focus:outline-none focus:ring-2 focus:ring-black"
+                className="glass-field w-20 px-3 py-2 rounded-xl border text-sm text-center focus:outline-none focus:ring-2 focus:ring-black"
               />
             </div>
           ))}
@@ -311,7 +311,7 @@ export default function RestockDetail() {
         <select
           value={resendSupplier}
           onChange={(e) => setResendSupplier(e.target.value)}
-          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray300 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+          className="glass-field w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-black"
         >
           <option value="">Select a supplier</option>
           {suppliers.map((s) => (

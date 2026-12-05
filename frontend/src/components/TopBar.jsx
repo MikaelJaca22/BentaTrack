@@ -9,7 +9,7 @@ export default function TopBar({ unread = 0, notificationsPath }) {
   const navigate = useNavigate();
 
   return (
-    <header className="sticky top-0 z-30 bg-white border-b border-gray200 no-print">
+    <header className="glass-nav sticky top-0 z-30 border-b no-print">
       {/* minmax(0,..) lets the long brand line wrap instead of overflowing on narrow screens */}
       <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center px-4 md:px-8 h-16">
         <div />

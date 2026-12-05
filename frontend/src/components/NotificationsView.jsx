@@ -127,7 +127,7 @@ export default function NotificationsView({ refreshUnread }) {
           hint="Low-stock alerts and restock updates will appear here."
         />
       ) : (
-        <div className="bg-white border border-gray200 rounded-xl divide-y divide-gray200">
+        <div className="glass border rounded-xl divide-y divide-gray200">
           {items.map((n) => {
             const Icon = TYPE_ICON[n.type] || BellDot;
             return (

@@ -8,6 +8,7 @@ import { SkeletonList } from '../../components/Skeleton.js';
 import TopHeader from '../../components/TopHeader.js';
 import Badge from '../../components/Badge.js';
 import ProductGallery from '../../components/ProductGallery.js';
+import GlassSurface from '../../components/GlassSurface.js';
 
 export default function SupplierDashboardScreen() {
   const toast = useToast();
@@ -50,66 +51,68 @@ export default function SupplierDashboardScreen() {
   }, [isFocused]);
 
   return (
-    <View className="flex-1 bg-gray100">
+    <View className="flex-1">
       <TopHeader title="Dashboard" notificationsPath="Alerts" />
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
-        {loading ? (
-          <SkeletonList rows={4} />
-        ) : (
-          <>
-            <View className="flex-row gap-3 mb-5">
-              <Stat icon={Inbox} label="Pending" value={counts.pending} />
-              <Stat icon={CheckCircle2} label="Accepted" value={counts.accepted} />
-              <Stat icon={Truck} label="Awaiting verify" value={counts.delivered} />
-            </View>
-
-            <ProductGallery
-              images={images}
-              hint="Product photos from the stores linked to your supplier account will appear here."
-            />
-
-            <View className="flex-row items-center justify-between mb-2">
-              <Text className="text-sm font-semibold text-ink">Recent Requests</Text>
-              <Pressable
-                onPress={() => navigation.navigate('Requests')}
-                className="flex-row items-center gap-1"
-              >
-                <Text className="text-xs font-medium text-gray600">All requests</Text>
-                <ArrowRight size={14} color="#525252" />
-              </Pressable>
-            </View>
-
-            {recent.length === 0 ? (
-              <View className="items-center justify-center py-12 px-6 border border-dashed border-gray300 rounded-xl bg-white">
-                <Inbox size={30} color="#A3A3A3" style={{ marginBottom: 12 }} />
-                <Text className="text-sm font-semibold text-ink">No requests yet</Text>
-                <Text className="text-xs text-gray500 text-center">
-                  Restock requests from store owners will appear here.
-                </Text>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
+          {loading ? (
+            <SkeletonList rows={4} />
+          ) : (
+            <>
+              <View className="flex-row gap-3 mb-5">
+                <Stat icon={Inbox} label="Pending" value={counts.pending} />
+                <Stat icon={CheckCircle2} label="Accepted" value={counts.accepted} />
+                <Stat icon={Truck} label="Awaiting verify" value={counts.delivered} />
               </View>
-            ) : (
-              <View className="bg-white border border-gray200 rounded-xl overflow-hidden">
-                {recent.map((r, i) => (
-                  <Pressable
-                    key={String(r.id)}
-                    onPress={() => navigation.navigate('RequestDetail', { id: r.id })}
-                    className={`flex-row items-center justify-between px-4 py-3 ${
-                      i > 0 ? 'border-t border-gray200' : ''
-                    } active:bg-gray100`}
-                  >
-                    <View>
-                      <Text className="text-sm font-medium text-ink">Request #{r.id}</Text>
-                      <Text className="text-xs text-gray500">
-                        {r.itemCount} item(s) · {r.counterpart}
-                      </Text>
-                    </View>
-                    <Badge status={r.status} />
-                  </Pressable>
-                ))}
+
+              <ProductGallery
+                images={images}
+                hint="Product photos from the stores linked to your supplier account will appear here."
+              />
+
+              <View className="flex-row items-center justify-between mb-2">
+                <Text className="text-sm font-semibold text-ink">Recent Requests</Text>
+                <Pressable
+                  onPress={() => navigation.navigate('Requests')}
+                  className="flex-row items-center gap-1"
+                >
+                  <Text className="text-xs font-medium text-gray600">All requests</Text>
+                  <ArrowRight size={14} color="#525252" />
+                </Pressable>
               </View>
-            )}
-          </>
-        )}
+
+              {recent.length === 0 ? (
+                <GlassSurface className="w-full" innerClassName="border-dashed">
+                  <View className="items-center justify-center py-12 px-6">
+                    <Inbox size={30} color="#A3A3A3" style={{ marginBottom: 12 }} />
+                    <Text className="text-sm font-semibold text-ink">No requests yet</Text>
+                    <Text className="text-xs text-gray500 text-center">
+                      Restock requests from store owners will appear here.
+                    </Text>
+                  </View>
+                </GlassSurface>
+              ) : (
+                <GlassSurface className="w-full">
+                  {recent.map((r, i) => (
+                    <Pressable
+                      key={String(r.id)}
+                      onPress={() => navigation.navigate('RequestDetail', { id: r.id })}
+                      className={`flex-row items-center justify-between px-4 py-3 ${
+                        i > 0 ? 'border-t border-white/40' : ''
+                      } active:bg-gray100`}
+                    >
+                      <View>
+                        <Text className="text-sm font-medium text-ink">Request #{r.id}</Text>
+                        <Text className="text-xs text-gray500">
+                          {r.itemCount} item(s) · {r.counterpart}
+                        </Text>
+                      </View>
+                      <Badge status={r.status} />
+                    </Pressable>
+                  ))}
+                </GlassSurface>
+              )}
+            </>
+          )}
       </ScrollView>
     </View>
   );
@@ -117,12 +120,14 @@ export default function SupplierDashboardScreen() {
 
 function Stat({ icon: Icon, label, value }) {
   return (
-    <View className="flex-1 bg-white border border-gray200 rounded-xl p-4">
-      <View className="flex-row items-center gap-2">
-        <Icon size={15} color="#525252" />
-        <Text className="text-[11px] font-medium text-gray600">{label}</Text>
+    <GlassSurface className="flex-1">
+      <View className="p-4">
+        <View className="flex-row items-center gap-2">
+          <Icon size={15} color="#525252" />
+          <Text className="text-[11px] font-medium text-gray600">{label}</Text>
+        </View>
+        <Text className="mt-1.5 text-2xl font-bold text-ink">{value}</Text>
       </View>
-      <Text className="mt-1.5 text-2xl font-bold text-ink">{value}</Text>
-    </View>
+    </GlassSurface>
   );
 }

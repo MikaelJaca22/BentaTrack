@@ -1,6 +1,6 @@
 export default function EmptyState({ icon: Icon, title, hint, action }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-16 px-6 border border-dashed border-gray300 rounded-xl bg-white">
+    <div className="glass flex flex-col items-center justify-center text-center py-16 px-6 border border-dashed rounded-xl">
       {Icon ? <Icon size={32} strokeWidth={1.5} className="text-black mb-3" /> : null}
       <p className="text-sm font-semibold text-black">{title}</p>
       {hint ? <p className="mt-1 text-xs text-black max-w-xs">{hint}</p> : null}

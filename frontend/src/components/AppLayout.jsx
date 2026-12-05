@@ -81,7 +81,8 @@ export default function AppLayout() {
       className="min-h-screen flex flex-col"
       style={{
         backgroundColor: '#F5F5F5',
-        backgroundImage: "url('/login-bg.png')",
+        backgroundImage:
+          "linear-gradient(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.22)), url('/login-bg.png')",
         backgroundSize: 'cover',
         backgroundPosition: 'center bottom',
         backgroundRepeat: 'no-repeat',

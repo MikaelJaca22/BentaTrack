@@ -1,8 +1,9 @@
 import React from 'react';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { BlurView } from 'expo-blur';
 import { LayoutDashboard, Inbox, History, Bell } from 'lucide-react-native';
 
 import SupplierDashboardScreen from '../screens/supplier/DashboardScreen.js';
@@ -10,6 +11,7 @@ import RequestsScreen from '../screens/supplier/RequestsScreen.js';
 import RequestDetailScreen from '../screens/supplier/RequestDetailScreen.js';
 import HistoryScreen from '../screens/supplier/HistoryScreen.js';
 import NotificationsScreen from '../screens/supplier/NotificationsScreen.js';
+import ScreenBackground from '../components/ScreenBackground.js';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -24,11 +26,20 @@ function SupplierTabs() {
         tabBarActiveTintColor: '#000000',
         tabBarInactiveTintColor: '#A3A3A3',
         tabBarStyle: {
-          backgroundColor: '#FFFFFF',
-          borderTopColor: '#E5E5E5',
+          backgroundColor: 'transparent',
+          borderTopColor: 'rgba(255, 255, 255, 0.65)',
           height: baseHeight + insets.bottom,
           paddingTop: 6,
         },
+        tabBarBackground: () => (
+          <BlurView
+            intensity={60}
+            tint="light"
+            blurMethod="dimezisBlurView"
+            style={StyleSheet.absoluteFill}
+          />
+        ),
+        sceneStyle: { backgroundColor: 'transparent' },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '500' },
       }}
     >
@@ -58,21 +69,23 @@ function SupplierTabs() {
 
 export default function SupplierNavigator() {
   return (
-    <Stack.Navigator
-      screenOptions={{
-        headerStyle: { backgroundColor: '#FFFFFF' },
-        headerTintColor: '#000000',
-        headerTitleStyle: { fontWeight: '600', color: '#0A0A0A' },
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: '#F5F5F5' },
-      }}
-    >
-      <Stack.Screen name="Tabs" component={SupplierTabs} options={{ headerShown: false }} />
-      <Stack.Screen
-        name="RequestDetail"
-        component={RequestDetailScreen}
-        options={{ title: 'Restock Request' }}
-      />
-    </Stack.Navigator>
+    <ScreenBackground>
+      <Stack.Navigator
+        screenOptions={{
+          headerStyle: { backgroundColor: 'rgba(255, 255, 255, 0.78)' },
+          headerTintColor: '#000000',
+          headerTitleStyle: { fontWeight: '600', color: '#0A0A0A' },
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: 'transparent' },
+        }}
+      >
+        <Stack.Screen name="Tabs" component={SupplierTabs} options={{ headerShown: false }} />
+        <Stack.Screen
+          name="RequestDetail"
+          component={RequestDetailScreen}
+          options={{ title: 'Restock Request' }}
+        />
+      </Stack.Navigator>
+    </ScreenBackground>
   );
 }

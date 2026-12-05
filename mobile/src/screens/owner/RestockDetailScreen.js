@@ -109,7 +109,7 @@ export default function RestockDetailScreen({ route, navigation }) {
 
   if (loading) {
     return (
-      <View className="flex-1 bg-gray100 p-4">
+      <View className="flex-1 p-4">
         <SkeletonList rows={4} />
       </View>
     );
@@ -120,13 +120,13 @@ export default function RestockDetailScreen({ route, navigation }) {
   const canResend = data.status === 'declined';
 
   return (
-    <ScrollView className="flex-1 bg-gray100" contentContainerStyle={{ padding: 16 }}>
+    <ScrollView className="flex-1" contentContainerStyle={{ padding: 16 }}>
       <View className="flex-row items-center gap-2 mb-3">
         <Text className="text-base font-semibold text-ink">Request #{data.id}</Text>
         <Badge status={data.status} />
       </View>
 
-      <View className="bg-white border border-gray200 rounded-xl p-4 mb-3">
+      <View className="bg-white/60 border border-gray200 rounded-xl p-4 mb-3">
         <Row label="Store Owner" value={data.storeOwner.name} />
         <Row label="Supplier" value={data.supplier.name} />
         <Row label="Created" value={formatDateTime(data.createdAt)} />
@@ -135,7 +135,7 @@ export default function RestockDetailScreen({ route, navigation }) {
         {data.declineReason ? <Row label="Declined reason" value={data.declineReason} /> : null}
       </View>
 
-      <View className="bg-white border border-gray200 rounded-xl mb-3">
+      <View className="bg-white/60 border border-gray200 rounded-xl mb-3">
         <Text className="px-4 py-2 text-xs font-medium text-gray600">Items</Text>
         {data.items.map((it, i) => (
           <View key={String(it.id)} className={`px-4 py-3 ${i > 0 ? 'border-t border-gray200' : ''}`}>
@@ -153,7 +153,7 @@ export default function RestockDetailScreen({ route, navigation }) {
       </View>
 
       {canVerify ? (
-        <View className="bg-white border-2 border-black rounded-xl p-4 mb-3">
+        <View className="bg-white/60 border-2 border-black rounded-xl p-4 mb-3">
           <Text className="text-sm font-semibold text-ink mb-1">Store verifies delivery?</Text>
           <Text className="text-xs text-gray600 mb-3">
             Enter quantity received per item. If every item matches delivered, confirm. Otherwise report a discrepancy.
@@ -175,7 +175,7 @@ export default function RestockDetailScreen({ route, navigation }) {
         </Button>
       ) : null}
 
-      <View className="bg-white border border-gray200 rounded-xl p-4 mt-3">
+      <View className="bg-white/60 border border-gray200 rounded-xl p-4 mt-3">
         <Text className="text-xs font-medium text-gray600 mb-3">History</Text>
         {data.events.map((e) => (
           <View key={String(e.id)} className="flex-row gap-2 mb-3">
@@ -194,7 +194,7 @@ export default function RestockDetailScreen({ route, navigation }) {
       {/* Verify / Discrepancy modal */}
       <Modal visible={!!mode} transparent animationType="slide" onRequestClose={() => setMode(null)}>
         <View className="flex-1 bg-black/40 justify-end">
-          <View className="bg-white rounded-t-xl p-5 max-h-[85%]">
+          <View className="bg-white/90 rounded-t-xl p-5 max-h-[85%]">
             <Text className="text-base font-semibold text-ink mb-3">
               {mode === 'verify' ? 'Verify received quantities' : 'Report discrepancy'}
             </Text>
@@ -210,7 +210,7 @@ export default function RestockDetailScreen({ route, navigation }) {
                     keyboardType="numeric"
                     value={String(received[it.id] ?? 0)}
                     onChangeText={(v) => setReceived((prev) => ({ ...prev, [it.id]: Number(v) }))}
-                    className="w-20 px-3 py-2 rounded-xl border border-gray300 text-center text-sm bg-white"
+                    className="w-20 px-3 py-2 rounded-xl border border-gray300 text-center text-sm bg-white/60"
                   />
                 </View>
               ))}
@@ -220,7 +220,7 @@ export default function RestockDetailScreen({ route, navigation }) {
                   value={note}
                   onChangeText={setNote}
                   placeholder="Describe the problem (required)"
-                  className="mt-3 px-3 py-3 rounded-xl border border-gray300 text-sm bg-white min-h-[80px]"
+                  className="mt-3 px-3 py-3 rounded-xl border border-gray300 text-sm bg-white/60 min-h-[80px]"
                   textAlignVertical="top"
                 />
               ) : null}
@@ -240,7 +240,7 @@ export default function RestockDetailScreen({ route, navigation }) {
       {/* Resend modal */}
       <Modal visible={resendOpen} transparent animationType="slide" onRequestClose={() => setResendOpen(false)}>
         <View className="flex-1 bg-black/40 justify-end">
-          <View className="bg-white rounded-t-xl p-5">
+          <View className="bg-white/90 rounded-t-xl p-5">
             <Text className="text-base font-semibold text-ink mb-3">Resend to another supplier</Text>
             {suppliers.map((s) => (
               <Button

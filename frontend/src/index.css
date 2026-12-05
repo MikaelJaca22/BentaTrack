@@ -6,6 +6,67 @@
   font-family: Inter, system-ui, sans-serif;
 }
 
+/* ---- Glassmorphism ---- */
+/* Surfaces are semi-translucent so the store background shows through, and
+   backdrop-filter blurs whatever sits behind them. Used by the auth screens,
+   the app chrome and both dashboards. */
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.54);
+  --glass-bg-strong: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.68);
+  --glass-shadow: 0 12px 40px rgba(15, 23, 42, 0.16);
+}
+
+/* Zero-specificity border colour so explicit border-* utilities on a glass
+   surface still win (for example a selected role pill's black border). */
+:where(.glass, .glass-strong, .glass-field, .glass-nav) {
+  border-color: var(--glass-border);
+}
+
+.glass,
+.glass-strong {
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.glass {
+  background-color: var(--glass-bg);
+}
+
+.glass-strong {
+  background-color: var(--glass-bg-strong);
+}
+
+.glass-field {
+  background-color: rgba(255, 255, 255, 0.68);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+
+.glass-nav {
+  background-color: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.12);
+}
+
+/* Without backdrop blur, keep the panels readable instead of nearly clear. */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .glass {
+    background-color: rgba(255, 255, 255, 0.88);
+  }
+  .glass-strong {
+    background-color: rgba(255, 255, 255, 0.94);
+  }
+  .glass-field {
+    background-color: rgba(255, 255, 255, 0.94);
+  }
+  .glass-nav {
+    background-color: rgba(255, 255, 255, 0.92);
+  }
+}
+
 /* Hover transitions for every button (elements without Tailwind transition-*
    utilities get these; buttons with Tailwind transition utilities keep theirs). */
 button:not(:disabled),
@@ -94,6 +155,15 @@ body {
   body {
     background-color: white;
     color: black;
+  }
+  .glass,
+  .glass-strong,
+  .glass-field,
+  .glass-nav {
+    background: white !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
   .print-area h1,
   .print-area h2,

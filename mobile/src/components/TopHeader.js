@@ -5,6 +5,7 @@ import { Bell, LogOut } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext.js';
 import client from '../api/client.js';
+import GlassSurface from './GlassSurface.js';
 
 // Header shown at the top of tab screens (title, notifications, logout).
 export default function TopHeader({ title, notificationsPath }) {
@@ -35,34 +36,41 @@ export default function TopHeader({ title, notificationsPath }) {
   }, [isFocused, title]);
 
   return (
-    <View
-      style={{ paddingTop: insets.top + 12 }}
-      className="bg-white border-b border-gray200 px-4 pb-3 flex-row items-center justify-between"
+    <GlassSurface
+      className="w-full"
+      rounded="rounded-none"
+      borderColor="rgba(255, 255, 255, 0.6)"
+      blurred
     >
-      <View className="flex-1 pr-3">
-        <Text className="text-base font-semibold text-ink" numberOfLines={1}>
-          {title}
-        </Text>
-        <Text className="text-[11px] text-gray500" numberOfLines={1}>
-          BentaTrack · {user?.name}
-        </Text>
-      </View>
-      {notificationsPath ? (
-        <Pressable
-          onPress={() => navigation.navigate(notificationsPath)}
-          className="p-2 rounded-lg active:bg-gray100 mr-1"
-        >
-          <Bell size={20} color="#0A0A0A" />
-          {unread > 0 ? (
-            <View className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-black items-center justify-center">
-              <Text className="text-white text-[9px]">{unread > 9 ? '9+' : unread}</Text>
-            </View>
-          ) : null}
+      <View
+        style={{ paddingTop: insets.top + 12 }}
+        className="px-4 pb-3 flex-row items-center justify-between"
+      >
+        <View className="flex-1 pr-3">
+          <Text className="text-base font-semibold text-ink" numberOfLines={1}>
+            {title}
+          </Text>
+          <Text className="text-[11px] text-gray500" numberOfLines={1}>
+            BentaTrack · {user?.name}
+          </Text>
+        </View>
+        {notificationsPath ? (
+          <Pressable
+            onPress={() => navigation.navigate(notificationsPath)}
+            className="p-2 rounded-lg active:bg-gray100 mr-1"
+          >
+            <Bell size={20} color="#0A0A0A" />
+            {unread > 0 ? (
+              <View className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-black items-center justify-center">
+                <Text className="text-white text-[9px]">{unread > 9 ? '9+' : unread}</Text>
+              </View>
+            ) : null}
+          </Pressable>
+        ) : null}
+        <Pressable onPress={logout} className="p-2 rounded-lg active:bg-gray100">
+          <LogOut size={20} color="#0A0A0A" />
         </Pressable>
-      ) : null}
-      <Pressable onPress={logout} className="p-2 rounded-lg active:bg-gray100">
-        <LogOut size={20} color="#0A0A0A" />
-      </Pressable>
-    </View>
+      </View>
+    </GlassSurface>
   );
 }

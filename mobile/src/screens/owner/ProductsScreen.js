@@ -147,9 +147,9 @@ export default function ProductsScreen() {
   }
 
   return (
-    <View className="flex-1 bg-gray100">
+    <View className="flex-1">
       <TopHeader title="Products" notificationsPath="Notifications" />
-      <View className="flex-row items-center bg-white border border-gray300 rounded-xl px-3 mx-4 mt-4">
+      <View className="flex-row items-center bg-white/60 border border-gray300 rounded-xl px-3 mx-4 mt-4">
         <Search size={16} color="#A3A3A3" />
         <TextInput
           value={search}
@@ -167,7 +167,7 @@ export default function ProductsScreen() {
         {loading ? (
           <SkeletonList rows={4} />
         ) : products.length === 0 ? (
-          <View className="items-center py-12 border border-dashed border-gray300 rounded-xl bg-white">
+          <View className="items-center py-12 border border-dashed border-gray300 rounded-xl bg-white/60">
             <Plus size={30} color="#A3A3A3" />
             <Text className="mt-3 text-sm font-semibold text-ink">No products yet</Text>
             <Text className="text-xs text-gray500 mt-1">Add your first product to start selling.</Text>
@@ -175,7 +175,7 @@ export default function ProductsScreen() {
         ) : (
           <View className="gap-2">
             {products.map((p) => (
-              <View key={String(p.id)} className={`bg-white border rounded-xl p-4 ${p.isActive ? 'border-gray200' : 'border-gray200 opacity-60'}`}>
+              <View key={String(p.id)} className={`bg-white/60 border rounded-xl p-4 ${p.isActive ? 'border-gray200' : 'border-gray200 opacity-60'}`}>
                 <View className="flex-row items-start justify-between">
                   <View className="flex-row items-start flex-1 pr-2 gap-3">
                     <ProductImage src={p.imageUrl} alt={p.name} size={56} iconSize={18} />
@@ -211,7 +211,7 @@ export default function ProductsScreen() {
       {/* Add / Edit modal */}
       <Modal visible={!!editing} transparent animationType="slide" onRequestClose={() => setEditing(null)}>
         <View className="flex-1 bg-black/40 justify-end">
-          <View className="bg-white rounded-t-xl p-5 max-h-[90%]">
+          <View className="bg-white/90 rounded-t-xl p-5 max-h-[90%]">
             <Text className="text-base font-semibold text-ink mb-4">
               {editing === 'new' ? 'Add Product' : 'Edit Product'}
             </Text>
@@ -260,7 +260,7 @@ export default function ProductsScreen() {
       {/* Adjust modal */}
       <Modal visible={!!adjust} transparent animationType="slide" onRequestClose={() => setAdjust(null)}>
         <View className="flex-1 bg-black/40 justify-end">
-          <View className="bg-white rounded-t-xl p-5">
+          <View className="bg-white/90 rounded-t-xl p-5">
             <Text className="text-base font-semibold text-ink mb-1">Adjust stock</Text>
             <Text className="text-xs text-gray500 mb-4">Current: {adjust?.stockQty}. Positive adds, negative reduces.</Text>
             <Input label="Adjustment quantity" keyboardType="numeric" value={adjustForm.quantity} onChangeText={(v) => setAdjustForm({ ...adjustForm, quantity: v })} />
