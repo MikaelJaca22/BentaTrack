@@ -14,7 +14,7 @@ export default function BottomNav({ items }) {
             `nav-tab flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-lg flex-1 min-h-[56px] border ${
               isActive
                 ? 'nav-tab-active border-black bg-white/60 text-primary font-semibold'
-                : 'border-transparent text-black font-medium hover:border-black hover:bg-white/60'
+                : 'border-transparent text-black font-medium'
             }`
           }
         >
