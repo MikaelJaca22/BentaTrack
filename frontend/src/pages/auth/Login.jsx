@@ -43,7 +43,7 @@ export default function Login() {
             <img
               src="/logo.png"
               alt="BentaTrack logo"
-              className="h-28 w-auto"
+              className="h-32 w-auto"
             />
           </div>
         </div>

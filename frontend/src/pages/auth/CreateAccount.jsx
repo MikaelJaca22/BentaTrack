@@ -66,7 +66,7 @@ export default function CreateAccount() {
           <img
             src="/logo.png"
             alt="BentaTrack logo"
-            className="mx-auto h-24 w-auto"
+            className="mx-auto h-28 w-auto"
           />
         </div>
 
