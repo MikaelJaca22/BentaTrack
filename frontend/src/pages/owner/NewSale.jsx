@@ -302,11 +302,13 @@ export default function NewSale() {
                           onClick={() => addToCart(p)}
                           disabled={p.stockQty <= 0 || cartQty(p.id) >= p.stockQty}
                           aria-label={`Add ${p.name}`}
-                          className="glass-field group relative p-2.5 rounded-lg text-black disabled:opacity-40 touch-target shrink-0"
+                          className="group inline-flex items-center justify-center p-2.5 rounded-lg border border-black text-black disabled:opacity-40 touch-target shrink-0"
                         >
-                          <span className="group-hover:scale-110 inline-flex h-6 w-6 items-center justify-center rounded-md bg-black">
-                            <SquarePlus size={14} strokeWidth={1.5} className="text-white" />
-                          </span>
+                          <SquarePlus
+                            size={16}
+                            strokeWidth={1.5}
+                            className="group-hover:scale-110"
+                          />
                         </button>
                       </div>
                     ))}

@@ -257,9 +257,9 @@ export default function NewSaleScreen() {
                               <Pressable
                                 onPress={() => addToCart(p)}
                                 disabled={p.stockQty <= 0 || cartQty(p.id) >= p.stockQty}
-                                className={`p-2.5 rounded-lg bg-black ${p.stockQty <= 0 || cartQty(p.id) >= p.stockQty ? 'opacity-40' : ''}`}
+                                className={`p-2.5 rounded-lg border border-black active:bg-white/10 ${p.stockQty <= 0 || cartQty(p.id) >= p.stockQty ? 'opacity-40' : ''}`}
                               >
-                                <Plus size={16} color="#FFFFFF" />
+                                <Plus size={16} color="#000000" />
                               </Pressable>
                             </View>
                           ))}
