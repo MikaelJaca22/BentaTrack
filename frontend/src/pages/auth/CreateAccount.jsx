@@ -73,7 +73,7 @@ export default function CreateAccount() {
         <form
           id="create-account-form"
           onSubmit={onSubmit}
-          className="glass-strong rounded-xl border p-4 space-y-3"
+          className="space-y-3"
         >
           {/* Account type toggle */}
           <div>
