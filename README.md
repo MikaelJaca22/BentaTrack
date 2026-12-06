@@ -144,6 +144,14 @@ It creates (or reuses) two accounts — store owner `kaeljaca` (password `kael12
 
 The 32 generated catalogue photos live in `backend/public/products/` and are served publicly at `/media/products/<file>` (the same files also remain under `frontend/public/products/`). `app.js` serves that folder before the API routes, so both the web client and Expo can load the images from the API origin. `src/utils/productImages.js` reads `manifest.json` and resolves an image by product name when a row has no stored `image_url`, which keeps older databases working without a reseed. Both dashboards show a **Products** gallery: owners see their full catalogue, suppliers see the catalogue of every store linked to them through `GET /api/products/gallery`.
 
+### Optional: clearing activity data
+
+```bash
+npm run clear-activity           # wipe restock history and restock notifications
+```
+
+It deletes restock requests, their line items and event log, and restock-related notifications from both inboxes, while keeping accounts, linked suppliers, products, and sales receipts. Use it before a demo when you want a fresh activity feed without reseeding.
+
 To get back to a truly empty database, stop the backend and delete `backend/data/`.
 
 ### Optional: end-to-end smoke test
