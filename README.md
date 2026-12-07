@@ -147,10 +147,10 @@ The 32 generated catalogue photos live in `backend/public/products/` and are ser
 ### Optional: clearing activity data
 
 ```bash
-npm run clear-activity           # wipe restock history and restock notifications
+npm run clear-activity           # wipe restock history, restock notifications and sales receipts
 ```
 
-It deletes restock requests, their line items and event log, and restock-related notifications from both inboxes, while keeping accounts, linked suppliers, products, and sales receipts. Use it before a demo when you want a fresh activity feed without reseeding.
+It deletes restock requests, their line items and event log, restock-related notifications from both inboxes, and sales receipts (sales + line items), while keeping accounts, linked suppliers, and products. Use it before a demo when you want a fresh activity feed without reseeding.
 
 To get back to a truly empty database, stop the backend and delete `backend/data/`.
 
