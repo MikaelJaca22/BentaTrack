@@ -89,7 +89,7 @@ export default function Receipt() {
         >
           <ArrowLeft size={18} strokeWidth={1.5} />
         </button>
-        <span className="text-sm font-medium text-black">Receipt</span>
+        <span className="text-sm font-medium text-on-bg">Receipt</span>
       </div>
 
       <div className="no-print flex flex-wrap gap-2">
@@ -99,7 +99,7 @@ export default function Receipt() {
         <Button variant="secondary" icon={Share} onClick={share}>
           Share
         </Button>
-        <Button variant="ghost" icon={copied ? Check : Copy} onClick={copy}>
+        <Button variant="ghostOnBg" icon={copied ? Check : Copy} onClick={copy}>
           {copied ? 'Copied' : 'Copy as text'}
         </Button>
       </div>
