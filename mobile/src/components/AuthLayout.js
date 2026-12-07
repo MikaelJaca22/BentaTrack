@@ -78,8 +78,8 @@ function AuthImagePanel({ panelWidth, panelHeight, focalY = CROP_FOCAL_Y }) {
 }
 
 /**
- * Subtle white-to-grey diagonal gradient behind the form panel,
- * matching the web AuthLayout. Drawn with react-native-svg (already a
+ * Grey diagonal gradient covering the whole form panel, matching the
+ * web AuthLayout. Drawn with react-native-svg (already a
  * dependency for lucide icons) so no gradient package is needed.
  */
 function AuthGradientBackground() {
@@ -92,9 +92,10 @@ function AuthGradientBackground() {
     >
       <Defs>
         <LinearGradient id="authPanelGradient" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#FFFFFF" />
-          <Stop offset="0.55" stopColor="#F5F5F5" />
-          <Stop offset="1" stopColor="#E4E4E4" />
+          <Stop offset="0" stopColor="#F7F7F7" />
+          <Stop offset="0.4" stopColor="#E5E5E5" />
+          <Stop offset="0.75" stopColor="#D6D6D6" />
+          <Stop offset="1" stopColor="#C9C9C9" />
         </LinearGradient>
       </Defs>
       <Rect width="100%" height="100%" fill="url(#authPanelGradient)" />
