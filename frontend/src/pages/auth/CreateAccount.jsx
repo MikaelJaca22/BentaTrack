@@ -88,7 +88,7 @@ export default function CreateAccount() {
         <form id="create-account-form" onSubmit={onSubmit} className="space-y-3">
           {/* Account type toggle */}
           <div>
-            <span className="mb-1.5 block text-sm font-medium text-white">
+            <span className="mb-1.5 block text-sm font-medium text-black">
               Account Type
             </span>
             <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Account type">
@@ -174,7 +174,7 @@ export default function CreateAccount() {
           />
 
           {error ? (
-            <p className="flex items-center gap-1.5 text-sm font-medium text-white">
+            <p className="flex items-center gap-1.5 text-sm font-medium text-black">
               <AlertCircle size={16} className="shrink-0" strokeWidth={1.5} />{' '}
               {error}
             </p>
@@ -192,7 +192,7 @@ export default function CreateAccount() {
 
         <div className="my-4 flex items-center gap-4" aria-hidden="true">
           <span className="h-px flex-1 bg-gray300" />
-          <span className="text-xs font-medium tracking-widest text-gray200">
+          <span className="text-xs font-medium tracking-widest text-gray600">
             OR
           </span>
           <span className="h-px flex-1 bg-gray300" />

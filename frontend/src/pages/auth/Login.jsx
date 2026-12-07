@@ -108,7 +108,7 @@ export default function Login() {
           />
 
           <div className="flex items-center justify-between pt-1">
-            <label className="flex cursor-pointer select-none items-center gap-2 text-sm text-white">
+            <label className="flex cursor-pointer select-none items-center gap-2 text-sm text-black">
               <input
                 type="checkbox"
                 checked={remember}
@@ -121,7 +121,7 @@ export default function Login() {
               type="button"
               onClick={() => setForgotInfo((v) => !v)}
               aria-expanded={forgotInfo}
-              className="text-sm font-medium text-white transition-colors hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm"
+              className="text-sm font-medium text-black transition-colors hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
             >
               Forgot password?
             </button>
@@ -142,7 +142,7 @@ export default function Login() {
           ) : null}
 
           {error ? (
-            <p className="flex items-center gap-1.5 text-sm font-medium text-white">
+            <p className="flex items-center gap-1.5 text-sm font-medium text-black">
               <AlertCircle size={16} className="shrink-0" strokeWidth={1.5} />{' '}
               {error}
             </p>
@@ -160,7 +160,7 @@ export default function Login() {
 
         <div className="my-4 flex items-center gap-4" aria-hidden="true">
           <span className="h-px flex-1 bg-gray300" />
-          <span className="text-xs font-medium tracking-widest text-gray200">
+          <span className="text-xs font-medium tracking-widest text-gray600">
             OR
           </span>
           <span className="h-px flex-1 bg-gray300" />
