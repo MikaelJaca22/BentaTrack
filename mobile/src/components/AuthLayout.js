@@ -1,0 +1,215 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  Image,
+  Pressable,
+  ScrollView,
+  KeyboardAvoidingView,
+  Platform,
+  useWindowDimensions,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+
+const BACKGROUND = require('../../assets/login-bg.png');
+const LOGO = require('../../assets/logo.png');
+
+const SOURCE_WIDTH = 1448;
+const SOURCE_HEIGHT = 1086;
+// login-bg.png crop showing only the left-hand storefront — the
+// "CHE-CHE VARIETY STORE / VEGETABLE DEALER" sign — and excluding the
+// neighbouring "LA & CHE-CHE…" sign on the right of the artwork.
+const CROP_LEFT = 16;
+const CROP_WIDTH = 600;
+// Where the crop sits vertically inside the artwork when the rendered
+// image is taller than the panel (0 = top of the artwork).
+const CROP_FOCAL_Y = 0.18;
+// At/above this width the auth screens use the reference's landscape
+// split layout (storefront left, gradient form panel right). Below it —
+// phones in portrait — the panels stack with the storefront as a banner.
+const WIDE_BREAKPOINT = 720;
+const WIDE_PANEL_FRACTION = 0.47;
+const BANNER_HEIGHT = 232;
+
+/**
+ * Storefront panel using the project background (`assets/login-bg.png`).
+ * The image is scaled so ~600px of its width (from CROP_LEFT) fills the
+ * panel — tighter than a centre cover crop, which would pull in the
+ * "LA & …" sign — while still covering the panel height on tall screens.
+ */
+function AuthImagePanel({ panelWidth, panelHeight }) {
+  const scale = Math.max(
+    panelWidth / CROP_WIDTH,
+    panelHeight / SOURCE_HEIGHT,
+  );
+  const renderedWidth = SOURCE_WIDTH * scale;
+  const renderedHeight = SOURCE_HEIGHT * scale;
+  const renderedLeft = -CROP_LEFT * scale;
+  const renderedTop = (panelHeight - renderedHeight) * CROP_FOCAL_Y;
+
+  return (
+    <View
+      style={{
+        width: panelWidth,
+        height: panelHeight,
+        overflow: 'hidden',
+        backgroundColor: '#F5F5F5',
+      }}
+    >
+      <Image
+        source={BACKGROUND}
+        resizeMode="cover"
+        accessibilityIgnoresInvertColors
+        style={{
+          position: 'absolute',
+          width: renderedWidth,
+          height: renderedHeight,
+          left: renderedLeft,
+          top: renderedTop,
+        }}
+      />
+    </View>
+  );
+}
+
+/**
+ * Subtle white-to-grey diagonal gradient behind the form panel,
+ * matching the web AuthLayout. Drawn with react-native-svg (already a
+ * dependency for lucide icons) so no gradient package is needed.
+ */
+function AuthGradientBackground() {
+  return (
+    <Svg
+      width="100%"
+      height="100%"
+      pointerEvents="none"
+      style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}
+    >
+      <Defs>
+        <LinearGradient id="authPanelGradient" x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0" stopColor="#FFFFFF" />
+          <Stop offset="0.55" stopColor="#F5F5F5" />
+          <Stop offset="1" stopColor="#E4E4E4" />
+        </LinearGradient>
+      </Defs>
+      <Rect width="100%" height="100%" fill="url(#authPanelGradient)" />
+    </Svg>
+  );
+}
+
+/**
+ * Shared split-screen shell for the login and sign-up screens, mirroring
+ * the web AuthLayout: cropped store photo panel + gradient form panel
+ * with the project logo (`assets/logo.png`) above the form.
+ */
+export default function AuthLayout({ children }) {
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const isWide = width >= WIDE_BREAKPOINT;
+
+  const bannerHeight = Math.min(BANNER_HEIGHT, height * 0.3);
+  const panelWidth = isWide ? width * WIDE_PANEL_FRACTION : width;
+  const panelHeight = isWide ? height : bannerHeight;
+
+  return (
+    <View
+      className="flex-1 bg-white"
+      style={{ flexDirection: isWide ? 'row' : 'column' }}
+    >
+      <AuthImagePanel panelWidth={panelWidth} panelHeight={panelHeight} />
+      <View className="min-w-0 flex-1">
+        <AuthGradientBackground />
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          className="flex-1"
+        >
+          <ScrollView
+            contentContainerStyle={{
+              flexGrow: 1,
+              justifyContent: 'center',
+              paddingTop: insets.top + 20,
+              paddingBottom: insets.bottom + 20,
+            }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View
+              className="w-full self-center px-6"
+              style={{ maxWidth: 420 }}
+            >
+              <View className="mb-5 items-center">
+                <Image
+                  source={LOGO}
+                  resizeMode="contain"
+                  accessibilityLabel="BentaTrack logo"
+                  style={{ width: 280, height: 140 }}
+                />
+              </View>
+              {children}
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </View>
+    </View>
+  );
+}
+
+/** Black pill submit button from the reference (Sign In / Create Account). */
+export function AuthPrimaryButton({
+  icon: Icon,
+  children,
+  onPress,
+  disabled,
+  accessibilityLabel,
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled: !!disabled }}
+      className="flex-row items-center justify-center gap-2 rounded-full bg-black px-5"
+      style={{ minHeight: 52, opacity: disabled ? 0.5 : 1 }}
+    >
+      {Icon ? <Icon size={20} color="#FFFFFF" strokeWidth={2} /> : null}
+      <Text className="text-base font-semibold text-white">{children}</Text>
+    </Pressable>
+  );
+}
+
+/** Outlined pill navigation button from the reference (the "OR" actions). */
+export function AuthSecondaryButton({
+  icon: Icon,
+  children,
+  onPress,
+  disabled,
+  accessibilityLabel,
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled: !!disabled }}
+      className="flex-row items-center justify-center gap-2 rounded-full border-2 border-black bg-white px-5"
+      style={{ minHeight: 52, opacity: disabled ? 0.5 : 1 }}
+    >
+      {Icon ? <Icon size={20} color="#000000" strokeWidth={2} /> : null}
+      <Text className="text-base font-semibold text-black">{children}</Text>
+    </Pressable>
+  );
+}
+
+/** `- OR -` divider between the primary and secondary auth actions. */
+export function AuthOrDivider() {
+  return (
+    <View className="my-4 flex-row items-center gap-4" accessibilityElementsHidden>
+      <View className="h-px flex-1 bg-gray300" />
+      <Text className="text-xs font-medium tracking-widest text-gray600">OR</Text>
+      <View className="h-px flex-1 bg-gray300" />
+    </View>
+  );
+}

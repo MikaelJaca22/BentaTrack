@@ -64,23 +64,13 @@
   background-repeat: no-repeat;
 }
 
-/* Main login and Create Account pages only: no transparency. The forms and
-   actions in Login.jsx / CreateAccount.jsx use solid bg-white surfaces; the
-   shared Input and Button components still render .glass-field (and Button
-   may render other glass classes), so override those here rather than
-   changing them on every other screen. The store photo also shows at full
-   strength on these pages instead of under .screen-bg's white wash. */
-.login-page.screen-bg,
-.create-account-page.screen-bg {
-  background-image: url('/login-bg.png');
-}
-
-.login-page .glass,
-.login-page .glass-strong,
-.login-page .glass-field,
-.create-account-page .glass,
-.create-account-page .glass-strong,
-.create-account-page .glass-field {
+/* Login and Create Account pages only (see AuthLayout.jsx): no
+   transparency. The store photo fills its own left panel at full strength
+   instead of sitting behind a washed .screen-bg, and the pill fields on
+   the white form panel render as solid white rather than glass. */
+.auth-page .glass,
+.auth-page .glass-strong,
+.auth-page .glass-field {
   background-color: #ffffff;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;

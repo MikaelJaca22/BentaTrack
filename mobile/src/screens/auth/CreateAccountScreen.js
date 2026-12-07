@@ -1,32 +1,52 @@
 import React, { useState } from 'react';
+import { View, Text, Pressable } from 'react-native';
 import {
-  View,
-  Text,
-  Image,
-  ScrollView,
-  Pressable,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AlertCircle } from 'lucide-react-native';
+  AlertCircle,
+  AtSign,
+  Eye,
+  EyeOff,
+  Lock,
+  LogIn,
+  User,
+  UserPlus,
+} from 'lucide-react-native';
 import { useAuth } from '../../context/AuthContext.js';
 import { extractError } from '../../api/client.js';
-import Button from '../../components/Button.js';
+import AuthLayout, {
+  AuthOrDivider,
+  AuthPrimaryButton,
+  AuthSecondaryButton,
+} from '../../components/AuthLayout.js';
 import Input from '../../components/Input.js';
-import GlassSurface from '../../components/GlassSurface.js';
-import ScreenBackground from '../../components/ScreenBackground.js';
 
-const LOGO = require('../../../assets/logo.png');
+function PasswordVisibilityToggle({ show, onToggle, label }) {
+  return (
+    <Pressable
+      onPress={onToggle}
+      accessibilityRole="button"
+      accessibilityLabel={show ? `Hide ${label}` : `Show ${label}`}
+      accessibilityState={{ selected: show }}
+      hitSlop={8}
+      className="items-center justify-center rounded-full p-1.5"
+    >
+      {show ? (
+        <EyeOff size={20} color="#000000" strokeWidth={1.8} />
+      ) : (
+        <Eye size={20} color="#000000" strokeWidth={1.8} />
+      )}
+    </Pressable>
+  );
+}
 
 export default function CreateAccountScreen({ navigation }) {
   const { register } = useAuth();
-  const insets = useSafeAreaInsets();
   const [role, setRole] = useState('store_owner');
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState('');
   const [fieldErr, setFieldErr] = useState({});
   const [busy, setBusy] = useState(false);
@@ -58,118 +78,123 @@ export default function CreateAccountScreen({ navigation }) {
   }
 
   const nameLabel = role === 'store_owner' ? 'Store Owner Name' : 'Supplier Name';
+  const namePlaceholder =
+    role === 'store_owner' ? 'Enter your full name' : 'Enter your supplier name';
 
   return (
-    <ScreenBackground solid>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1"
+    <AuthLayout>
+      <Text className="mb-1.5 text-sm font-medium text-black">Account Type</Text>
+      <View className="mb-3 flex-row gap-2">
+        {[
+          { v: 'store_owner', l: 'Store Owner' },
+          { v: 'supplier', l: 'Supplier' },
+        ].map((opt) => {
+          const active = role === opt.v;
+          return (
+            <Pressable
+              key={opt.v}
+              onPress={() => setRole(opt.v)}
+              accessibilityRole="radio"
+              accessibilityLabel={opt.l}
+              accessibilityState={{ selected: active, checked: active }}
+              className={`flex-1 items-center justify-center rounded-full border-2 px-3 ${
+                active ? 'border-black bg-black' : 'border-gray300 bg-white'
+              }`}
+              style={{ minHeight: 52 }}
+            >
+              <Text
+                className={`text-sm font-semibold ${active ? 'text-white' : 'text-black'}`}
+              >
+                {opt.l}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <Input
+        accessibilityLabel={nameLabel}
+        icon={User}
+        placeholder={namePlaceholder}
+        value={name}
+        onChangeText={setName}
+        error={fieldErr.name}
+      />
+      <Input
+        accessibilityLabel="Username"
+        icon={AtSign}
+        placeholder="Username (4-20 characters)"
+        autoCapitalize="none"
+        autoComplete="username"
+        autoCorrect={false}
+        value={username}
+        onChangeText={setUsername}
+        error={fieldErr.username}
+      />
+      <Input
+        accessibilityLabel="Password"
+        icon={Lock}
+        placeholder="Password (at least 8 characters)"
+        secureTextEntry={!showPassword}
+        autoComplete="new-password"
+        autoCorrect={false}
+        value={password}
+        onChangeText={setPassword}
+        error={fieldErr.password}
+        trailing={
+          <PasswordVisibilityToggle
+            show={showPassword}
+            onToggle={() => setShowPassword((v) => !v)}
+            label="password"
+          />
+        }
+      />
+      <Input
+        accessibilityLabel="Confirm Password"
+        icon={Lock}
+        placeholder="Re-enter your password"
+        secureTextEntry={!showConfirm}
+        autoComplete="new-password"
+        autoCorrect={false}
+        returnKeyType="done"
+        onSubmitEditing={onSubmit}
+        value={confirm}
+        onChangeText={setConfirm}
+        error={fieldErr.confirm}
+        trailing={
+          <PasswordVisibilityToggle
+            show={showConfirm}
+            onToggle={() => setShowConfirm((v) => !v)}
+            label="confirm password"
+          />
+        }
+      />
+
+      {error ? (
+        <View className="mb-3 flex-row items-center gap-1.5">
+          <AlertCircle size={16} color="#000000" />
+          <Text className="flex-1 text-sm font-medium text-black">{error}</Text>
+        </View>
+      ) : null}
+
+      <AuthPrimaryButton
+        icon={UserPlus}
+        onPress={onSubmit}
+        disabled={busy}
+        accessibilityLabel="Create account"
       >
-        <ScrollView
-          contentContainerStyle={{
-            flexGrow: 1,
-            justifyContent: 'center',
-            paddingTop: insets.top + 24,
-            paddingBottom: insets.bottom + 24,
-          }}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View className="w-full self-center px-5" style={{ maxWidth: 420 }}>
-            <GlassSurface className="w-full" rounded="rounded-2xl" solid>
-              <View className="p-5">
-                <View className="mb-4 items-center">
-                  <Image
-                    source={LOGO}
-                    resizeMode="contain"
-                    accessibilityLabel="BentaTrack logo"
-                    style={{ width: 200, height: 100 }}
-                  />
-                </View>
+        {busy ? 'Creating…' : 'Create Account'}
+      </AuthPrimaryButton>
 
-                <Text className="mb-1.5 text-sm font-medium text-ink">Account Type</Text>
-                <View className="mb-4 flex-row gap-2">
-                  {[
-                    { v: 'store_owner', l: 'Store Owner' },
-                    { v: 'supplier', l: 'Supplier' },
-                  ].map((opt) => {
-                    const active = role === opt.v;
-                    return (
-                      <Pressable
-                        key={opt.v}
-                        onPress={() => setRole(opt.v)}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: active }}
-                        className={`flex-1 items-center rounded-xl border px-3 py-3 ${
-                          active ? 'bg-black border-black' : 'bg-white border-gray300'
-                        }`}
-                      >
-                        <Text className={`text-sm font-medium ${active ? 'text-white' : 'text-ink'}`}>
-                          {opt.l}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
+      <AuthOrDivider />
 
-                <Input
-                  label={nameLabel}
-                  value={name}
-                  onChangeText={setName}
-                  error={fieldErr.name}
-                  solid
-                />
-                <Input
-                  label="Username"
-                  placeholder="4-20 characters"
-                  autoCapitalize="none"
-                  autoComplete="username"
-                  value={username}
-                  onChangeText={setUsername}
-                  error={fieldErr.username}
-                  solid
-                />
-                <Input
-                  label="Password"
-                  placeholder="At least 8 characters"
-                  secureTextEntry
-                  autoComplete="new-password"
-                  value={password}
-                  onChangeText={setPassword}
-                  error={fieldErr.password}
-                  solid
-                />
-                <Input
-                  label="Confirm Password"
-                  placeholder="Re-enter your password"
-                  secureTextEntry
-                  autoComplete="new-password"
-                  value={confirm}
-                  onChangeText={setConfirm}
-                  error={fieldErr.confirm}
-                  solid
-                />
-
-                {error ? (
-                  <View className="mb-1 flex-row items-center gap-1.5">
-                    <AlertCircle size={16} color="#000000" />
-                    <Text className="flex-1 text-sm font-medium text-black">{error}</Text>
-                  </View>
-                ) : null}
-
-                <Button onPress={onSubmit} disabled={busy} className="w-full" solid>
-                  {busy ? 'Creating…' : 'Create Account'}
-                </Button>
-              </View>
-            </GlassSurface>
-
-            <View className="mt-4 items-center">
-              <Button variant="secondary" onPress={() => navigation.goBack()} solid>
-                Back to Sign In
-              </Button>
-            </View>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </ScreenBackground>
+      <AuthSecondaryButton
+        icon={LogIn}
+        onPress={() => navigation.goBack()}
+        accessibilityLabel="Back to sign in"
+      >
+        Back to Sign In
+      </AuthSecondaryButton>
+    </AuthLayout>
   );
 }
