@@ -204,7 +204,8 @@ export default function ProductsScreen() {
                       {!p.isActive ? <Badge status="declined">Inactive</Badge> : null}
                     </View>
                     <Text className="mt-1 text-xs text-gray600">
-                      {formatMoney(p.price)} · stock {p.stockQty} {p.unit} · reorder {p.reorderLevel}
+                      <Text className="text-ink">{formatMoney(p.price)}</Text>
+                      {` · stock ${p.stockQty} ${p.unit} · reorder ${p.reorderLevel}`}
                     </Text>
                   </View>
                 </View>
