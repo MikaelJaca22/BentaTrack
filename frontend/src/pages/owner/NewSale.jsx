@@ -418,13 +418,13 @@ export default function NewSale() {
           <div className="glass border rounded-xl p-4 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-black">Grand total</span>
-              <span className="font-bold text-black">{formatMoney(grandTotal)}</span>
+              <span className="font-bold text-on-bg">{formatMoney(grandTotal)}</span>
             </div>
             <p className="text-xs text-black">Payment method: Cash only</p>
           </div>
 
           <div>
-            <label className="block mb-1.5 text-sm font-medium text-black">
+            <label className="block mb-1.5 text-sm font-medium text-on-bg">
               Amount tendered
             </label>
             <input
@@ -433,16 +433,12 @@ export default function NewSale() {
               step="0.01"
               value={tendered}
               onChange={(e) => setTendered(e.target.value)}
-              className="glass-field w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-primary touch-target"
+              className="glass-field w-full px-3.5 py-2.5 rounded-xl border text-sm text-on-bg focus:outline-none focus:ring-2 focus:ring-primary touch-target"
               placeholder="0.00"
             />
             <div className="mt-2 flex items-center justify-between text-sm">
-              <span className="text-black">Change due</span>
-              <span
-                className={`font-semibold ${
-                  changeDue < 0 ? 'text-black' : 'text-black'
-                }`}
-              >
+              <span className="text-on-bg">Change due</span>
+              <span className="font-semibold text-on-bg">
                 {changeDue < 0 ? 'Insufficient' : formatMoney(changeDue)}
               </span>
             </div>
