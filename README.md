@@ -147,10 +147,10 @@ The 32 generated catalogue cutouts live in `backend/public/products/` and are se
 ### Optional: clearing activity data
 
 ```bash
-npm run clear-activity           # wipe restock history, restock notifications and sales receipts, and restore product stock
+npm run clear-activity           # wipe restock history, restock notifications and sales receipts, and reset all product stock to 50
 ```
 
-It deletes restock requests, their line items and event log, restock-related notifications from both inboxes, and sales receipts (sales + line items), while keeping accounts, linked suppliers, and products. Before deleting, it restores everything those deletions represent in stock: quantities sold in sales are added back to each product and quantities received on completed restock requests are taken off (never below 0), so stock returns to its pre-activity level. Manual stock adjustments and product edits are not recorded sales/restock activity, so they are left as they are. Use it before a demo when you want a fresh activity feed without reseeding.
+It deletes restock requests, their line items and event log, restock-related notifications from both inboxes, and sales receipts (sales + line items), while keeping accounts, linked suppliers, and products. Before deleting, it resets every product's `stock_qty` to 50 (the seeded baseline), whatever sales, restocks or manual adjustments did to it. Use it before a demo when you want a fresh activity feed without reseeding.
 
 To get back to a truly empty database, stop the backend and delete `backend/data/`.
 
