@@ -8,8 +8,12 @@ const SOURCE_HEIGHT = 1086;
 const CROP_LEFT = 16;
 const CROP_WIDTH = 600;
 // Where the crop sits vertically inside the artwork when the rendered
-// image is taller than the panel (0 = top of the artwork).
+// image is taller than the panel (0 = top of the artwork). The wide
+// (side-by-side) layout shifts the image up a little more so the
+// products at the bottom of the artwork are also shown; the stacked
+// banner keeps the sign centred in its shallower strip.
 const CROP_FOCAL_Y = 0.18;
+const CROP_FOCAL_Y_WIDE = 0.35;
 
 /**
  * Storefront panel: a measured crop of `public/login-bg.png`. The image
@@ -20,6 +24,7 @@ const CROP_FOCAL_Y = 0.18;
 function StorefrontPanel() {
   const panelRef = useRef(null);
   const [panelSize, setPanelSize] = useState({ width: 0, height: 0 });
+  const [isWideLayout, setIsWideLayout] = useState(false);
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -27,6 +32,7 @@ function StorefrontPanel() {
     const measure = () => {
       const { width, height } = panel.getBoundingClientRect();
       setPanelSize({ width, height });
+      setIsWideLayout(window.innerWidth >= 1024);
     };
     measure();
     if (typeof ResizeObserver === 'undefined') {
@@ -47,7 +53,8 @@ function StorefrontPanel() {
   const renderedWidth = SOURCE_WIDTH * scale;
   const renderedHeight = SOURCE_HEIGHT * scale;
   const renderedLeft = -CROP_LEFT * scale;
-  const renderedTop = (panelHeight - renderedHeight) * CROP_FOCAL_Y;
+  const focalY = isWideLayout ? CROP_FOCAL_Y_WIDE : CROP_FOCAL_Y;
+  const renderedTop = (panelHeight - renderedHeight) * focalY;
 
   return (
     <div

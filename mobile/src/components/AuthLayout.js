@@ -23,8 +23,12 @@ const SOURCE_HEIGHT = 1086;
 const CROP_LEFT = 16;
 const CROP_WIDTH = 600;
 // Where the crop sits vertically inside the artwork when the rendered
-// image is taller than the panel (0 = top of the artwork).
+// image is taller than the panel (0 = top of the artwork). The wide
+// (side-by-side) layout shifts the image up a little more so the
+// products at the bottom of the artwork are also shown; the stacked
+// banner keeps the sign centred in its shallower strip.
 const CROP_FOCAL_Y = 0.18;
+const CROP_FOCAL_Y_WIDE = 0.35;
 // At/above this width the auth screens use the reference's landscape
 // split layout (storefront left, gradient form panel right). Below it —
 // phones in portrait — the panels stack with the storefront as a banner.
@@ -38,7 +42,7 @@ const BANNER_HEIGHT = 232;
  * panel — tighter than a centre cover crop, which would pull in the
  * "LA & …" sign — while still covering the panel height on tall screens.
  */
-function AuthImagePanel({ panelWidth, panelHeight }) {
+function AuthImagePanel({ panelWidth, panelHeight, focalY = CROP_FOCAL_Y }) {
   const scale = Math.max(
     panelWidth / CROP_WIDTH,
     panelHeight / SOURCE_HEIGHT,
@@ -46,7 +50,7 @@ function AuthImagePanel({ panelWidth, panelHeight }) {
   const renderedWidth = SOURCE_WIDTH * scale;
   const renderedHeight = SOURCE_HEIGHT * scale;
   const renderedLeft = -CROP_LEFT * scale;
-  const renderedTop = (panelHeight - renderedHeight) * CROP_FOCAL_Y;
+  const renderedTop = (panelHeight - renderedHeight) * focalY;
 
   return (
     <View
@@ -117,7 +121,11 @@ export default function AuthLayout({ children }) {
       className="flex-1 bg-white"
       style={{ flexDirection: isWide ? 'row' : 'column' }}
     >
-      <AuthImagePanel panelWidth={panelWidth} panelHeight={panelHeight} />
+      <AuthImagePanel
+        panelWidth={panelWidth}
+        panelHeight={panelHeight}
+        focalY={isWide ? CROP_FOCAL_Y_WIDE : CROP_FOCAL_Y}
+      />
       <View className="min-w-0 flex-1">
         <AuthGradientBackground />
         <KeyboardAvoidingView
