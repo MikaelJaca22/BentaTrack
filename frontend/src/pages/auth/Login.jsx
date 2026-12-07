@@ -31,7 +31,7 @@ export default function Login() {
 
   return (
     <div
-      className="screen-bg fixed inset-0 overflow-hidden flex flex-col items-center justify-center px-4 py-10"
+      className="screen-bg login-page fixed inset-0 overflow-hidden flex flex-col items-center justify-center px-4 py-10"
       style={{
         backgroundPosition: 'center calc(100% + 72px)',
       }}
@@ -50,7 +50,7 @@ export default function Login() {
         <form
           id="login-form"
           onSubmit={onSubmit}
-          className="glass border rounded-xl p-6 space-y-4"
+          className="bg-white border border-gray300 shadow-lg rounded-xl p-6 space-y-4"
         >
           <Input
             label="Username"
@@ -85,14 +85,14 @@ export default function Login() {
             type="submit"
             form="login-form"
             disabled={busy}
-            className="glass inline-flex items-center justify-center rounded-xl border px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-white inline-flex items-center justify-center rounded-xl border border-gray300 px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy ? 'Signing in…' : 'Sign In'}
           </button>
           <Link
             to="/create-account"
             onClick={(e) => handleFadeLink(e, '/create-account')}
-            className="glass inline-flex items-center justify-center rounded-xl border px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="bg-white inline-flex items-center justify-center rounded-xl border border-gray300 px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             Create Account
           </Link>

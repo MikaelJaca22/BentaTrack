@@ -40,7 +40,7 @@ export default function LoginScreen({ navigation }) {
   }
 
   return (
-    <ScreenBackground>
+    <ScreenBackground solid>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1"
@@ -64,7 +64,7 @@ export default function LoginScreen({ navigation }) {
               />
             </View>
 
-            <GlassSurface className="w-full" rounded="rounded-2xl" intensity={55} blurred>
+            <GlassSurface className="w-full" rounded="rounded-2xl" solid>
               <View className="p-5">
                 <Input
                   label="Username"
@@ -73,6 +73,7 @@ export default function LoginScreen({ navigation }) {
                   autoComplete="username"
                   value={username}
                   onChangeText={setUsername}
+                  solid
                 />
                 <Input
                   label="Password"
@@ -81,6 +82,7 @@ export default function LoginScreen({ navigation }) {
                   autoComplete="current-password"
                   value={password}
                   onChangeText={setPassword}
+                  solid
                 />
 
                 {error ? (
@@ -93,10 +95,10 @@ export default function LoginScreen({ navigation }) {
             </GlassSurface>
 
             <View className="mt-4 flex-row items-center justify-center gap-3">
-              <Button onPress={onSubmit} disabled={busy}>
+              <Button onPress={onSubmit} disabled={busy} solid>
                 {busy ? 'Signing in…' : 'Sign In'}
               </Button>
-              <Button variant="secondary" onPress={() => navigation.navigate('CreateAccount')}>
+              <Button variant="secondary" onPress={() => navigation.navigate('CreateAccount')} solid>
                 Create Account
               </Button>
             </View>

@@ -64,6 +64,28 @@
   background-repeat: no-repeat;
 }
 
+/* Main login and Create Account pages only: no transparency. The forms and
+   actions in Login.jsx / CreateAccount.jsx use solid bg-white surfaces; the
+   shared Input and Button components still render .glass-field (and Button
+   may render other glass classes), so override those here rather than
+   changing them on every other screen. The store photo also shows at full
+   strength on these pages instead of under .screen-bg's white wash. */
+.login-page.screen-bg,
+.create-account-page.screen-bg {
+  background-image: url('/login-bg.png');
+}
+
+.login-page .glass,
+.login-page .glass-strong,
+.login-page .glass-field,
+.create-account-page .glass,
+.create-account-page .glass-strong,
+.create-account-page .glass-field {
+  background-color: #ffffff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 /* Labels that sit directly on the backdrop (for example the category
    headings on New Sale) use ink text with a soft white halo so they stay
    legible over the now-pale photo. */

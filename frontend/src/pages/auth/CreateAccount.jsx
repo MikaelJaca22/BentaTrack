@@ -54,9 +54,9 @@ export default function CreateAccount() {
 
   return (
     <div
-      className="screen-bg min-h-screen flex px-4 py-10"
+      className="screen-bg create-account-page min-h-screen flex px-4 py-10"
     >
-      <div className={`glass m-auto w-full max-w-sm rounded-xl border p-5 ${fadeClass}`}>
+      <div className={`bg-white m-auto w-full max-w-sm rounded-xl border border-gray300 shadow-lg p-5 ${fadeClass}`}>
         <div className="text-center mb-4">
           <h1 className="sr-only">BentaTrack</h1>
           <img
@@ -87,8 +87,8 @@ export default function CreateAccount() {
                   onClick={() => setRole(opt.v)}
                   className={`rounded-xl px-3 py-2.5 text-sm font-medium border touch-target ${
                     role === opt.v
-                      ? 'glass-strong text-black border-black'
-                      : 'glass-field text-primary border-gray300'
+                      ? 'bg-white text-black border-black'
+                      : 'bg-white text-primary border-gray300'
                   }`}
                 >
                   {opt.l}

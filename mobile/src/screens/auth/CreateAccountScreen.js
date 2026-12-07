@@ -60,7 +60,7 @@ export default function CreateAccountScreen({ navigation }) {
   const nameLabel = role === 'store_owner' ? 'Store Owner Name' : 'Supplier Name';
 
   return (
-    <ScreenBackground>
+    <ScreenBackground solid>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1"
@@ -75,7 +75,7 @@ export default function CreateAccountScreen({ navigation }) {
           keyboardShouldPersistTaps="handled"
         >
           <View className="w-full self-center px-5" style={{ maxWidth: 420 }}>
-            <GlassSurface className="w-full" rounded="rounded-2xl" intensity={55} blurred>
+            <GlassSurface className="w-full" rounded="rounded-2xl" solid>
               <View className="p-5">
                 <View className="mb-4 items-center">
                   <Image
@@ -100,7 +100,7 @@ export default function CreateAccountScreen({ navigation }) {
                         accessibilityRole="button"
                         accessibilityState={{ selected: active }}
                         className={`flex-1 items-center rounded-xl border px-3 py-3 ${
-                          active ? 'bg-black border-black' : 'bg-white/[0.68] border-white/[0.68]'
+                          active ? 'bg-black border-black' : 'bg-white border-gray300'
                         }`}
                       >
                         <Text className={`text-sm font-medium ${active ? 'text-white' : 'text-ink'}`}>
@@ -111,7 +111,13 @@ export default function CreateAccountScreen({ navigation }) {
                   })}
                 </View>
 
-                <Input label={nameLabel} value={name} onChangeText={setName} error={fieldErr.name} />
+                <Input
+                  label={nameLabel}
+                  value={name}
+                  onChangeText={setName}
+                  error={fieldErr.name}
+                  solid
+                />
                 <Input
                   label="Username"
                   placeholder="4-20 characters"
@@ -120,6 +126,7 @@ export default function CreateAccountScreen({ navigation }) {
                   value={username}
                   onChangeText={setUsername}
                   error={fieldErr.username}
+                  solid
                 />
                 <Input
                   label="Password"
@@ -129,6 +136,7 @@ export default function CreateAccountScreen({ navigation }) {
                   value={password}
                   onChangeText={setPassword}
                   error={fieldErr.password}
+                  solid
                 />
                 <Input
                   label="Confirm Password"
@@ -138,6 +146,7 @@ export default function CreateAccountScreen({ navigation }) {
                   value={confirm}
                   onChangeText={setConfirm}
                   error={fieldErr.confirm}
+                  solid
                 />
 
                 {error ? (
@@ -147,14 +156,14 @@ export default function CreateAccountScreen({ navigation }) {
                   </View>
                 ) : null}
 
-                <Button onPress={onSubmit} disabled={busy} className="w-full">
+                <Button onPress={onSubmit} disabled={busy} className="w-full" solid>
                   {busy ? 'Creating…' : 'Create Account'}
                 </Button>
               </View>
             </GlassSurface>
 
             <View className="mt-4 items-center">
-              <Button variant="secondary" onPress={() => navigation.goBack()}>
+              <Button variant="secondary" onPress={() => navigation.goBack()} solid>
                 Back to Sign In
               </Button>
             </View>

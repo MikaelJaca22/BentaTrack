@@ -13,8 +13,9 @@ const SOURCE_HEIGHT = 1086;
 // photo (matching the web app's .screen-bg) leaves it only faintly visible —
 // sort of transparent — while a single low-intensity blur keeps what remains
 // of the artwork from fighting the content. Individual glass panels supply
-// the translucency and white borders on top.
-export default function ScreenBackground({ children }) {
+// the translucency and white borders on top. Pass `solid` on the auth
+// screens instead to show the photo at full strength with no wash or blur.
+export default function ScreenBackground({ children, solid = false }) {
   const [viewSize, setViewSize] = React.useState({ width: 0, height: 0 });
 
   const scale = Math.max(
@@ -50,13 +51,15 @@ export default function ScreenBackground({ children }) {
           ]}
         />
       ) : null}
-      <BlurView
-        intensity={20}
-        tint="light"
-        blurMethod="dimezisBlurView"
-        style={StyleSheet.absoluteFill}
-      />
-      <View style={styles.wash} pointerEvents="none" />
+      {solid ? null : (
+        <BlurView
+          intensity={20}
+          tint="light"
+          blurMethod="dimezisBlurView"
+          style={StyleSheet.absoluteFill}
+        />
+      )}
+      {solid ? null : <View style={styles.wash} pointerEvents="none" />}
       <View style={styles.fill}>{children}</View>
     </View>
   );

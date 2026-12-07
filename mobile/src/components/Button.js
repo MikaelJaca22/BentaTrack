@@ -5,7 +5,8 @@ import { GLASS } from '../theme.js';
 // Buttons use the same glass-field treatment as the web app instead of solid
 // black slabs, so the photo backdrop shows through. Primary actions get a
 // crisp black outline for hierarchy; secondary actions use the soft glass
-// border.
+// border. Pass `solid` on the auth screens instead for an opaque white fill
+// (primary keeps its black outline; other variants get a gray-300 border).
 export default function Button({
   variant = 'primary',
   icon: Icon,
@@ -14,6 +15,7 @@ export default function Button({
   disabled,
   className = '',
   style,
+  solid = false,
 }) {
   const iconColor =
     variant === 'ghostOnBg'
@@ -25,6 +27,12 @@ export default function Button({
     variant === 'ghost' || variant === 'ghostOnBg'
       ? 'active:bg-black/10'
       : 'active:bg-white/[0.85]';
+  const solidStyle = solid
+    ? {
+        backgroundColor: '#FFFFFF',
+        borderColor: variant === 'primary' ? '#000000' : '#D4D4D4',
+      }
+    : null;
 
   return (
     <Pressable
@@ -34,6 +42,7 @@ export default function Button({
       style={[
         styles.base,
         styles[variant] || styles.primary,
+        solidStyle,
         disabled ? styles.disabled : null,
         style,
       ]}

@@ -4,7 +4,16 @@ import { AlertCircle } from 'lucide-react-native';
 import GlassSurface from './GlassSurface.js';
 import { GLASS } from '../theme.js';
 
-export default function Input({ label, error, className = '', style, onFocus, onBlur, ...props }) {
+export default function Input({
+  label,
+  error,
+  className = '',
+  style,
+  solid = false,
+  onFocus,
+  onBlur,
+  ...props
+}) {
   const [focused, setFocused] = useState(false);
 
   return (
@@ -16,9 +25,10 @@ export default function Input({ label, error, className = '', style, onFocus, on
         className="w-full"
         variant="field"
         innerClassName={error ? 'border-2' : ''}
-        borderColor={error || focused ? '#000000' : GLASS.border}
+        borderColor={error || focused ? '#000000' : solid ? '#D4D4D4' : GLASS.border}
         intensity={35}
         shadow={false}
+        solid={solid}
       >
         <TextInput
           placeholderTextColor="#525252"

@@ -10,7 +10,8 @@ import { GLASS } from '../theme.js';
 // The shared ScreenBackground already blurs the store photo once, so ordinary
 // cards only need the translucent tint. Pass `blurred` for surfaces that float
 // above live content (auth cards, sheets, the top bar) to frost what is behind
-// them as well.
+// them as well. Pass `solid` on the auth screens instead for an opaque white
+// fill with no blur and no transparency; `solid` wins over `blurred`.
 export default function GlassSurface({
   children,
   className = '',
@@ -22,11 +23,13 @@ export default function GlassSurface({
   borderColor,
   shadow = true,
   blurred = false,
+  solid = false,
   variant = 'default',
   style,
 }) {
-  const fill =
-    variant === 'strong'
+  const fill = solid
+    ? '#FFFFFF'
+    : variant === 'strong'
       ? GLASS.backgroundStrong
       : variant === 'field'
         ? GLASS.backgroundField
@@ -38,9 +41,12 @@ export default function GlassSurface({
     <View className={className} style={[shadow ? styles.shadow : null, style]}>
       <View
         className={`relative w-full overflow-hidden border ${rounded} ${innerClassName}`}
-        style={[styles.inner, { borderColor: borderColor || GLASS.border }]}
+        style={[
+          styles.inner,
+          { borderColor: borderColor || (solid ? '#D4D4D4' : GLASS.border) },
+        ]}
       >
-        {blurred ? (
+        {blurred && !solid ? (
           <BlurView
             intensity={intensity}
             tint={tint}
