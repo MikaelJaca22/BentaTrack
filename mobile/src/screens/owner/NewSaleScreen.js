@@ -241,22 +241,26 @@ export default function NewSaleScreen() {
           </View>
         ) : (
           <>
-            {/* Steps */}
+            {/* Steps: label only (no numbering); the current step is
+                highlighted with a solid black fill. */}
             <View className="mb-4 flex-row gap-2">
-              {['search', 'review', 'payment'].map((s, i) => {
+              {['search', 'review', 'payment'].map((s) => {
                 const active = step === s;
+                const label =
+                  s === 'search' ? 'Add Items' : s === 'review' ? 'Review Cart' : 'Payment';
                 return (
                   <View
                     key={s}
+                    accessibilityLabel={active ? `${label}, current step` : label}
                     className={`flex-1 items-center rounded-xl border px-2 py-2 ${
                       active ? 'bg-black border-black' : 'bg-white/[0.68] border-white/[0.68]'
                     }`}
                   >
                     <Text
-                      className={`text-xs font-medium ${active ? 'text-white' : 'text-gray600'}`}
+                      className={`text-xs ${active ? 'font-semibold text-white' : 'font-medium text-gray600'}`}
                       numberOfLines={1}
                     >
-                      {i + 1}. {s === 'search' ? 'Add' : s === 'review' ? 'Review' : 'Pay'}
+                      {label}
                     </Text>
                   </View>
                 );

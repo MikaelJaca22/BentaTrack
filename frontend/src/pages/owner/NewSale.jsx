@@ -245,18 +245,20 @@ export default function NewSale() {
 
   return (
     <div className="space-y-4">
-      {/* Step tabs */}
+      {/* Step tabs: label only (no numbering); the current step is
+          highlighted with a solid black fill. */}
       <div className="flex gap-2 text-xs font-medium">
-        {['search', 'review', 'payment'].map((s, i) => (
+        {['search', 'review', 'payment'].map((s) => (
           <span
             key={s}
+            aria-current={step === s ? 'step' : undefined}
             className={`px-3 py-1.5 rounded-xl border ${
               step === s
-                ? 'glass-strong text-black border-black'
+                ? 'bg-black text-white font-semibold border-black shadow-sm'
                 : 'glass-field text-black border-gray300'
             }`}
           >
-            {i + 1}. {s === 'search' ? 'Add Items' : s === 'review' ? 'Review Cart' : 'Payment'}
+            {s === 'search' ? 'Add Items' : s === 'review' ? 'Review Cart' : 'Payment'}
           </span>
         ))}
       </div>
