@@ -34,7 +34,7 @@ export default function Login() {
       className="fixed inset-0 overflow-hidden flex flex-col items-center justify-center px-4 py-10 bg-gray100 bg-cover bg-no-repeat"
       style={{
         backgroundImage: "url('/login-bg.png')",
-        backgroundPosition: 'center bottom',
+        backgroundPosition: 'center calc(100% + 72px)',
       }}
     >
       <div className={`w-full max-w-sm ${fadeClass}`}>
