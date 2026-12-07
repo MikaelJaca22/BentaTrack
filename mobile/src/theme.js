@@ -6,9 +6,10 @@ import { useWindowDimensions } from 'react-native';
 export const CONTENT_MAX_WIDTH = 1024;
 
 export const GLASS = {
-  // Matches the web app's --glass-bg / --glass-bg-strong / --glass-field and
-  // --glass-border tokens in frontend/src/index.css.
-  backgroundWash: 'rgba(255, 255, 255, 0.22)',
+  // Matches the web app's .screen-bg wash and --glass-bg / --glass-bg-strong /
+  // --glass-field / --glass-border tokens in frontend/src/index.css. The 75%
+  // wash leaves the store photo only faintly visible behind the glass.
+  backgroundWash: 'rgba(255, 255, 255, 0.75)',
   background: 'rgba(255, 255, 255, 0.54)',
   backgroundStrong: 'rgba(255, 255, 255, 0.70)',
   backgroundField: 'rgba(255, 255, 255, 0.68)',

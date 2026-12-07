@@ -130,39 +130,58 @@ export default function NotificationsView({ refreshUnread }) {
           hint="Low-stock alerts and restock updates will appear here."
         />
       ) : (
-        <div className="glass border rounded-xl divide-y divide-gray200">
-          {items.map((n) => {
-            const Icon = TYPE_ICON[n.type] || BellDot;
-            return (
-              <button
-                key={n.id}
-                onClick={() => {
-                  if (!n.isRead) markRead(n);
-                  else if (n.referenceType === 'restock_request') {
-                    if (user.role === 'store_owner') navigate(`/owner/restock/${n.referenceId}`);
-                    else navigate(`/supplier/request/${n.referenceId}`);
-                  }
-                }}
-                className={`w-full flex gap-3 px-4 py-3 text-left ${
-                  n.isRead ? 'opacity-60' : 'hover:bg-gray100'
-                }`}
-              >
-                <span className="mt-0.5 text-black shrink-0">
-                  <Icon size={18} strokeWidth={1.5} />
-                </span>
-                <span className="flex-1 min-w-0">
-                  <span className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-black">{n.title}</span>
-                    {!n.isRead ? (
-                      <span className="w-2 h-2 rounded-full bg-primary shrink-0" aria-label="unread" />
-                    ) : null}
-                  </span>
-                  <span className="block text-xs text-black mt-0.5">{n.body}</span>
-                  <span className="block text-[11px] text-black mt-0.5">{n.createdAt}</span>
-                </span>
-              </button>
-            );
-          })}
+        <div className="glass border rounded-xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[520px] text-sm">
+              <thead>
+                <tr className="border-b border-gray200 text-left text-xs text-black">
+                  <th className="px-4 py-2 font-semibold">Notification</th>
+                  <th className="px-4 py-2 font-semibold">Message</th>
+                  <th className="hidden px-4 py-2 font-semibold md:table-cell">Date</th>
+                  <th className="px-4 py-2 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray200">
+                {items.map((n) => {
+                  const Icon = TYPE_ICON[n.type] || BellDot;
+                  return (
+                    <tr key={n.id} className={n.isRead ? 'opacity-60' : 'hover:bg-white/40'}>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!n.isRead) markRead(n);
+                            else if (n.referenceType === 'restock_request') {
+                              if (user.role === 'store_owner')
+                                navigate(`/owner/restock/${n.referenceId}`);
+                              else navigate(`/supplier/request/${n.referenceId}`);
+                            }
+                          }}
+                          className="flex items-center gap-2 text-left"
+                        >
+                          <span className="text-black shrink-0">
+                            <Icon size={18} strokeWidth={1.5} />
+                          </span>
+                          <span className="font-medium text-black">{n.title}</span>
+                          {!n.isRead ? (
+                            <span
+                              className="w-2 h-2 rounded-full bg-primary shrink-0"
+                              aria-label="unread"
+                            />
+                          ) : null}
+                        </button>
+                      </td>
+                      <td className="px-4 py-3 text-xs text-black">{n.body}</td>
+                      <td className="hidden px-4 py-3 text-xs text-black whitespace-nowrap md:table-cell">{n.createdAt}</td>
+                      <td className="px-4 py-3 text-xs text-black whitespace-nowrap">
+                        {n.isRead ? 'Read' : 'Unread'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

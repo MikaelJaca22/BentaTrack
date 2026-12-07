@@ -93,22 +93,41 @@ export default function Suppliers() {
             hint="Search below to link suppliers who have created their own accounts."
           />
         ) : (
-          <div className="glass border rounded-xl divide-y divide-gray200">
-            {linked.map((s) => (
-              <div key={s.id} className="flex items-center justify-between px-4 py-3">
-                <div>
-                  <p className="text-sm font-medium text-black">{s.name}</p>
-                  <p className="text-xs text-black">@{s.username}</p>
-                </div>
-                <button
-                  onClick={() => setToUnlink(s)}
-                  aria-label="Unlink"
-                  className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
-                >
-                  <Trash size={16} strokeWidth={1.5} />
-                </button>
-              </div>
-            ))}
+          <div className="glass border rounded-xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[420px] text-sm">
+                <thead>
+                  <tr className="border-b border-gray200 text-left text-xs text-black">
+                    <th className="px-4 py-2 font-semibold">Supplier</th>
+                    <th className="px-4 py-2 font-semibold">Username</th>
+                    <th className="px-4 py-2 font-semibold">Linked</th>
+                    <th className="px-4 py-2">
+                      <span className="sr-only">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray200">
+                  {linked.map((s) => (
+                    <tr key={s.id} className="hover:bg-white/40">
+                      <td className="px-4 py-3 font-medium text-black">{s.name}</td>
+                      <td className="px-4 py-3 text-black">@{s.username}</td>
+                      <td className="px-4 py-3 text-xs text-black whitespace-nowrap">
+                        {s.linkedAt || '—'}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          onClick={() => setToUnlink(s)}
+                          aria-label={`Unlink ${s.name}`}
+                          className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
+                        >
+                          <Trash size={16} strokeWidth={1.5} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </section>
@@ -134,18 +153,33 @@ export default function Suppliers() {
         ) : results.length === 0 ? (
           <p className="text-sm text-on-bg">No matching suppliers found.</p>
         ) : (
-          <div className="glass border rounded-xl divide-y divide-gray200">
-            {results.map((s) => (
-              <div key={s.id} className="flex items-center justify-between px-4 py-3">
-                <div>
-                  <p className="text-sm font-medium text-black">{s.name}</p>
-                  <p className="text-xs text-black">@{s.username}</p>
-                </div>
-                <Button variant="secondary" icon={UserPlus} onClick={() => link(s.id)}>
-                  Link
-                </Button>
-              </div>
-            ))}
+          <div className="glass border rounded-xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[420px] text-sm">
+                <thead>
+                  <tr className="border-b border-gray200 text-left text-xs text-black">
+                    <th className="px-4 py-2 font-semibold">Supplier</th>
+                    <th className="px-4 py-2 font-semibold">Username</th>
+                    <th className="px-4 py-2">
+                      <span className="sr-only">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray200">
+                  {results.map((s) => (
+                    <tr key={s.id} className="hover:bg-white/40">
+                      <td className="px-4 py-3 font-medium text-black">{s.name}</td>
+                      <td className="px-4 py-3 text-black">@{s.username}</td>
+                      <td className="px-4 py-3 text-right">
+                        <Button variant="secondary" icon={UserPlus} onClick={() => link(s.id)}>
+                          Link
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </section>

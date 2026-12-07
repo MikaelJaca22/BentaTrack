@@ -1,10 +1,50 @@
-import { NavLink } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 
-// Bottom navigation bar, shown on every screen size and on every route. Fixed to
-// the viewport so the tabs stay reachable no matter how far the page is scrolled.
+// Bottom navigation bar, shown on every screen size and on every route. It
+// appears and disappears as needed: scrolling down slides it away so content
+// gets the room, scrolling back up (or changing screen) brings it back. The
+// glass fill is slightly transparent so the backdrop tints through it.
 export default function BottomNav({ items }) {
+  const { pathname } = useLocation();
+  const [visible, setVisible] = useState(true);
+  const lastY = useRef(0);
+
+  // Always start a screen with the bar showing.
+  useEffect(() => {
+    setVisible(true);
+    lastY.current = window.scrollY;
+  }, [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 80) {
+        setVisible(true);
+        lastY.current = y;
+        return;
+      }
+      // Decide only after moving a few px from the last decision point, so
+      // slow scrolling still toggles the bar instead of creeping along.
+      if (y - lastY.current > 6) {
+        setVisible(false);
+        lastY.current = y;
+      } else if (lastY.current - y > 6) {
+        setVisible(true);
+        lastY.current = y;
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
-    <nav className="glass-nav no-print fixed bottom-0 left-0 right-0 z-40 border-t flex justify-around px-1 py-1">
+    <nav
+      style={{ backgroundColor: 'rgba(255, 255, 255, 0.45)' }}
+      className={`glass-nav no-print fixed bottom-0 left-0 right-0 z-40 border-t flex justify-around px-1 py-1 transition-transform duration-300 ${
+        visible ? 'translate-y-0' : 'translate-y-full pointer-events-none'
+      }`}
+    >
       {items.map((it) => (
         <NavLink
           key={it.to}

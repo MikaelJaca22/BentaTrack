@@ -56,29 +56,37 @@ export default function NewSaleScreen() {
     if (isFocused) loadProducts();
   }, [isFocused]);
 
+  // Search matches the product name, its code, or its category name, so a
+  // search can both find a product and show which category it belongs to.
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return products;
     return products.filter(
       (p) =>
         p.name.toLowerCase().includes(q) ||
-        (p.productCode || '').toLowerCase().includes(q)
+        (p.productCode || '').toLowerCase().includes(q) ||
+        categoryOf(p).toLowerCase().includes(q)
     );
   }, [products, search]);
 
-  const groupedProducts = useMemo(() => {
-    const groups = new Map();
-    for (const p of filtered) {
-      const category = p.category?.trim() || 'Uncategorized';
-      if (!groups.has(category)) groups.set(category, []);
-      groups.get(category).push(p);
-    }
-    return [...groups.entries()].sort(([a], [b]) => {
-      if (a === 'Uncategorized') return 1;
-      if (b === 'Uncategorized') return -1;
-      return a.localeCompare(b);
-    });
-  }, [filtered]);
+  const groupedProducts = useMemo(() => groupByCategory(filtered, (p) => p), [filtered]);
+
+  // Cart lines grouped by category (with per-category subtotals) for the
+  // Review and Payment sales tables.
+  const groupedCart = useMemo(
+    () =>
+      groupByCategory(cart, (c) => c.product).map(([category, items]) => ({
+        category,
+        items,
+        subtotal: items.reduce((s, c) => s + c.product.price * c.quantity, 0),
+      })),
+    [cart]
+  );
+
+  // Column widths for the product table (narrower on small phones).
+  const tableCategoryW = width < 360 ? 62 : 78;
+  const tablePriceW = width < 360 ? 56 : 64;
+  const tableThumb = width < 360 ? 30 : 36;
 
   const cartQty = (id) => cart.find((c) => c.product.id === id)?.quantity || 0;
 
@@ -183,16 +191,28 @@ export default function NewSaleScreen() {
                     <Text className="text-sm font-semibold text-ink">Low-stock alert</Text>
                   </View>
                   <View className="mt-3 overflow-hidden rounded-xl border border-white/50 bg-white/30">
+                    <View className="flex-row items-center border-b border-white/50 px-3 py-2">
+                      <Text className="min-w-0 flex-1 text-xs font-semibold text-gray600">Product</Text>
+                      <Text style={{ width: 64 }} className="text-right text-xs font-semibold text-gray600">
+                        Stock left
+                      </Text>
+                      <Text style={{ width: 64 }} className="text-right text-xs font-semibold text-gray600">
+                        Reorder
+                      </Text>
+                    </View>
                     {result.lowStock.map((p, i) => (
                       <View
                         key={String(p.id)}
-                        className={`flex-row justify-between px-3 py-2 ${
-                          i > 0 ? 'border-t border-white/40' : ''
-                        }`}
+                        className={`flex-row items-center px-3 py-2 ${i > 0 ? 'border-t border-white/40' : ''}`}
                       >
-                        <Text className="flex-1 pr-2 text-sm text-ink">{p.name}</Text>
-                        <Text className="text-xs text-gray600">
-                          {p.stockQty} / {p.reorderLevel}
+                        <Text className="min-w-0 flex-1 pr-2 text-sm text-ink" numberOfLines={1}>
+                          {p.name}
+                        </Text>
+                        <Text style={{ width: 64 }} className="text-right text-sm text-ink">
+                          {p.stockQty}
+                        </Text>
+                        <Text style={{ width: 64 }} className="text-right text-sm text-ink">
+                          {p.reorderLevel}
                         </Text>
                       </View>
                     ))}
@@ -248,9 +268,17 @@ export default function NewSaleScreen() {
                 <SearchField
                   value={search}
                   onChangeText={setSearch}
-                  placeholder="Search product name"
+                  placeholder="Search name, code, or category"
                   className="mb-3"
                 />
+
+                {search.trim() && !loading && filtered.length > 0 ? (
+                  <OnBgText className="mb-3 text-xs">
+                    {filtered.length} found for “{search.trim()}” in {groupedProducts.length}{' '}
+                    {groupedProducts.length === 1 ? 'category' : 'categories'} — see the Category
+                    column.
+                  </OnBgText>
+                ) : null}
 
                 {loading ? (
                   <SkeletonList rows={4} />
@@ -258,7 +286,7 @@ export default function NewSaleScreen() {
                   <EmptyState
                     icon={Search}
                     title="No products found"
-                    hint="Add products from the Stock screen first."
+                    hint="Try a product name, code, or category. Add products from the Stock screen first."
                   />
                 ) : (
                   <View className="gap-4">
@@ -271,37 +299,74 @@ export default function NewSaleScreen() {
                           </OnBgText>
                         </View>
                         <GlassSurface className="w-full">
+                          <View className="flex-row items-center border-b border-white/50 px-3 py-2">
+                            <Text className="flex-1 text-xs font-semibold text-gray600">Product</Text>
+                            <Text
+                              style={{ width: tableCategoryW }}
+                              className="text-xs font-semibold text-gray600"
+                            >
+                              Category
+                            </Text>
+                            <Text
+                              style={{ width: tablePriceW }}
+                              className="text-right text-xs font-semibold text-gray600"
+                            >
+                              Price
+                            </Text>
+                            <View style={{ width: 38 }} />
+                          </View>
                           {items.map((p, i) => {
                             const atLimit = p.stockQty <= 0 || cartQty(p.id) >= p.stockQty;
                             return (
                               <View
                                 key={String(p.id)}
-                                className={`flex-row items-center justify-between px-3 py-3 ${
+                                className={`flex-row items-center px-3 py-2.5 ${
                                   i > 0 ? 'border-t border-white/40' : ''
                                 }`}
                               >
-                                <View className="min-w-0 flex-1 flex-row items-center gap-3 pr-2">
-                                  <ProductImage src={p.imageUrl} alt={p.name} size={44} iconSize={16} />
+                                <View className="min-w-0 flex-1 flex-row items-center gap-2 pr-2">
+                                  <ProductImage
+                                    src={p.imageUrl}
+                                    alt={p.name}
+                                    size={tableThumb}
+                                    iconSize={14}
+                                  />
                                   <View className="min-w-0 flex-1">
-                                    <Text className="text-sm font-medium text-ink" numberOfLines={1}>
+                                    <Text className="text-sm font-medium text-ink" numberOfLines={2}>
                                       {p.name}
                                     </Text>
-                                    <Text className="text-xs text-gray600">
-                                      {formatMoney(p.price)} · {p.stockQty} in stock
+                                    <Text className="text-xs text-gray600" numberOfLines={1}>
+                                      {p.stockQty > 0 ? `${p.stockQty} in stock` : 'Out of stock'}
+                                      {p.productCode ? ` · ${p.productCode}` : ''}
                                     </Text>
                                   </View>
                                 </View>
-                                <Pressable
-                                  onPress={() => addToCart(p)}
-                                  disabled={atLimit}
-                                  accessibilityRole="button"
-                                  accessibilityLabel={`Add ${p.name} to cart`}
-                                  className={`rounded-lg border border-black bg-white/40 p-2.5 active:bg-white/70 ${
-                                    atLimit ? 'opacity-40' : ''
-                                  }`}
+                                <Text
+                                  style={{ width: tableCategoryW }}
+                                  className="pr-1 text-xs text-gray600"
+                                  numberOfLines={2}
                                 >
-                                  <Plus size={16} color="#000000" />
-                                </Pressable>
+                                  {category}
+                                </Text>
+                                <Text
+                                  style={{ width: tablePriceW }}
+                                  className="text-right text-xs text-ink"
+                                >
+                                  {formatMoney(p.price)}
+                                </Text>
+                                <View style={{ width: 38 }} className="items-end">
+                                  <Pressable
+                                    onPress={() => addToCart(p)}
+                                    disabled={atLimit}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={`Add ${p.name} to cart`}
+                                    className={`rounded-lg border border-black bg-white/40 p-2 active:bg-white/70 ${
+                                      atLimit ? 'opacity-40' : ''
+                                    }`}
+                                  >
+                                    <Plus size={16} color="#000000" />
+                                  </Pressable>
+                                </View>
                               </View>
                             );
                           })}
@@ -330,60 +395,12 @@ export default function NewSaleScreen() {
                   <EmptyCart onBack={() => setStep('search')} />
                 ) : (
                   <>
-                    <GlassSurface className="w-full">
-                      {cart.map((c, i) => (
-                        <View
-                          key={String(c.product.id)}
-                          className={`p-4 ${i > 0 ? 'border-t border-white/40' : ''}`}
-                        >
-                          <View className="flex-row justify-between">
-                            <View className="min-w-0 flex-1 flex-row items-start gap-3 pr-2">
-                              <ProductImage
-                                src={c.product.imageUrl}
-                                alt={c.product.name}
-                                size={48}
-                                iconSize={16}
-                              />
-                              <Text className="min-w-0 flex-1 text-sm font-medium text-ink">
-                                {c.product.name}
-                              </Text>
-                            </View>
-                            <Pressable
-                              onPress={() => setQty(c.product.id, 0)}
-                              accessibilityRole="button"
-                              accessibilityLabel={`Remove ${c.product.name}`}
-                              className="p-2"
-                            >
-                              <Trash2 size={16} color="#525252" />
-                            </Pressable>
-                          </View>
-                          <View className="mt-2 flex-row items-center justify-between">
-                            <View className="flex-row items-center gap-2">
-                              <Pressable
-                                onPress={() => setQty(c.product.id, c.quantity - 1)}
-                                accessibilityRole="button"
-                                accessibilityLabel="Decrease quantity"
-                                className="rounded-lg border border-black bg-white/40 p-2 active:bg-white/70"
-                              >
-                                <Minus size={14} color="#000000" />
-                              </Pressable>
-                              <Text className="w-8 text-center text-sm font-medium">{c.quantity}</Text>
-                              <Pressable
-                                onPress={() => setQty(c.product.id, c.quantity + 1)}
-                                accessibilityRole="button"
-                                accessibilityLabel="Increase quantity"
-                                className="rounded-lg border border-black bg-white/40 p-2 active:bg-white/70"
-                              >
-                                <Plus size={14} color="#000000" />
-                              </Pressable>
-                            </View>
-                            <Text className="text-sm font-semibold text-ink">
-                              {formatMoney(c.product.price * c.quantity)}
-                            </Text>
-                          </View>
-                        </View>
-                      ))}
-                    </GlassSurface>
+                    <SalesTable
+                      groups={groupedCart}
+                      editable
+                      onSetQty={setQty}
+                      onRemove={(id) => setQty(id, 0)}
+                    />
                     <View className={stackActions ? 'mt-4 gap-2' : 'mt-4 flex-row gap-2'}>
                       <Button
                         variant="secondary"
@@ -406,6 +423,9 @@ export default function NewSaleScreen() {
 
             {step === 'payment' && (
               <>
+                <View className="mb-3">
+                  <SalesTable groups={groupedCart} />
+                </View>
                 <GlassSurface className="mb-3 w-full">
                   <View className="p-4">
                     <View className="flex-row justify-between">
@@ -452,6 +472,148 @@ export default function NewSaleScreen() {
           </>
         )}
       </ScreenScroll>
+    </View>
+  );
+}
+
+function categoryOf(product) {
+  return product?.category?.trim() || 'Uncategorized';
+}
+
+// Group entries by category (A→Z, Uncategorized last). `getProduct` returns
+// the product each entry belongs to, so the same helper serves the product
+// list and the cart/sales lines. Mirrors the web New Sale page.
+function groupByCategory(entries, getProduct) {
+  const groups = new Map();
+  for (const entry of entries) {
+    const category = categoryOf(getProduct(entry));
+    if (!groups.has(category)) groups.set(category, []);
+    groups.get(category).push(entry);
+  }
+  return [...groups.entries()].sort(([a], [b]) => {
+    if (a === 'Uncategorized') return 1;
+    if (b === 'Uncategorized') return -1;
+    return a.localeCompare(b);
+  });
+}
+
+// The sale being built, as one table per category with a subtotal under each.
+// Editable (Review step) shows quantity steppers and a remove button;
+// read-only (Payment step) just lists quantities and amounts.
+function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
+  const { width } = useResponsive();
+  const compact = width < 400;
+  const qtyW = editable ? (compact ? 84 : 100) : 44;
+  const amountW = compact ? 64 : 76;
+  const trashW = 34;
+  const stepBtn = `rounded-lg border border-black bg-white/40 active:bg-white/70 ${
+    compact ? 'p-1.5' : 'p-2'
+  }`;
+
+  return (
+    <View className="gap-4">
+      {groups.map(({ category, items, subtotal }) => (
+        <View key={category}>
+          <View className="mb-2 flex-row items-baseline justify-between">
+            <OnBgText className="text-sm font-semibold">{category}</OnBgText>
+            <OnBgText className="text-xs">
+              {items.length} {items.length === 1 ? 'item' : 'items'}
+            </OnBgText>
+          </View>
+          <GlassSurface className="w-full">
+            <View className="flex-row items-center border-b border-white/50 px-3 py-2">
+              <Text className="flex-1 text-xs font-semibold text-gray600">Product</Text>
+              <Text
+                style={{ width: qtyW }}
+                className="text-center text-xs font-semibold text-gray600"
+              >
+                Qty
+              </Text>
+              <Text
+                style={{ width: amountW }}
+                className="text-right text-xs font-semibold text-gray600"
+              >
+                Amount
+              </Text>
+              {editable ? <View style={{ width: trashW }} /> : null}
+            </View>
+            {items.map((c, i) => (
+              <View
+                key={String(c.product.id)}
+                className={`flex-row items-center px-3 py-2.5 ${
+                  i > 0 ? 'border-t border-white/40' : ''
+                }`}
+              >
+                <View className="min-w-0 flex-1 flex-row items-center gap-2 pr-2">
+                  <ProductImage
+                    src={c.product.imageUrl}
+                    alt={c.product.name}
+                    size={compact ? 32 : 40}
+                    iconSize={15}
+                  />
+                  <View className="min-w-0 flex-1">
+                    <Text className="text-sm font-medium text-ink" numberOfLines={2}>
+                      {c.product.name}
+                    </Text>
+                    <Text className="text-xs text-gray600" numberOfLines={1}>
+                      {category} · {formatMoney(c.product.price)} each
+                    </Text>
+                  </View>
+                </View>
+                {editable ? (
+                  <View style={{ width: qtyW }} className="flex-row items-center justify-center">
+                    <Pressable
+                      onPress={() => onSetQty(c.product.id, c.quantity - 1)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Decrease ${c.product.name}`}
+                      className={stepBtn}
+                    >
+                      <Minus size={14} color="#000000" />
+                    </Pressable>
+                    <Text className={`${compact ? 'w-6 text-xs' : 'w-7 text-sm'} text-center font-medium`}>
+                      {c.quantity}
+                    </Text>
+                    <Pressable
+                      onPress={() => onSetQty(c.product.id, c.quantity + 1)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Increase ${c.product.name}`}
+                      className={stepBtn}
+                    >
+                      <Plus size={14} color="#000000" />
+                    </Pressable>
+                  </View>
+                ) : (
+                  <Text style={{ width: qtyW }} className="text-center text-sm text-ink">
+                    {c.quantity}
+                  </Text>
+                )}
+                <Text
+                  style={{ width: amountW }}
+                  className="text-right text-sm font-semibold text-ink"
+                >
+                  {formatMoney(c.product.price * c.quantity)}
+                </Text>
+                {editable ? (
+                  <View style={{ width: trashW }} className="items-end">
+                    <Pressable
+                      onPress={() => onRemove(c.product.id)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Remove ${c.product.name}`}
+                      className="p-1.5"
+                    >
+                      <Trash2 size={16} color="#525252" />
+                    </Pressable>
+                  </View>
+                ) : null}
+              </View>
+            ))}
+            <View className="flex-row items-center justify-between border-t border-white/50 px-3 py-2">
+              <Text className="text-xs text-gray600">{category} subtotal</Text>
+              <Text className="text-sm font-semibold text-ink">{formatMoney(subtotal)}</Text>
+            </View>
+          </GlassSurface>
+        </View>
+      ))}
     </View>
   );
 }

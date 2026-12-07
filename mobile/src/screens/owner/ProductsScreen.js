@@ -1,9 +1,9 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, Pressable, Alert } from 'react-native';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import { View, Text, Pressable } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
-import { Plus, Pencil, Trash2, SlidersHorizontal, Package } from 'lucide-react-native';
+import { Plus, Pencil, Trash2, SlidersHorizontal, Package, ArrowUpDown, RotateCcw } from 'lucide-react-native';
 import client, { extractError } from '../../api/client.js';
-import { formatMoney } from '../../config.js';
+import { formatMoney, formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.js';
 import TopHeader from '../../components/TopHeader.js';
 import Button from '../../components/Button.js';
@@ -18,15 +18,35 @@ import Sheet from '../../components/Sheet.js';
 import { SkeletonList } from '../../components/Skeleton.js';
 import { useResponsive } from '../../theme.js';
 
+// Alternative views over the same stock list: filter by stock status and
+// sort by name, stock level, category, or stock value. Mirrors the web
+// Products page; here the sort control cycles through the options.
+const STOCK_FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'low', label: 'Low stock' },
+  { id: 'out', label: 'Out of stock' },
+  { id: 'inactive', label: 'Archive' },
+];
+
+const SORT_OPTIONS = [
+  { id: 'name', label: 'Name' },
+  { id: 'stockAsc', label: 'Stock low' },
+  { id: 'stockDesc', label: 'Stock high' },
+  { id: 'category', label: 'Category' },
+  { id: 'valueDesc', label: 'Value' },
+];
+
 const empty = { productCode: '', name: '', category: '', unit: 'pc', price: '', cost: '', stockQty: '', reorderLevel: '' };
 
 export default function ProductsScreen() {
   const toast = useToast();
   const isFocused = useIsFocused();
-  const { isTablet } = useResponsive();
+  const { width, isTablet } = useResponsive();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [stockFilter, setStockFilter] = useState('all');
+  const [sortMode, setSortMode] = useState('name');
 
   const [editing, setEditing] = useState(null); // 'new' | product
   const [form, setForm] = useState(empty);
@@ -35,6 +55,10 @@ export default function ProductsScreen() {
 
   const [adjust, setAdjust] = useState(null);
   const [adjustForm, setAdjustForm] = useState({ quantity: '', reason: '' });
+
+  const [archive, setArchive] = useState(null); // product pending archive
+  const [archiveReason, setArchiveReason] = useState('');
+  const [archiveErr, setArchiveErr] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -53,6 +77,52 @@ export default function ProductsScreen() {
     const t = setTimeout(load, 250);
     return () => clearTimeout(t);
   }, [load, isFocused]);
+
+  const summary = useMemo(
+    () => ({
+      total: products.length,
+      low: products.filter((p) => p.isActive && p.isLow).length,
+      out: products.filter((p) => p.isActive && p.stockQty <= 0).length,
+      inactive: products.filter((p) => !p.isActive).length,
+      totalValue: products.reduce((s, p) => s + p.cost * p.stockQty, 0),
+    }),
+    [products]
+  );
+
+  const filterCounts = { all: summary.total, low: summary.low, out: summary.out, inactive: summary.inactive };
+
+  const visible = useMemo(() => {
+    const list = products.filter((p) =>
+      stockFilter === 'low'
+        ? p.isActive && p.isLow
+        : stockFilter === 'out'
+          ? p.isActive && p.stockQty <= 0
+          : stockFilter === 'inactive'
+            ? !p.isActive
+            : true
+    );
+    const byName = (a, b) => a.name.localeCompare(b.name);
+    const sorted = [...list];
+    if (sortMode === 'stockAsc') sorted.sort((a, b) => a.stockQty - b.stockQty || byName(a, b));
+    else if (sortMode === 'stockDesc') sorted.sort((a, b) => b.stockQty - a.stockQty || byName(a, b));
+    else if (sortMode === 'category')
+      sorted.sort((a, b) => (a.category || '').localeCompare(b.category || '') || byName(a, b));
+    else if (sortMode === 'valueDesc')
+      sorted.sort((a, b) => b.cost * b.stockQty - a.cost * a.stockQty || byName(a, b));
+    else sorted.sort(byName);
+    return sorted;
+  }, [products, stockFilter, sortMode]);
+
+  function cycleSort() {
+    const idx = SORT_OPTIONS.findIndex((o) => o.id === sortMode);
+    setSortMode(SORT_OPTIONS[(idx + 1) % SORT_OPTIONS.length].id);
+  }
+
+  // Column widths for the stock table (narrower on small phones).
+  const tableCatW = width < 360 ? 58 : 70;
+  const tableStockW = width < 360 ? 60 : 68;
+  const tableValueW = width < 360 ? 58 : 68;
+  const tableThumb = width < 360 ? 30 : 36;
 
   function openNew() {
     setForm(empty);
@@ -113,23 +183,42 @@ export default function ProductsScreen() {
     }
   }
 
-  function confirmDelete(p) {
-    Alert.alert('Remove product?', `"${p.name}" will be deactivated and blocked from selling.`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Remove',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await client.delete(`/products/${p.id}`);
-            toast.success('Product removed');
-            await load();
-          } catch (e) {
-            toast.error(extractError(e).message);
-          }
-        },
-      },
-    ]);
+  function openArchive(p) {
+    setArchive(p);
+    setArchiveReason('');
+    setArchiveErr('');
+  }
+
+  // Archive instead of permanently deleting: the product leaves the active
+  // catalogue with the reason recorded, and can be restored from Archive.
+  async function doArchive() {
+    const reason = archiveReason.trim();
+    if (!reason) {
+      setArchiveErr('A reason is required — for example damage or expiration.');
+      return;
+    }
+    try {
+      await client.delete(`/products/${archive.id}`, { data: { reason } });
+      toast.success('Product moved to archive');
+      setArchive(null);
+      setArchiveReason('');
+      setArchiveErr('');
+      await load();
+    } catch (e) {
+      const message = extractError(e).message;
+      setArchiveErr(message);
+      toast.error(message);
+    }
+  }
+
+  async function restoreProduct(p) {
+    try {
+      await client.post(`/products/${p.id}/restore`);
+      toast.success('Product restored from archive');
+      await load();
+    } catch (e) {
+      toast.error(extractError(e).message);
+    }
   }
 
   function openAdjust(p) {
@@ -187,60 +276,176 @@ export default function ProductsScreen() {
             ) : null}
           </EmptyState>
         ) : (
-          <GlassSurface className="w-full">
-            {products.map((p, i) => (
-              <View
-                key={String(p.id)}
-                className={`px-4 py-3 ${i > 0 ? 'border-t border-white/40' : ''} ${
-                  p.isActive ? '' : 'opacity-60'
-                }`}
-              >
-                <View className="flex-row items-start gap-3">
-                  <ProductImage src={p.imageUrl} alt={p.name} size={56} iconSize={18} />
-                  <View className="min-w-0 flex-1">
-                    <View className="flex-row flex-wrap items-center gap-2">
-                      <Text className="text-sm font-semibold text-ink">{p.name}</Text>
-                      {p.isLow && p.isActive ? <Badge status="low">Low</Badge> : null}
-                      {!p.isActive ? <Badge status="declined">Inactive</Badge> : null}
-                    </View>
-                    <Text className="mt-1 text-xs text-gray600">
-                      <Text className="text-ink">{formatMoney(p.price)}</Text>
-                      {` · stock ${p.stockQty} ${p.unit} · reorder ${p.reorderLevel}`}
+          <>
+            {/* Stock view options: filter by status, sort order */}
+            <View className="mb-2 flex-row flex-wrap items-center gap-2">
+              {STOCK_FILTERS.map((f) => {
+                const active = stockFilter === f.id;
+                return (
+                  <Pressable
+                    key={f.id}
+                    onPress={() => setStockFilter(f.id)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    className={`rounded-xl border px-3 py-1.5 ${
+                      active ? 'border-black bg-black' : 'border-white/[0.68] bg-white/[0.68]'
+                    }`}
+                  >
+                    <Text className={`text-xs font-medium ${active ? 'text-white' : 'text-gray600'}`}>
+                      {f.label} ({filterCounts[f.id]})
                     </Text>
+                  </Pressable>
+                );
+              })}
+              <Pressable
+                onPress={cycleSort}
+                accessibilityRole="button"
+                accessibilityLabel="Change sort order"
+                className="flex-row items-center gap-1 rounded-xl border border-white/[0.68] bg-white/[0.68] px-3 py-1.5"
+              >
+                <ArrowUpDown size={12} color="#525252" />
+                <Text className="text-xs font-medium text-gray600">
+                  Sort: {SORT_OPTIONS.find((o) => o.id === sortMode)?.label}
+                </Text>
+              </Pressable>
+            </View>
+
+            <Text className="mb-2 text-xs text-gray600">
+              {summary.total} products · {summary.low} low · {summary.out} out of stock · stock
+              value {formatMoney(summary.totalValue)}
+            </Text>
+
+            {visible.length === 0 ? (
+              <EmptyState
+                icon={Package}
+                title="No products in this view"
+                hint="Try another filter option above."
+              >
+                <Button variant="secondary" onPress={() => setStockFilter('all')}>
+                  Show all
+                </Button>
+              </EmptyState>
+            ) : (
+              <GlassSurface className="w-full">
+                <View className="flex-row items-center border-b border-white/50 px-3 py-2">
+                  <Text className="flex-1 text-xs font-semibold text-gray600">Product</Text>
+                  <Text style={{ width: tableCatW }} className="text-xs font-semibold text-gray600">
+                    Category
+                  </Text>
+                  <Text
+                    style={{ width: tableStockW }}
+                    className="text-right text-xs font-semibold text-gray600"
+                  >
+                    Stock
+                  </Text>
+                  <Text
+                    style={{ width: tableValueW }}
+                    className="text-right text-xs font-semibold text-gray600"
+                  >
+                    Value
+                  </Text>
+                </View>
+                {visible.map((p, i) => (
+                  <View
+                    key={String(p.id)}
+                    className={`px-3 py-2.5 ${i > 0 ? 'border-t border-white/40' : ''} ${
+                      p.isActive ? '' : 'opacity-60'
+                    }`}
+                  >
+                    <View className="flex-row items-center">
+                      <View className="min-w-0 flex-1 flex-row items-center gap-2 pr-1">
+                        <ProductImage src={p.imageUrl} alt={p.name} size={tableThumb} iconSize={14} />
+                        <View className="min-w-0 flex-1">
+                          <View className="flex-row flex-wrap items-center gap-1.5">
+                            <Text className="text-sm font-semibold text-ink" numberOfLines={1}>
+                              {p.name}
+                            </Text>
+                            {p.isLow && p.isActive ? <Badge status="low">Low</Badge> : null}
+                            {!p.isActive ? <Badge status="declined">Archived</Badge> : null}
+                          </View>
+                          <Text className="text-xs text-gray600" numberOfLines={1}>
+                            {formatMoney(p.price)} each
+                            {p.productCode ? ` · ${p.productCode}` : ''}
+                          </Text>
+                          {!p.isActive ? (
+                            <Text className="text-xs text-gray600" numberOfLines={1}>
+                              Archived{p.archivedAt ? ` ${formatDateTime(p.archivedAt)}` : ''}
+                              {p.archiveReason ? ` · ${p.archiveReason}` : ''}
+                            </Text>
+                          ) : null}
+                        </View>
+                      </View>
+                      <Text
+                        style={{ width: tableCatW }}
+                        className="pr-1 text-xs text-gray600"
+                        numberOfLines={2}
+                      >
+                        {p.category || '—'}
+                      </Text>
+                      <View style={{ width: tableStockW }} className="items-end">
+                        <Text className="text-sm font-medium text-ink">
+                          {p.stockQty} <Text className="text-xs text-gray600">{p.unit}</Text>
+                        </Text>
+                        <Text className="text-[11px] text-gray600" numberOfLines={1}>
+                          rdr {p.reorderLevel}
+                        </Text>
+                      </View>
+                      <Text
+                        style={{ width: tableValueW }}
+                        className="text-right text-xs text-ink"
+                        numberOfLines={1}
+                      >
+                        {formatMoney(p.cost * p.stockQty)}
+                      </Text>
+                    </View>
+                    <View className="mt-1 flex-row justify-end gap-1">
+                      {p.isActive ? (
+                        <Pressable
+                          onPress={() => openAdjust(p)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Adjust stock for ${p.name}`}
+                          hitSlop={4}
+                          className="rounded-lg p-2.5 active:bg-white/50"
+                        >
+                          <SlidersHorizontal size={16} color="#525252" />
+                        </Pressable>
+                      ) : (
+                        <Pressable
+                          onPress={() => restoreProduct(p)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Restore ${p.name} from archive`}
+                          hitSlop={4}
+                          className="rounded-lg p-2.5 active:bg-white/50"
+                        >
+                          <RotateCcw size={16} color="#525252" />
+                        </Pressable>
+                      )}
+                      <Pressable
+                        onPress={() => openEdit(p)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Edit ${p.name}`}
+                        hitSlop={4}
+                        className="rounded-lg p-2.5 active:bg-white/50"
+                      >
+                        <Pencil size={16} color="#525252" />
+                      </Pressable>
+                      {p.isActive ? (
+                        <Pressable
+                          onPress={() => openArchive(p)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Archive ${p.name}`}
+                          hitSlop={4}
+                          className="rounded-lg p-2.5 active:bg-white/50"
+                        >
+                          <Trash2 size={16} color="#525252" />
+                        </Pressable>
+                      ) : null}
+                    </View>
                   </View>
-                </View>
-                <View className="mt-2 flex-row justify-end gap-1">
-                  <Pressable
-                    onPress={() => openAdjust(p)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Adjust stock for ${p.name}`}
-                    hitSlop={4}
-                    className="rounded-lg p-2.5 active:bg-white/50"
-                  >
-                    <SlidersHorizontal size={16} color="#525252" />
-                  </Pressable>
-                  <Pressable
-                    onPress={() => openEdit(p)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Edit ${p.name}`}
-                    hitSlop={4}
-                    className="rounded-lg p-2.5 active:bg-white/50"
-                  >
-                    <Pencil size={16} color="#525252" />
-                  </Pressable>
-                  <Pressable
-                    onPress={() => confirmDelete(p)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Remove ${p.name}`}
-                    hitSlop={4}
-                    className="rounded-lg p-2.5 active:bg-white/50"
-                  >
-                    <Trash2 size={16} color="#525252" />
-                  </Pressable>
-                </View>
-              </View>
-            ))}
-          </GlassSurface>
+                ))}
+              </GlassSurface>
+            )}
+          </>
         )}
       </ScreenScroll>
 
@@ -362,6 +567,62 @@ export default function ProductsScreen() {
           value={adjustForm.reason}
           onChangeText={(v) => setAdjustForm({ ...adjustForm, reason: v })}
         />
+      </Sheet>
+
+      {/* Archive product: reason required, never a permanent delete */}
+      <Sheet
+        visible={!!archive}
+        onClose={() => setArchive(null)}
+        title="Archive product"
+        footer={
+          <>
+            <Button variant="secondary" className="flex-1" onPress={() => setArchive(null)}>
+              Cancel
+            </Button>
+            <Button className="flex-1" onPress={doArchive}>
+              Move to archive
+            </Button>
+          </>
+        }
+      >
+        <Text className="mb-3 text-sm text-ink">
+          “{archive?.name}” will move to the archive and stop being sellable. It will not be
+          permanently deleted — its stock level and past sales stay intact, and it can be restored
+          from the Archive filter. A reason is required.
+        </Text>
+        <View className="mb-3 flex-row flex-wrap gap-2">
+          {['Damage', 'Expired', 'Discontinued'].map((r) => {
+            const active = archiveReason === r;
+            return (
+              <Pressable
+                key={r}
+                onPress={() => {
+                  setArchiveReason(r);
+                  setArchiveErr('');
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                className={`rounded-xl border px-3 py-1.5 ${
+                  active ? 'border-black bg-black' : 'border-white/[0.68] bg-white/[0.68]'
+                }`}
+              >
+                <Text className={`text-xs font-medium ${active ? 'text-white' : 'text-gray600'}`}>
+                  {r}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Input
+          label="Reason"
+          value={archiveReason}
+          onChangeText={(v) => {
+            setArchiveReason(v);
+            if (archiveErr) setArchiveErr('');
+          }}
+          placeholder="e.g. Damaged outer box, expired sachets"
+        />
+        {archiveErr ? <Text className="mt-2 text-xs font-medium text-black">{archiveErr}</Text> : null}
       </Sheet>
     </View>
   );

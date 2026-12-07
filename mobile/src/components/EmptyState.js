@@ -8,7 +8,7 @@ export default function EmptyState({ icon: Icon, title, hint, children }) {
         {Icon ? <Icon size={32} color="#525252" strokeWidth={1.5} style={{ marginBottom: 12 }} /> : null}
         <Text className="text-sm font-semibold text-ink text-center">{title}</Text>
         {hint ? (
-          <Text className="mt-1 max-w-[280px] text-center text-xs text-gray500">{hint}</Text>
+          <Text className="mt-1 max-w-[280px] text-center text-xs text-gray600">{hint}</Text>
         ) : null}
         {children ? <View className="mt-4">{children}</View> : null}
       </View>

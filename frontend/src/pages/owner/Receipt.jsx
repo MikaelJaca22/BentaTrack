@@ -109,44 +109,67 @@ export default function Receipt() {
           <p className="text-sm font-bold text-black">BentaTrack</p>
           <p className="text-[11px] text-black">{SYSTEM_TITLE}</p>
         </div>
-        <div className="py-4 text-sm space-y-1">
-          <Row label="Store" value={data.store.name} />
-          <Row label="Receipt" value={data.sale.receiptNo} />
-          <Row label="Date" value={data.sale.createdAt} />
-        </div>
-        <div className="border-t border-b border-gray200 py-3 space-y-1.5">
-          {data.items.map((i) => (
-            <div key={i.id} className="text-sm">
-              <div className="flex justify-between">
-                <span className="text-black">{i.name}</span>
-                <span className="text-black">
-                  {i.quantity} × {formatMoney(i.unitPrice)}
-                </span>
-              </div>
-              <div className="flex justify-between text-black text-xs">
-                <span>Line total</span>
-                <span>{formatMoney(i.lineTotal)}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="pt-3 space-y-1 text-sm">
-          <Row label="Total" value={formatMoney(data.sale.total)} bold />
-          <Row label="Tendered" value={formatMoney(data.sale.amountTendered)} />
-          <Row label="Change" value={formatMoney(data.sale.changeDue)} />
-          <Row label="Payment" value={data.sale.paymentMethod} />
-        </div>
+        <table className="w-full text-sm">
+          <tbody>
+            <tr>
+              <td className="py-1 text-black">Store</td>
+              <td className="py-1 text-right text-black">{data.store.name}</td>
+            </tr>
+            <tr>
+              <td className="py-1 text-black">Receipt</td>
+              <td className="py-1 text-right text-black">{data.sale.receiptNo}</td>
+            </tr>
+            <tr>
+              <td className="py-1 text-black">Date</td>
+              <td className="py-1 text-right text-black">{data.sale.createdAt}</td>
+            </tr>
+          </tbody>
+        </table>
+        <table className="w-full border-t border-b border-gray200 text-sm">
+          <thead>
+            <tr className="text-left text-xs text-black">
+              <th className="py-2 font-semibold">Item</th>
+              <th className="py-2 font-semibold text-right">Qty</th>
+              <th className="py-2 font-semibold text-right">Unit price</th>
+              <th className="py-2 font-semibold text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.items.map((i) => (
+              <tr key={i.id}>
+                <td className="py-1.5 text-black">{i.name}</td>
+                <td className="py-1.5 text-right text-black">{i.quantity}</td>
+                <td className="py-1.5 text-right text-black">{formatMoney(i.unitPrice)}</td>
+                <td className="py-1.5 text-right text-black">{formatMoney(i.lineTotal)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <table className="w-full text-sm">
+          <tbody>
+            <tr>
+              <td className="py-1 font-bold text-black">Total</td>
+              <td className="py-1 text-right font-bold text-black">
+                {formatMoney(data.sale.total)}
+              </td>
+            </tr>
+            <tr>
+              <td className="py-1 text-black">Tendered</td>
+              <td className="py-1 text-right text-black">{formatMoney(data.sale.amountTendered)}</td>
+            </tr>
+            <tr>
+              <td className="py-1 text-black">Change</td>
+              <td className="py-1 text-right text-black">{formatMoney(data.sale.changeDue)}</td>
+            </tr>
+            <tr>
+              <td className="py-1 text-black">Payment</td>
+              <td className="py-1 text-right text-black">{data.sale.paymentMethod}</td>
+            </tr>
+          </tbody>
+        </table>
         <p className="text-center text-xs text-black mt-4">Thank you!</p>
       </div>
     </div>
   );
 }
 
-function Row({ label, value, bold }) {
-  return (
-    <div className="flex justify-between">
-      <span className="text-black">{label}</span>
-      <span className={bold ? 'font-bold text-black' : 'text-black'}>{value}</span>
-    </div>
-  );
-}

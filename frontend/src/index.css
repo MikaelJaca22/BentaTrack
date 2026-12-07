@@ -51,12 +51,25 @@
   box-shadow: 0 8px 32px rgba(15, 23, 42, 0.12);
 }
 
-/* Labels that sit directly on the store-photo backdrop (for example the
-   category headings on New Sale) use white text with a soft shadow so they
-   stay legible over the busy, mid-tone artwork. */
+/* Shared store-photo backdrop for the auth screens and both dashboards. A
+   75% white wash over the photo leaves it only faintly visible (sort of
+   transparent) behind the glass panels, instead of competing with them. */
+.screen-bg {
+  background-color: #f5f5f5;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)),
+    url('/login-bg.png');
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+
+/* Labels that sit directly on the backdrop (for example the category
+   headings on New Sale) use ink text with a soft white halo so they stay
+   legible over the now-pale photo. */
 .text-on-bg {
-  color: #ffffff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 10px rgba(0, 0, 0, 0.28);
+  color: #0a0a0a;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7), 0 0 10px rgba(255, 255, 255, 0.45);
 }
 
 /* Without backdrop blur, keep the panels readable instead of nearly clear. */

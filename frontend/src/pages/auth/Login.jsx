@@ -31,9 +31,8 @@ export default function Login() {
 
   return (
     <div
-      className="fixed inset-0 overflow-hidden flex flex-col items-center justify-center px-4 py-10 bg-gray100 bg-cover bg-no-repeat"
+      className="screen-bg fixed inset-0 overflow-hidden flex flex-col items-center justify-center px-4 py-10"
       style={{
-        backgroundImage: "url('/login-bg.png')",
         backgroundPosition: 'center calc(100% + 72px)',
       }}
     >

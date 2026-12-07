@@ -10,6 +10,7 @@ import Modal from '../../components/Modal.jsx';
 import Badge from '../../components/Badge.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ProductImage from '../../components/ProductImage.jsx';
+import SupplierPicker from '../../components/SupplierPicker.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
 import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
@@ -65,22 +66,43 @@ export default function Restock() {
           hint="When stock runs low, create a request to send to a supplier."
         />
       ) : (
-        <div className="glass border rounded-xl divide-y divide-gray200">
-          {requests.map((r) => (
-            <button
-              key={r.id}
-              onClick={() => navigate(`/owner/restock/${r.id}`)}
-              className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray100 text-left"
-            >
-              <div>
-                <p className="text-sm font-medium text-black">Request #{r.id}</p>
-                <p className="text-xs text-black">
-                  {r.itemCount} item(s) · {r.counterpart} · {formatDateTime(r.createdAt)}
-                </p>
-              </div>
-              <Badge status={r.status} />
-            </button>
-          ))}
+        <div className="glass border rounded-xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[520px] text-sm">
+              <thead>
+                <tr className="border-b border-gray200 text-left text-xs text-black">
+                  <th className="px-4 py-2 font-semibold">Request</th>
+                  <th className="px-4 py-2 font-semibold">Supplier</th>
+                  <th className="px-4 py-2 font-semibold text-right">Items</th>
+                  <th className="hidden px-4 py-2 font-semibold md:table-cell">Created</th>
+                  <th className="px-4 py-2 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray200">
+                {requests.map((r) => (
+                  <tr key={r.id} className="hover:bg-white/40">
+                    <td className="px-4 py-3">
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/owner/restock/${r.id}`)}
+                        className="font-medium text-black hover:underline"
+                      >
+                        Request #{r.id}
+                      </button>
+                    </td>
+                    <td className="px-4 py-3 text-black">{r.counterpart || '—'}</td>
+                    <td className="px-4 py-3 text-right text-black">{r.itemCount}</td>
+                    <td className="hidden px-4 py-3 text-xs text-black whitespace-nowrap md:table-cell">
+                      {formatDateTime(r.createdAt)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <Badge status={r.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -214,67 +236,82 @@ function CreateRequestModal({ open, onClose, onCreated, preselect }) {
         ) : (
           <div>
             <label className="block mb-1.5 text-sm font-medium text-black">Supplier</label>
-            <select
-              value={supplierId}
-              onChange={(e) => setSupplierId(e.target.value)}
-              className="glass-field w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-black touch-target"
-            >
-              <option value="">Select a supplier</option>
-              {suppliers.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} (@{s.username})
-                </option>
-              ))}
-            </select>
+            <SupplierPicker suppliers={suppliers} value={supplierId} onChange={setSupplierId} />
           </div>
         )}
 
         <ProductPicker products={products} lines={lines} onAdd={addLine} />
 
         {lines.length > 0 && (
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-black">Items</p>
-            {lines.map((l) => (
-              <div key={l.productId} className="flex items-center gap-2">
-                <ProductImage
-                  src={l.imageUrl}
-                  alt={l.name}
-                  className="w-9 h-9 shrink-0"
-                  iconSize={14}
-                />
-                <span className="flex-1 text-sm text-black truncate">{l.name}</span>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => setQty(l.productId, l.quantity - 1)}
-                    className="p-2 rounded-lg border border-gray300 touch-target"
-                    aria-label="Decrease"
-                  >
-                    <Minus size={14} strokeWidth={1.5} />
-                  </button>
-                  <input
-                    type="number"
-                    min="1"
-                    value={l.quantity}
-                    onChange={(e) => setQty(l.productId, e.target.value)}
-                    className="glass-field w-14 text-center py-1.5 rounded-lg border text-sm"
-                  />
-                  <button
-                    onClick={() => setQty(l.productId, l.quantity + 1)}
-                    className="p-2 rounded-lg border border-gray300 touch-target"
-                    aria-label="Increase"
-                  >
-                    <SquarePlus size={14} strokeWidth={1.5} />
-                  </button>
-                </div>
-                <button
-                  onClick={() => removeLine(l.productId)}
-                  className="p-2 rounded-lg hover:bg-gray100 text-black touch-target"
-                  aria-label="Remove"
-                >
-                  <X size={16} strokeWidth={1.5} />
-                </button>
+          <div>
+            <p className="text-xs font-medium text-black mb-2">Items</p>
+            <div className="overflow-hidden rounded-xl border border-gray200">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[360px] text-sm">
+                  <thead>
+                    <tr className="border-b border-gray200 text-left text-xs text-black">
+                      <th className="px-3 py-2 font-semibold">Product</th>
+                      <th className="px-3 py-2 font-semibold text-center">Qty</th>
+                      <th className="px-3 py-2">
+                        <span className="sr-only">Remove</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray200">
+                    {lines.map((l) => (
+                      <tr key={l.productId} className="hover:bg-white/40">
+                        <td className="px-3 py-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <ProductImage
+                              src={l.imageUrl}
+                              alt={l.name}
+                              className="w-9 h-9 shrink-0"
+                              iconSize={14}
+                            />
+                            <span className="text-sm text-black break-words">{l.name}</span>
+                          </div>
+                        </td>
+                        <td className="px-3 py-2">
+                          <div className="flex items-center justify-center gap-1">
+                            <button
+                              onClick={() => setQty(l.productId, l.quantity - 1)}
+                              className="p-2 rounded-lg border border-gray300 touch-target"
+                              aria-label={`Decrease ${l.name}`}
+                            >
+                              <Minus size={14} strokeWidth={1.5} />
+                            </button>
+                            <input
+                              type="number"
+                              min="1"
+                              value={l.quantity}
+                              onChange={(e) => setQty(l.productId, e.target.value)}
+                              aria-label={`Quantity for ${l.name}`}
+                              className="glass-field w-14 text-center py-1.5 rounded-lg border text-sm"
+                            />
+                            <button
+                              onClick={() => setQty(l.productId, l.quantity + 1)}
+                              className="p-2 rounded-lg border border-gray300 touch-target"
+                              aria-label={`Increase ${l.name}`}
+                            >
+                              <SquarePlus size={14} strokeWidth={1.5} />
+                            </button>
+                          </div>
+                        </td>
+                        <td className="px-3 py-2 text-right">
+                          <button
+                            onClick={() => removeLine(l.productId)}
+                            className="p-2 rounded-lg hover:bg-gray100 text-black touch-target"
+                            aria-label={`Remove ${l.name}`}
+                          >
+                            <X size={16} strokeWidth={1.5} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            ))}
+            </div>
           </div>
         )}
 
@@ -312,28 +349,45 @@ function ProductPicker({ products, lines, onAdd }) {
           className="glass-field w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm placeholder:text-black placeholder:opacity-100 focus:outline-none focus:ring-2 focus:ring-black"
         />
       </div>
-      <div className="mt-2 space-y-1">
+      <div className="mt-2 overflow-hidden rounded-xl border border-gray200">
         {q && shown.length === 0 ? (
-          <p className="text-xs text-black">No matching products.</p>
-        ) : (
-          shown.map((p) => (
-            <button
-              key={p.id}
-              onClick={() => onAdd(p)}
-              className="glass-field w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border hover:bg-gray100 text-left"
-            >
-              <span className="flex items-center gap-2 min-w-0">
-                <ProductImage
-                  src={p.imageUrl}
-                  alt={p.name}
-                  className="w-9 h-9 shrink-0"
-                  iconSize={14}
-                />
-                <span className="text-sm text-black truncate">{p.name}</span>
-              </span>
-              <span className="text-xs text-black shrink-0">stock {p.stockQty}</span>
-            </button>
-          ))
+          <p className="px-3 py-2 text-xs text-black">No matching products.</p>
+        ) : shown.length === 0 ? null : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[360px] text-sm">
+              <thead>
+                <tr className="border-b border-gray200 text-left text-xs text-black">
+                  <th className="px-3 py-2 font-semibold">Product</th>
+                  <th className="px-3 py-2 font-semibold text-right">Stock</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray200">
+                {shown.map((p) => (
+                  <tr key={p.id} className="cursor-pointer hover:bg-white/40" onClick={() => onAdd(p)}>
+                    <td className="px-3 py-2">
+                      <button
+                        type="button"
+                        onClick={() => onAdd(p)}
+                        className="flex items-center gap-2 min-w-0 text-left"
+                        aria-label={`Add ${p.name}`}
+                      >
+                        <ProductImage
+                          src={p.imageUrl}
+                          alt={p.name}
+                          className="w-9 h-9 shrink-0"
+                          iconSize={14}
+                        />
+                        <span className="text-sm text-black break-words">{p.name}</span>
+                      </button>
+                    </td>
+                    <td className="px-3 py-2 text-right text-xs text-black whitespace-nowrap">
+                      {p.stockQty}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

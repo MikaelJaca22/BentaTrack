@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, TextInput } from 'react-native';
-import { Check, AlertTriangle, RefreshCw, Clock } from 'lucide-react-native';
+import { Check, AlertTriangle, RefreshCw } from 'lucide-react-native';
 import client, { extractError } from '../../api/client.js';
 import { formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.js';
@@ -10,6 +10,7 @@ import ProductImage from '../../components/ProductImage.js';
 import GlassSurface from '../../components/GlassSurface.js';
 import ScreenScroll from '../../components/ScreenScroll.js';
 import Sheet from '../../components/Sheet.js';
+import SupplierPicker from '../../components/SupplierPicker.js';
 import OnBgText from '../../components/OnBgText.js';
 import { SkeletonList } from '../../components/Skeleton.js';
 import { GLASS } from '../../theme.js';
@@ -129,6 +130,15 @@ export default function RestockDetailScreen({ route, navigation }) {
   const canVerify = data.status === 'delivered';
   const canResend = data.status === 'declined';
 
+  const detailRows = [
+    ['Store Owner', data.storeOwner.name],
+    ['Supplier', data.supplier.name],
+    ['Created', formatDateTime(data.createdAt)],
+    ...(data.acceptedAt ? [['Accepted', formatDateTime(data.acceptedAt)]] : []),
+    ...(data.note ? [['Note', data.note]] : []),
+    ...(data.declineReason ? [['Declined reason', data.declineReason]] : []),
+  ];
+
   return (
     <ScreenScroll>
       <View className="mb-3 flex-row items-center gap-2">
@@ -137,29 +147,58 @@ export default function RestockDetailScreen({ route, navigation }) {
       </View>
 
       <GlassSurface className="mb-3 w-full">
-        <View className="p-4">
-          <Row label="Store Owner" value={data.storeOwner.name} />
-          <Row label="Supplier" value={data.supplier.name} />
-          <Row label="Created" value={formatDateTime(data.createdAt)} />
-          {data.acceptedAt ? <Row label="Accepted" value={formatDateTime(data.acceptedAt)} /> : null}
-          {data.note ? <Row label="Note" value={data.note} /> : null}
-          {data.declineReason ? <Row label="Declined reason" value={data.declineReason} /> : null}
+        <View className="flex-row items-center border-b border-white/50 px-4 py-2">
+          <Text style={{ width: 110 }} className="text-xs font-semibold text-gray600">
+            Field
+          </Text>
+          <Text className="flex-1 text-xs font-semibold text-gray600">Details</Text>
         </View>
+        {detailRows.map(([label, value], i) => (
+          <View
+            key={label}
+            className={`flex-row items-start px-4 py-2 ${i > 0 ? 'border-t border-white/40' : ''}`}
+          >
+            <Text style={{ width: 110 }} className="text-sm font-medium text-ink">
+              {label}
+            </Text>
+            <Text className="min-w-0 flex-1 text-sm text-ink">{value}</Text>
+          </View>
+        ))}
       </GlassSurface>
 
       <GlassSurface className="mb-3 w-full">
-        <Text className="px-4 pb-2 pt-3 text-xs font-medium text-gray600">Items</Text>
+        <View className="flex-row items-center border-b border-white/50 px-4 py-2">
+          <Text className="min-w-0 flex-1 text-xs font-semibold text-gray600">Items</Text>
+          <Text style={{ width: 38 }} className="text-right text-xs font-semibold text-gray600">
+            Req
+          </Text>
+          <Text style={{ width: 38 }} className="text-right text-xs font-semibold text-gray600">
+            Del
+          </Text>
+          <Text style={{ width: 38 }} className="text-right text-xs font-semibold text-gray600">
+            Rec
+          </Text>
+        </View>
         {data.items.map((it, i) => (
-          <View key={String(it.id)} className={`px-4 py-3 ${i > 0 ? 'border-t border-white/40' : ''}`}>
-            <View className="flex-row items-start gap-3">
-              <ProductImage src={it.imageUrl} alt={it.name} size={44} iconSize={16} />
-              <View className="min-w-0 flex-1">
-                <Text className="text-sm font-medium text-ink">{it.name}</Text>
-                <Text className="mt-1 text-xs text-gray600">
-                  Req {it.quantityRequested} · Del {it.quantityDelivered ?? '—'} · Rec {it.quantityReceived ?? '—'}
-                </Text>
-              </View>
+          <View
+            key={String(it.id)}
+            className={`flex-row items-center px-4 py-2.5 ${i > 0 ? 'border-t border-white/40' : ''}`}
+          >
+            <View className="min-w-0 flex-1 flex-row items-center gap-2 pr-2">
+              <ProductImage src={it.imageUrl} alt={it.name} size={36} iconSize={14} />
+              <Text className="min-w-0 flex-1 text-sm font-medium text-ink" numberOfLines={2}>
+                {it.name}
+              </Text>
             </View>
+            <Text style={{ width: 38 }} className="text-right text-sm text-ink">
+              {it.quantityRequested}
+            </Text>
+            <Text style={{ width: 38 }} className="text-right text-sm text-ink">
+              {it.quantityDelivered ?? '—'}
+            </Text>
+            <Text style={{ width: 38 }} className="text-right text-sm text-ink">
+              {it.quantityReceived ?? '—'}
+            </Text>
           </View>
         ))}
       </GlassSurface>
@@ -190,21 +229,33 @@ export default function RestockDetailScreen({ route, navigation }) {
       ) : null}
 
       <GlassSurface className="w-full">
-        <View className="p-4">
-          <Text className="mb-3 text-xs font-medium text-gray600">History</Text>
-          {data.events.map((e) => (
-            <View key={String(e.id)} className="mb-3 flex-row gap-2">
-              <Clock size={14} color="#737373" />
-              <View className="min-w-0 flex-1">
-                <Text className="text-sm text-ink">
-                  {e.actorName} · {e.eventType}
-                </Text>
-                {e.message ? <Text className="text-xs text-gray500">{e.message}</Text> : null}
-                <Text className="text-[11px] text-gray400">{formatDateTime(e.createdAt)}</Text>
-              </View>
-            </View>
-          ))}
+        <Text className="px-4 pt-3 text-xs font-medium text-gray600">History</Text>
+        <View className="flex-row items-center border-b border-white/50 px-4 pb-2 pt-1">
+          <Text style={{ width: 92 }} className="text-xs font-semibold text-gray600">
+            Date
+          </Text>
+          <Text className="min-w-0 flex-1 px-1 text-xs font-semibold text-gray600">Actor / Event</Text>
+          <Text className="min-w-0 flex-1 text-xs font-semibold text-gray600">Message</Text>
         </View>
+        {data.events.map((e, i) => (
+          <View
+            key={String(e.id)}
+            className={`flex-row items-start px-4 py-2.5 ${i > 0 ? 'border-t border-white/40' : ''}`}
+          >
+            <Text style={{ width: 92 }} className="text-[11px] leading-tight text-gray600" numberOfLines={2}>
+              {formatDateTime(e.createdAt)}
+            </Text>
+            <View className="min-w-0 flex-1 px-1">
+              <Text className="text-xs text-ink" numberOfLines={2}>
+                {e.actorName}
+              </Text>
+              <Text className="text-[11px] font-medium text-gray600" numberOfLines={2}>
+                {e.eventType}
+              </Text>
+            </View>
+            <Text className="min-w-0 flex-1 text-xs text-gray600">{e.message || '—'}</Text>
+          </View>
+        ))}
       </GlassSurface>
 
       {/* Verify / Discrepancy sheet */}
@@ -281,27 +332,13 @@ export default function RestockDetailScreen({ route, navigation }) {
         {suppliers.length === 0 ? (
           <Text className="text-sm text-gray600">No other linked suppliers available.</Text>
         ) : (
-          suppliers.map((s) => (
-            <Button
-              key={String(s.id)}
-              variant={resendSupplier === String(s.id) ? 'primary' : 'secondary'}
-              className="mb-2"
-              onPress={() => setResendSupplier(String(s.id))}
-            >
-              {s.name}
-            </Button>
-          ))
+          <View>
+            <Text className="mb-1.5 text-sm font-medium text-ink">Supplier</Text>
+            <SupplierPicker suppliers={suppliers} value={resendSupplier} onChange={setResendSupplier} />
+          </View>
         )}
       </Sheet>
     </ScreenScroll>
   );
 }
 
-function Row({ label, value }) {
-  return (
-    <View className="flex-row justify-between py-1">
-      <Text className="text-sm text-gray600">{label}</Text>
-      <Text className="ml-3 flex-1 text-right text-sm text-ink">{value}</Text>
-    </View>
-  );
-}

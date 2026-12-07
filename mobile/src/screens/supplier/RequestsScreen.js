@@ -77,21 +77,41 @@ export default function RequestsScreen() {
           />
         ) : (
           <GlassSurface className="w-full">
+            <View className="flex-row items-center border-b border-white/50 px-4 py-2">
+              <Text style={{ width: 84 }} className="text-xs font-semibold text-gray600">
+                Request
+              </Text>
+              <Text className="min-w-0 flex-1 text-xs font-semibold text-gray600">Store</Text>
+              <Text style={{ width: 44 }} className="text-right text-xs font-semibold text-gray600">
+                Items
+              </Text>
+              <Text className="pl-2 text-xs font-semibold text-gray600">Status</Text>
+            </View>
             {requests.map((r, i) => (
               <Pressable
                 key={String(r.id)}
                 onPress={() => navigation.navigate('RequestDetail', { id: r.id })}
-                className={`flex-row items-center justify-between px-4 py-3 active:bg-white/40 ${
+                className={`flex-row items-center px-4 py-3 active:bg-white/40 ${
                   i > 0 ? 'border-t border-white/40' : ''
                 }`}
               >
+                <Text style={{ width: 84 }} className="text-sm font-medium text-ink" numberOfLines={1}>
+                  #{r.id}
+                </Text>
                 <View className="min-w-0 flex-1 pr-2">
-                  <Text className="text-sm font-medium text-ink">Request #{r.id}</Text>
-                  <Text className="text-xs text-gray600">
-                    {r.itemCount} item(s) · {r.counterpart} · {formatDateTime(r.createdAt)}
+                  <Text className="text-sm text-ink" numberOfLines={2}>
+                    {r.counterpart || '—'}
+                  </Text>
+                  <Text className="text-xs text-gray600" numberOfLines={1}>
+                    {formatDateTime(r.createdAt)}
                   </Text>
                 </View>
-                <Badge status={r.status} />
+                <Text style={{ width: 44 }} className="text-right text-sm text-ink">
+                  {r.itemCount}
+                </Text>
+                <View className="pl-2">
+                  <Badge status={r.status} />
+                </View>
               </Pressable>
             ))}
           </GlassSurface>

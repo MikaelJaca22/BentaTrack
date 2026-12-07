@@ -94,7 +94,7 @@ async function main() {
   });
   assert(prod.status === 201, 'create product');
   assert(
-    prod.data.product.imageUrl === '/media/products/01-nestea-apple.jpg',
+    prod.data.product.imageUrl === '/media/products/01-nestea-apple.png',
     'product image path normalized'
   );
   const productId = prod.data.product.id;
@@ -104,7 +104,7 @@ async function main() {
   assert(
     ownerGallery.status === 200 &&
       ownerGallery.data.images.length === 1 &&
-      ownerGallery.data.images[0].imageUrl === '/media/products/01-nestea-apple.jpg',
+      ownerGallery.data.images[0].imageUrl === '/media/products/01-nestea-apple.png',
     'owner product gallery'
   );
   const supplierGallery = await request('GET', '/products/gallery', { token: supToken });
@@ -112,9 +112,9 @@ async function main() {
     supplierGallery.status === 200 && supplierGallery.data.images.length === 1,
     'supplier product gallery'
   );
-  const media = await fetch(`http://localhost:${port}/media/products/01-nestea-apple.jpg`);
+  const media = await fetch(`http://localhost:${port}/media/products/01-nestea-apple.png`);
   assert(
-    media.status === 200 && media.headers.get('content-type')?.startsWith('image/jpeg'),
+    media.status === 200 && media.headers.get('content-type')?.startsWith('image/png'),
     'product image served'
   );
 
@@ -148,7 +148,7 @@ async function main() {
   const req = await request('POST', '/restock', { token: ownToken, body: { supplierId: supId, items: [{ productId, quantity: 3 }] } });
   assert(req.status === 201 && req.data.status === 'pending', 'create restock request');
   assert(
-    req.data.items[0].imageUrl === '/media/products/01-nestea-apple.jpg',
+    req.data.items[0].imageUrl === '/media/products/01-nestea-apple.png',
     'restock item includes product image'
   );
   const rid = req.data.id;
@@ -195,6 +195,35 @@ async function main() {
   assert(resend.status === 201, 'resend to another supplier');
   const resend2 = await request('POST', `/restock/${req2.data.id}/resend`, { token: ownToken, body: { supplierId: supId } });
   assert(resend2.status === 400, 'second resend blocked');
+
+  // archiving requires a reason, is never a hard delete, and is reversible
+  const badArchive = await request('DELETE', `/products/${productId}`, { token: ownToken });
+  assert(badArchive.status === 400, 'archive without reason rejected');
+  const arch = await request('DELETE', `/products/${productId}`, { token: ownToken, body: { reason: 'Expired (smoke test)' } });
+  assert(
+    arch.status === 200 &&
+      arch.data.product.isActive === false &&
+      arch.data.product.archiveReason === 'Expired (smoke test)' &&
+      arch.data.product.stockQty === 3,
+    'archived with reason, stock preserved'
+  );
+  const restored = await request('POST', `/products/${productId}/restore`, { token: ownToken });
+  assert(
+    restored.status === 200 &&
+      restored.data.product.isActive === true &&
+      restored.data.product.archiveReason === null,
+    'restore from archive clears reason'
+  );
+
+  // supplier dashboard top-ordered products aggregate every request item
+  const top = await request('GET', '/restock/top-products', { token: supToken });
+  assert(
+    top.status === 200 &&
+      top.data.products.length === 1 &&
+      top.data.products[0].name === 'Widget' &&
+      top.data.products[0].quantity >= 3,
+    'top-ordered products for supplier dashboard'
+  );
 
   // reports
   const rep = await request('GET', '/reports/sales', { token: ownToken });

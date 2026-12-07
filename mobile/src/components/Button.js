@@ -17,7 +17,7 @@ export default function Button({
 }) {
   const iconColor =
     variant === 'ghostOnBg'
-      ? '#FFFFFF'
+      ? '#0A0A0A'
       : variant === 'ghost'
         ? '#525252'
         : '#000000';
@@ -43,7 +43,7 @@ export default function Button({
       <Text
         className={`text-sm ${
           variant === 'ghostOnBg'
-            ? 'font-medium text-white'
+            ? 'font-medium text-ink'
             : variant === 'ghost'
               ? 'font-medium text-gray600'
               : 'font-medium text-ink'
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   onBgText: {
-    textShadowColor: 'rgba(0, 0, 0, 0.5)',
+    textShadowColor: 'rgba(255, 255, 255, 0.65)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 3,
   },

@@ -1,18 +1,41 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { Search, SquarePen, SquarePlus, Trash, SlidersHorizontal, AlertTriangle } from 'lucide-react';
+import { Search, SquarePen, SquarePlus, Trash, SlidersHorizontal, AlertTriangle, ArchiveRestore } from 'lucide-react';
 import client, { extractError } from '../../api/client.js';
-import { formatMoney } from '../../config.js';
+import { formatMoney, formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.jsx';
 import Button from '../../components/Button.jsx';
 import Input from '../../components/Input.jsx';
 import Modal from '../../components/Modal.jsx';
 import Badge from '../../components/Badge.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
-import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import ProductImage from '../../components/ProductImage.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
 import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
+
+// Alternative views over the same stock list: filter by stock status and
+// sort by name, stock level, category, or stock value.
+const STOCK_FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'low', label: 'Low stock' },
+  { id: 'out', label: 'Out of stock' },
+  { id: 'inactive', label: 'Archive' },
+];
+
+const SORT_OPTIONS = [
+  { id: 'name', label: 'Name A–Z' },
+  { id: 'stockAsc', label: 'Stock: low first' },
+  { id: 'stockDesc', label: 'Stock: high first' },
+  { id: 'category', label: 'Category A–Z' },
+  { id: 'valueDesc', label: 'Stock value: high first' },
+];
+
+function stockStatus(p) {
+  if (!p.isActive) return 'Archived';
+  if (p.stockQty <= 0) return 'Out of stock';
+  if (p.isLow) return 'Low stock';
+  return 'Active';
+}
 
 const empty = {
   productCode: '',
@@ -31,6 +54,8 @@ export default function Products() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [stockFilter, setStockFilter] = useState('all');
+  const [sortMode, setSortMode] = useState('name');
 
   const [editing, setEditing] = useState(null); // null | 'new' | product
   const [form, setForm] = useState(empty);
@@ -40,7 +65,9 @@ export default function Products() {
   const [adjust, setAdjust] = useState(null);
   const [adjustForm, setAdjustForm] = useState({ quantity: '', reason: '' });
 
-  const [toDelete, setToDelete] = useState(null);
+  const [archive, setArchive] = useState(null); // product pending archive
+  const [archiveReason, setArchiveReason] = useState('');
+  const [archiveErr, setArchiveErr] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -61,6 +88,41 @@ export default function Products() {
 
   // Refreshes stock levels in the background when returning to this tab.
   useRefreshOnTabActivate(load);
+
+  const summary = useMemo(
+    () => ({
+      total: products.length,
+      low: products.filter((p) => p.isActive && p.isLow).length,
+      out: products.filter((p) => p.isActive && p.stockQty <= 0).length,
+      inactive: products.filter((p) => !p.isActive).length,
+      totalValue: products.reduce((s, p) => s + p.cost * p.stockQty, 0),
+    }),
+    [products]
+  );
+
+  const filterCounts = { all: summary.total, low: summary.low, out: summary.out, inactive: summary.inactive };
+
+  const visible = useMemo(() => {
+    const list = products.filter((p) =>
+      stockFilter === 'low'
+        ? p.isActive && p.isLow
+        : stockFilter === 'out'
+          ? p.isActive && p.stockQty <= 0
+          : stockFilter === 'inactive'
+            ? !p.isActive
+            : true
+    );
+    const byName = (a, b) => a.name.localeCompare(b.name);
+    const sorted = [...list];
+    if (sortMode === 'stockAsc') sorted.sort((a, b) => a.stockQty - b.stockQty || byName(a, b));
+    else if (sortMode === 'stockDesc') sorted.sort((a, b) => b.stockQty - a.stockQty || byName(a, b));
+    else if (sortMode === 'category')
+      sorted.sort((a, b) => (a.category || '').localeCompare(b.category || '') || byName(a, b));
+    else if (sortMode === 'valueDesc')
+      sorted.sort((a, b) => b.cost * b.stockQty - a.cost * a.stockQty || byName(a, b));
+    else sorted.sort(byName);
+    return sorted;
+  }, [products, stockFilter, sortMode]);
 
   function openNew() {
     setForm(empty);
@@ -127,11 +189,41 @@ export default function Products() {
     }
   }
 
-  async function doDelete() {
+  function openArchive(p) {
+    setArchive(p);
+    setArchiveReason('');
+    setArchiveErr('');
+  }
+
+  // Archive instead of permanently deleting: the product leaves the active
+  // catalogue with the reason recorded, and can be restored from Archive.
+  async function doArchive() {
+    const reason = archiveReason.trim();
+    if (!reason) {
+      setArchiveErr('A reason is required — for example damage or expiration.');
+      return;
+    }
+    setBusy(true);
     try {
-      await client.delete(`/products/${toDelete.id}`);
-      toast.success('Product removed');
-      setToDelete(null);
+      await client.delete(`/products/${archive.id}`, { data: { reason } });
+      toast.success('Product moved to archive');
+      setArchive(null);
+      setArchiveReason('');
+      setArchiveErr('');
+      await load();
+    } catch (e) {
+      const { message } = extractError(e);
+      setArchiveErr(message);
+      toast.error(message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function restoreProduct(p) {
+    try {
+      await client.post(`/products/${p.id}/restore`);
+      toast.success('Product restored from archive');
       await load();
     } catch (e) {
       toast.error(extractError(e).message);
@@ -184,72 +276,185 @@ export default function Products() {
       ) : products.length === 0 ? (
         <EmptyState
           icon={SquarePlus}
-          title="No products yet"
-          hint="Add your first product to start selling and tracking stock."
-          action={<Button onClick={openNew}>Add Product</Button>}
+          title={search.trim() ? 'No matching products' : 'No products yet'}
+          hint={
+            search.trim()
+              ? 'Try a different name or product code.'
+              : 'Add your first product to start selling and tracking stock.'
+          }
+          action={!search.trim() ? <Button onClick={openNew}>Add Product</Button> : null}
         />
       ) : (
-        <div className="space-y-2">
-          {products.map((p) => (
-            <div
-              key={p.id}
-              className={`glass border rounded-xl p-4 ${
-                p.isActive ? 'border-gray200' : 'border-gray200 opacity-60'
-              }`}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3 min-w-0">
-                  <ProductImage
-                    src={p.imageUrl}
-                    alt={p.name}
-                    className="w-14 h-14 shrink-0"
-                    iconSize={18}
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-semibold text-black truncate">{p.name}</p>
-                      {p.isLow && p.isActive ? (
-                        <Badge status="low">
-                          <AlertTriangle size={12} strokeWidth={1.5} /> Low
-                        </Badge>
-                      ) : null}
-                      {!p.isActive ? <Badge status="declined">Inactive</Badge> : null}
-                    </div>
-                    <p className="text-xs text-black mt-0.5">
-                      {formatMoney(p.price)} · stock {p.stockQty} {p.unit} · reorder at{' '}
-                      {p.reorderLevel}
-                      {p.productCode ? ` · code ${p.productCode}` : ''}
-                      {p.category ? ` · ${p.category}` : ''}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex gap-1 shrink-0 justify-center items-center stock-actions">
-                  <button
-                    onClick={() => openAdjust(p)}
-                    aria-label="Adjust stock"
-                    className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
-                  >
-                    <SlidersHorizontal size={16} strokeWidth={1.5} />
-                  </button>
-                  <button
-                    onClick={() => openEdit(p)}
-                    aria-label="Edit"
-                    className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
-                  >
-                    <SquarePen size={16} strokeWidth={1.5} />
-                  </button>
-                  <button
-                    onClick={() => setToDelete(p)}
-                    aria-label="Delete"
-                    className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
-                  >
-                    <Trash size={16} strokeWidth={1.5} />
-                  </button>
-                </div>
+        <>
+          {/* Stock view options: filter by status, sort order */}
+          <div className="flex flex-wrap items-center gap-2">
+            {STOCK_FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setStockFilter(f.id)}
+                aria-pressed={stockFilter === f.id}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-medium ${
+                  stockFilter === f.id
+                    ? 'glass-strong text-black border-black'
+                    : 'glass-field text-black border-gray300'
+                }`}
+              >
+                {f.label} ({filterCounts[f.id]})
+              </button>
+            ))}
+            <label className="ml-auto flex items-center gap-2 text-xs font-medium text-on-bg">
+              Sort
+              <select
+                value={sortMode}
+                onChange={(e) => setSortMode(e.target.value)}
+                aria-label="Sort stock table"
+                className="glass-field rounded-xl border px-2.5 py-1.5 text-xs text-black focus:outline-none focus:ring-2 focus:ring-black"
+              >
+                {SORT_OPTIONS.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <p className="text-sm text-on-bg">
+            {summary.total} products · {summary.low} low · {summary.out} out of stock · stock
+            value {formatMoney(summary.totalValue)}
+          </p>
+
+          {visible.length === 0 ? (
+            <EmptyState
+              icon={SlidersHorizontal}
+              title="No products in this view"
+              hint="Try another filter option above."
+              action={
+                <Button variant="secondary" onClick={() => setStockFilter('all')}>
+                  Show all
+                </Button>
+              }
+            />
+          ) : (
+            <div className="glass border rounded-xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[620px] text-sm">
+                  <thead>
+                    <tr className="border-b border-gray200 text-left text-xs text-black">
+                      <th className="px-3 py-2 font-semibold">Product</th>
+                      <th className="px-3 py-2 font-semibold">Category</th>
+                      <th className="px-3 py-2 font-semibold text-right">Price</th>
+                      <th className="hidden px-3 py-2 font-semibold text-right md:table-cell">Cost</th>
+                      <th className="px-3 py-2 font-semibold text-right">Stock</th>
+                      <th className="px-3 py-2 font-semibold text-right">Reorder</th>
+                      <th className="px-3 py-2 font-semibold text-right">Stock value</th>
+                      <th className="hidden px-3 py-2 font-semibold lg:table-cell">Status</th>
+                      <th className="px-3 py-2">
+                        <span className="sr-only">Actions</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray200">
+                    {visible.map((p) => (
+                      <tr key={p.id} className={`hover:bg-white/40 ${p.isActive ? '' : 'opacity-60'}`}>
+                        <td className="px-3 py-2">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <ProductImage
+                              src={p.imageUrl}
+                              alt={p.name}
+                              className="w-10 h-10 shrink-0"
+                              iconSize={16}
+                            />
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <p className="font-medium text-black break-words">{p.name}</p>
+                                {p.isLow && p.isActive ? (
+                                  <Badge status="low">
+                                    <AlertTriangle size={12} strokeWidth={1.5} /> Low
+                                  </Badge>
+                                ) : null}
+                                {!p.isActive ? <Badge status="declined">Archived</Badge> : null}
+                              </div>
+                              {p.productCode ? (
+                                <p className="text-xs text-black">{p.productCode}</p>
+                              ) : null}
+                              {!p.isActive ? (
+                                <p className="text-xs text-black">
+                                  Archived
+                                  {p.archivedAt ? ` ${formatDateTime(p.archivedAt)}` : ''}
+                                  {p.archiveReason ? ` · ${p.archiveReason}` : ''}
+                                </p>
+                              ) : null}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-3 py-2 text-xs text-black whitespace-nowrap">
+                          {p.category || '—'}
+                        </td>
+                        <td className="px-3 py-2 text-right text-black whitespace-nowrap">
+                          {formatMoney(p.price)}
+                        </td>
+                        <td className="hidden px-3 py-2 text-right text-black whitespace-nowrap md:table-cell">
+                          {formatMoney(p.cost)}
+                        </td>
+                        <td className="px-3 py-2 text-right font-medium text-black whitespace-nowrap">
+                          {p.stockQty} <span className="text-xs font-normal">{p.unit}</span>
+                        </td>
+                        <td className="px-3 py-2 text-right text-black">{p.reorderLevel}</td>
+                        <td className="px-3 py-2 text-right text-black whitespace-nowrap">
+                          {formatMoney(p.cost * p.stockQty)}
+                        </td>
+                        <td className="hidden px-3 py-2 text-xs text-black whitespace-nowrap lg:table-cell">
+                          {stockStatus(p)}
+                        </td>
+                        <td className="px-3 py-2">
+                          <div className="flex gap-1 justify-end stock-actions">
+                            {p.isActive ? (
+                              <button
+                                onClick={() => openAdjust(p)}
+                                aria-label={`Adjust stock for ${p.name}`}
+                                className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
+                              >
+                                <SlidersHorizontal size={16} strokeWidth={1.5} />
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => restoreProduct(p)}
+                                aria-label={`Restore ${p.name} from archive`}
+                                title="Restore from archive"
+                                className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
+                              >
+                                <ArchiveRestore size={16} strokeWidth={1.5} />
+                              </button>
+                            )}
+                            <button
+                              onClick={() => openEdit(p)}
+                              aria-label={`Edit ${p.name}`}
+                              className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
+                            >
+                              <SquarePen size={16} strokeWidth={1.5} />
+                            </button>
+                            {p.isActive ? (
+                              <button
+                                onClick={() => openArchive(p)}
+                                aria-label={`Archive ${p.name}`}
+                                title="Move to archive"
+                                className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
+                              >
+                                <Trash size={16} strokeWidth={1.5} />
+                              </button>
+                            ) : null}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
-          ))}
-        </div>
+          )}
+        </>
       )}
 
       {/* Add / Edit modal */}
@@ -363,15 +568,61 @@ export default function Products() {
         </div>
       </Modal>
 
-      <ConfirmDialog
-        open={!!toDelete}
-        destructive
-        title="Remove product?"
-        message={`"${toDelete?.name}" will be deactivated and blocked from selling. This does not delete past sales.`}
-        confirmLabel="Remove"
-        onConfirm={doDelete}
-        onClose={() => setToDelete(null)}
-      />
+      {/* Archive product: reason required, never a permanent delete */}
+      <Modal
+        open={!!archive}
+        onClose={() => setArchive(null)}
+        title="Archive product"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setArchive(null)} disabled={busy}>
+              Cancel
+            </Button>
+            <Button onClick={doArchive} disabled={busy}>
+              {busy ? 'Archiving…' : 'Move to archive'}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-black">
+            "{archive?.name}" will move to the archive and stop being sellable. It will{' '}
+            <span className="font-medium">not be permanently deleted</span> — its stock level and
+            past sales stay intact, and it can be restored from the Archive filter. A reason is
+            required.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {['Damage', 'Expired', 'Discontinued'].map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => {
+                  setArchiveReason(r);
+                  setArchiveErr('');
+                }}
+                aria-pressed={archiveReason === r}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-medium ${
+                  archiveReason === r
+                    ? 'glass-strong text-black border-black'
+                    : 'glass-field text-black border-gray300'
+                }`}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+          <Input
+            label="Reason"
+            value={archiveReason}
+            onChange={(e) => {
+              setArchiveReason(e.target.value);
+              if (archiveErr) setArchiveErr('');
+            }}
+            placeholder="e.g. Damaged outer box, expired sachets"
+            error={archiveErr}
+          />
+        </div>
+      </Modal>
     </div>
   );
 }

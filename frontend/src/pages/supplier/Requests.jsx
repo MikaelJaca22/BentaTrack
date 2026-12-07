@@ -70,22 +70,43 @@ export default function Requests() {
           hint="There are no requests matching this filter."
         />
       ) : (
-        <div className="glass border rounded-xl divide-y divide-gray200">
-          {requests.map((r) => (
-            <button
-              key={r.id}
-              onClick={() => navigate(`/supplier/request/${r.id}`)}
-              className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray100 text-left"
-            >
-              <div>
-                <p className="text-sm font-medium text-black">Request #{r.id}</p>
-                <p className="text-xs text-black">
-                  {r.itemCount} item(s) · {r.counterpart} · {formatDateTime(r.createdAt)}
-                </p>
-              </div>
-              <Badge status={r.status} />
-            </button>
-          ))}
+        <div className="glass border rounded-xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[520px] text-sm">
+              <thead>
+                <tr className="border-b border-gray200 text-left text-xs text-black">
+                  <th className="px-4 py-2 font-semibold">Request</th>
+                  <th className="px-4 py-2 font-semibold">Store</th>
+                  <th className="px-4 py-2 font-semibold text-right">Items</th>
+                  <th className="hidden px-4 py-2 font-semibold md:table-cell">Created</th>
+                  <th className="px-4 py-2 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray200">
+                {requests.map((r) => (
+                  <tr key={r.id} className="hover:bg-white/40">
+                    <td className="px-4 py-3">
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/supplier/request/${r.id}`)}
+                        className="font-medium text-black hover:underline"
+                      >
+                        Request #{r.id}
+                      </button>
+                    </td>
+                    <td className="px-4 py-3 text-black">{r.counterpart || '—'}</td>
+                    <td className="px-4 py-3 text-right text-black">{r.itemCount}</td>
+                    <td className="hidden px-4 py-3 text-xs text-black whitespace-nowrap md:table-cell">
+                      {formatDateTime(r.createdAt)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <Badge status={r.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

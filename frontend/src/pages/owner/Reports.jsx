@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { MonitorDown, Share, FileDown, PieChart, Box, ArrowUpFromLine } from 'lucide-react';
+import { MonitorDown, Share, FileDown, PieChart, Box, ArrowUpFromLine, AlertTriangle } from 'lucide-react';
 import client, { extractError } from '../../api/client.js';
 import { formatMoney, SYSTEM_TITLE } from '../../config.js';
 import { toXlsxBlob } from '../../utils/xlsx.js';
@@ -16,14 +16,73 @@ const TABS = [
   { id: 'restock', label: 'Restock', icon: ArrowUpFromLine },
 ];
 
+function fmtDate(d) {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+// Date-range presets for the Sales and Restock reports. Sliding windows
+// (7/30 days) sit alongside calendar periods: This week starts on Monday,
+// This quarter on the first month of the current calendar quarter. The
+// mobile Reports screen carries a copy of this logic — keep them in sync.
 function rangeForPreset(preset) {
   const today = new Date();
-  const to = today.toISOString().slice(0, 10);
+  const to = fmtDate(today);
   if (preset === 'today') return { from: to, to };
+  if (preset === 'week') {
+    const dow = today.getDay();
+    const monday = new Date(today);
+    monday.setDate(today.getDate() + (dow === 0 ? -6 : 1 - dow));
+    return { from: fmtDate(monday), to };
+  }
+  if (preset === 'quarter') {
+    const quarterStart = new Date(today.getFullYear(), Math.floor(today.getMonth() / 3) * 3, 1);
+    return { from: fmtDate(quarterStart), to };
+  }
   const d = new Date(today);
   if (preset === '7d') d.setDate(d.getDate() - 6);
   if (preset === '30d') d.setDate(d.getDate() - 29);
-  return { from: d.toISOString().slice(0, 10), to };
+  return { from: fmtDate(d), to };
+}
+
+// How often stock liquidation (clearing dead/archived and unsellable stock)
+// should be performed, based on the current inventory picture. Monthly
+// cycle counts with a full liquidation review every quarter is the cadence;
+// it tightens to "now" / "within 7 days" when archived value, out-of-stock
+// lines, or low-stock lines need a decision.
+function liquidationGuidance(inventory) {
+  const products = inventory?.products || [];
+  const archivedValue = products
+    .filter((p) => !p.isActive)
+    .reduce((s, p) => s + p.stockValue, 0);
+  const outCount = products.filter((p) => p.isActive && p.stockQty <= 0).length;
+  const lowCount = inventory?.summary?.lowStockCount ?? products.filter((p) => p.isLow).length;
+  if (archivedValue > 0 || outCount > 0) {
+    return {
+      archivedValue,
+      outCount,
+      lowCount,
+      title: 'Liquidate now',
+      text: `Clear ${formatMoney(archivedValue)} of archived stock and resolve ${outCount} out-of-stock line(s) this week.`,
+    };
+  }
+  if (lowCount > 0) {
+    return {
+      archivedValue,
+      outCount,
+      lowCount,
+      title: 'Review within 7 days',
+      text: `${lowCount} low-stock line(s) need a reorder-or-liquidate decision this week. Next full liquidation review is due quarterly.`,
+    };
+  }
+  return {
+    archivedValue,
+    outCount,
+    lowCount,
+    title: 'Quarterly liquidation review',
+    text: 'No dead or out-of-stock lines detected. Perform a full stock liquidation review quarterly (every 3 months), with a monthly cycle count between reviews.',
+  };
 }
 
 export default function Reports() {
@@ -118,6 +177,11 @@ export default function Reports() {
             ['Total Stock Value', formatMoney(inventory.summary.totalStockValue)],
             ['Low Stock Count', inventory.summary.lowStockCount],
             ['Product Count', inventory.summary.productCount],
+            ['Stock Liquidation', liquidationGuidance(inventory).title],
+            [
+              'Liquidation Cadence',
+              'Monthly cycle count · quarterly full liquidation review',
+            ],
           ],
         },
         {
@@ -213,11 +277,13 @@ export default function Reports() {
       {/* Filters + actions */}
       <div className="flex flex-wrap items-center gap-2 no-print">
         {tab !== 'inventory' && (
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-1">
             {[
               ['today', 'Today'],
               ['7d', '7 days'],
               ['30d', '30 days'],
+              ['week', 'This week'],
+              ['quarter', 'This quarter'],
               ['custom', 'Custom'],
             ].map(([v, l]) => (
               <button
@@ -233,6 +299,11 @@ export default function Reports() {
               </button>
             ))}
           </div>
+        )}
+        {tab !== 'inventory' && (
+          <span className="text-xs text-on-bg">
+            {from} → {to}
+          </span>
         )}
         {tab !== 'inventory' && preset === 'custom' && (
           <div className="flex gap-2 items-center">
@@ -292,41 +363,70 @@ function Card({ children, className = '' }) {
 function SalesReport({ sales, maxDaily }) {
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Card>
-          <p className="text-xs text-black">Total Sales</p>
-          <p className="text-lg font-bold text-black">{formatMoney(sales.summary.totalSales)}</p>
-        </Card>
-        <Card>
-          <p className="text-xs text-black">Transactions</p>
-          <p className="text-lg font-bold text-black">{sales.summary.transactionCount}</p>
-        </Card>
-        <Card>
-          <p className="text-xs text-black">Items Sold</p>
-          <p className="text-lg font-bold text-black">{sales.summary.itemsSold}</p>
-        </Card>
-        <Card>
-          <p className="text-xs text-black">Average Sale</p>
-          <p className="text-lg font-bold text-black">{formatMoney(sales.summary.averageSale)}</p>
-        </Card>
-      </div>
+      <Card>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[420px] text-sm">
+            <thead>
+              <tr className="border-b border-gray200 text-left text-xs text-black">
+                <th className="py-2 pr-3 font-semibold">Metric</th>
+                <th className="py-2 font-semibold text-right">Value</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray200">
+              {[
+                ['Total Sales', formatMoney(sales.summary.totalSales)],
+                ['Transactions', sales.summary.transactionCount],
+                ['Items Sold', sales.summary.itemsSold],
+                ['Average Sale', formatMoney(sales.summary.averageSale)],
+              ].map(([label, value]) => (
+                <tr key={label} className="hover:bg-white/40">
+                  <td className="py-2.5 pr-3 font-medium text-black">{label}</td>
+                  <td className="py-2.5 text-right font-semibold text-black">{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
 
       <Card>
         <p className="text-sm font-semibold text-black mb-3">Daily Breakdown</p>
         {sales.daily.length === 0 ? (
           <p className="text-xs text-black">No sales in this range.</p>
         ) : (
-          <div className="flex items-end gap-2 h-32">
-            {sales.daily.slice(-14).map((d) => (
-              <div key={d.day} className="flex-1 flex flex-col items-center gap-1" title={formatMoney(d.revenue)}>
-                <div
-                  className="w-full bg-gray800 rounded-t"
-                  style={{ height: `${(d.revenue / maxDaily) * 100}%`, minHeight: 4 }}
-                />
-                <span className="text-[9px] text-black">{d.day.slice(5)}</span>
-              </div>
-            ))}
-          </div>
+          <>
+            <div className="flex items-end gap-2 h-32 mb-3">
+              {sales.daily.slice(-14).map((d) => (
+                <div key={d.day} className="flex-1 flex flex-col items-center gap-1" title={formatMoney(d.revenue)}>
+                  <div
+                    className="w-full bg-gray800 rounded-t"
+                    style={{ height: `${(d.revenue / maxDaily) * 100}%`, minHeight: 4 }}
+                  />
+                  <span className="text-[9px] text-black">{d.day.slice(5)}</span>
+                </div>
+              ))}
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[420px] text-sm">
+                <thead>
+                  <tr className="border-b border-gray200 text-left text-xs text-black">
+                    <th className="py-2 pr-3 font-semibold">Day</th>
+                    <th className="py-2 pr-3 font-semibold text-right">Transactions</th>
+                    <th className="py-2 font-semibold text-right">Revenue</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray200">
+                  {sales.daily.map((d) => (
+                    <tr key={d.day} className="hover:bg-white/40">
+                      <td className="py-2 pr-3 text-black">{d.day}</td>
+                      <td className="py-2 pr-3 text-right text-black">{d.txns}</td>
+                      <td className="py-2 text-right text-black">{formatMoney(d.revenue)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </Card>
 
@@ -346,17 +446,32 @@ function SalesReport({ sales, maxDaily }) {
         {sales.receipts.length === 0 ? (
           <p className="text-xs text-black">No receipts in this range.</p>
         ) : (
-          <div className="divide-y divide-gray200">
-            {sales.receipts.map((r) => (
-              <Link
-                key={r.id}
-                to={`/owner/receipt/${r.id}`}
-                className="flex justify-between py-2 text-sm hover:bg-gray100 -mx-1 px-1 rounded"
-              >
-                <span className="text-black">{r.receiptNo}</span>
-                <span className="text-black">{formatMoney(r.total)}</span>
-              </Link>
-            ))}
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[340px] text-sm">
+              <thead>
+                <tr className="border-b border-gray200 text-left text-xs text-black">
+                  <th className="py-2 pr-3 font-semibold">Receipt</th>
+                  <th className="hidden py-2 pr-3 font-semibold sm:table-cell">Date</th>
+                  <th className="py-2 font-semibold text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray200">
+                {sales.receipts.map((r) => (
+                  <tr key={r.id} className="hover:bg-white/40">
+                    <td className="py-2 pr-3">
+                      <Link
+                        to={`/owner/receipt/${r.id}`}
+                        className="font-medium text-black hover:underline"
+                      >
+                        {r.receiptNo}
+                      </Link>
+                    </td>
+                    <td className="hidden py-2 pr-3 text-xs text-black whitespace-nowrap sm:table-cell">{r.createdAt}</td>
+                    <td className="py-2 text-right text-black">{formatMoney(r.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </Card>
@@ -367,58 +482,117 @@ function SalesReport({ sales, maxDaily }) {
 function TopList({ rows, metric }) {
   if (!rows.length) return <p className="text-xs text-black">No data.</p>;
   return (
-    <ol className="space-y-1.5">
-      {rows.map((p, i) => (
-        <li key={p.name + i} className="flex justify-between text-sm">
-          <span className="text-black truncate">
-            <span className="text-black">{i + 1}. </span>
-            {p.name}
-          </span>
-          <span className="text-black shrink-0">
-            {metric === 'quantity' ? `${p.quantity} sold` : formatMoney(p.revenue)}
-          </span>
-        </li>
-      ))}
-    </ol>
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[300px] text-sm">
+        <thead>
+          <tr className="border-b border-gray200 text-left text-xs text-black">
+            <th className="py-2 pr-3 font-semibold">#</th>
+            <th className="py-2 pr-3 font-semibold">Product</th>
+            <th className="py-2 font-semibold text-right">
+              {metric === 'quantity' ? 'Sold' : 'Revenue'}
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray200">
+          {rows.map((p, i) => (
+            <tr key={p.name + i} className="hover:bg-white/40">
+              <td className="py-2 pr-3 font-medium text-black">{i + 1}</td>
+              <td className="py-2 pr-3 text-black break-words">{p.name}</td>
+              <td className="py-2 text-right text-black whitespace-nowrap">
+                {metric === 'quantity' ? `${p.quantity} sold` : formatMoney(p.revenue)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
 function InventoryReport({ inventory }) {
+  const guidance = liquidationGuidance(inventory);
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-3 gap-3">
-        <Card>
-          <p className="text-xs text-black">Total Stock Value</p>
-          <p className="text-lg font-bold text-black">{formatMoney(inventory.summary.totalStockValue)}</p>
-        </Card>
-        <Card>
-          <p className="text-xs text-black">Low Stock</p>
-          <p className="text-lg font-bold text-black">{inventory.summary.lowStockCount}</p>
-        </Card>
-        <Card>
-          <p className="text-xs text-black">Products</p>
-          <p className="text-lg font-bold text-black">{inventory.summary.productCount}</p>
-        </Card>
-      </div>
+      <Card>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[360px] text-sm">
+            <thead>
+              <tr className="border-b border-gray200 text-left text-xs text-black">
+                <th className="py-2 pr-3 font-semibold">Metric</th>
+                <th className="py-2 font-semibold text-right">Value</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray200">
+              {[
+                ['Total Stock Value', formatMoney(inventory.summary.totalStockValue)],
+                ['Low Stock', inventory.summary.lowStockCount],
+                ['Products', inventory.summary.productCount],
+              ].map(([label, value]) => (
+                <tr key={label} className="hover:bg-white/40">
+                  <td className="py-2.5 pr-3 font-medium text-black">{label}</td>
+                  <td className="py-2.5 text-right font-semibold text-black">{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+      <Card>
+        <div className="flex items-center gap-2 text-black">
+          <AlertTriangle size={16} strokeWidth={1.5} />
+          <p className="text-sm font-semibold">Stock liquidation: {guidance.title}</p>
+        </div>
+        <p className="mt-1 text-sm text-black">{guidance.text}</p>
+        <p className="mt-2 text-xs text-black">
+          Archived stock value {formatMoney(guidance.archivedValue)} · out of stock{' '}
+          {guidance.outCount} · low stock {guidance.lowCount}
+        </p>
+        <p className="mt-1 text-xs text-black">
+          Recommended cadence: monthly cycle count · quarterly full liquidation review.
+        </p>
+      </Card>
       <Card>
         {inventory.products.length === 0 ? (
           <p className="text-xs text-black">No products yet.</p>
         ) : (
-          <div className="divide-y divide-gray200">
-            {inventory.products.map((p) => (
-              <div key={p.id} className="flex items-center justify-between py-2.5 text-sm gap-2">
-                <div className="min-w-0 flex items-center gap-2">
-                  {p.isLow ? <Badge status="low">Low</Badge> : null}
-                  <span className="text-black truncate">{p.name}</span>
-                </div>
-                <div className="text-right shrink-0 text-xs text-black">
-                  <p>
-                    {p.stockQty} · reorder {p.reorderLevel}
-                  </p>
-                  <p>{formatMoney(p.stockValue)}</p>
-                </div>
-              </div>
-            ))}
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-sm">
+              <thead>
+                <tr className="border-b border-gray200 text-left text-xs text-black">
+                  <th className="py-2 pr-3 font-semibold">Product</th>
+                  <th className="py-2 pr-3 font-semibold">Category</th>
+                  <th className="py-2 pr-3 font-semibold text-right">Stock</th>
+                  <th className="py-2 pr-3 font-semibold text-right">Reorder</th>
+                  <th className="py-2 pr-3 font-semibold text-right">Stock value</th>
+                  <th className="py-2 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray200">
+                {inventory.products.map((p) => (
+                  <tr key={p.id} className="hover:bg-white/40">
+                    <td className="py-2.5 pr-3">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {p.isLow ? <Badge status="low">Low</Badge> : null}
+                        <span className="text-black break-words">{p.name}</span>
+                      </div>
+                    </td>
+                    <td className="py-2.5 pr-3 text-xs text-black whitespace-nowrap">
+                      {p.category || '—'}
+                    </td>
+                    <td className="py-2.5 pr-3 text-right text-black whitespace-nowrap">
+                      {p.stockQty} <span className="text-xs">{p.unit}</span>
+                    </td>
+                    <td className="py-2.5 pr-3 text-right text-black">{p.reorderLevel}</td>
+                    <td className="py-2.5 pr-3 text-right text-black whitespace-nowrap">
+                      {formatMoney(p.stockValue)}
+                    </td>
+                    <td className="py-2.5 text-xs text-black whitespace-nowrap">
+                      {!p.isActive ? 'Archived' : p.stockQty <= 0 ? 'Out of stock' : p.isLow ? 'Low stock' : 'Active'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </Card>
@@ -431,17 +605,32 @@ function RestockReport({ restock }) {
   return (
     <div className="space-y-4">
       <Card>
-        <p className="text-sm font-semibold text-black mb-3">By Status</p>
-        <div className="flex flex-wrap gap-2">
-          {statuses.map((s) => (
-            <div key={s} className="flex items-center gap-2">
-              <Badge status={s} />
-              <span className="text-sm text-black">{restock.summary.byStatus[s] || 0}</span>
-            </div>
-          ))}
-          <span className="ml-auto text-sm text-black">
-            Discrepancies: {restock.summary.discrepancyCount}
-          </span>
+        <p className="text-sm font-semibold text-black mb-2">By Status</p>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[360px] text-sm">
+            <thead>
+              <tr className="border-b border-gray200 text-left text-xs text-black">
+                <th className="py-2 pr-3 font-semibold">Status</th>
+                <th className="py-2 font-semibold text-right">Count</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray200">
+              {statuses.map((s) => (
+                <tr key={s} className="hover:bg-white/40">
+                  <td className="py-2 pr-3">
+                    <Badge status={s} />
+                  </td>
+                  <td className="py-2 text-right text-black">{restock.summary.byStatus[s] || 0}</td>
+                </tr>
+              ))}
+              <tr className="hover:bg-white/40">
+                <td className="py-2.5 pr-3 font-medium text-black">Discrepancies</td>
+                <td className="py-2.5 text-right font-semibold text-black">
+                  {restock.summary.discrepancyCount}
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </Card>
       <Card>
@@ -449,18 +638,29 @@ function RestockReport({ restock }) {
         {restock.perSupplier.length === 0 ? (
           <p className="text-xs text-black">No restock requests yet.</p>
         ) : (
-          <div className="divide-y divide-gray200">
-            {restock.perSupplier.map((s) => (
-              <div key={s.supplierId} className="py-2.5 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-black">{s.supplierName}</span>
-                  <span className="text-black">{s.total} request(s)</span>
-                </div>
-                <p className="text-xs text-black mt-0.5">
-                  Completed {s.completed} · Discrepancy {s.discrepancy} · Declined {s.declined}
-                </p>
-              </div>
-            ))}
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-sm">
+              <thead>
+                <tr className="border-b border-gray200 text-left text-xs text-black">
+                  <th className="py-2 pr-3 font-semibold">Supplier</th>
+                  <th className="py-2 pr-3 font-semibold text-right">Total</th>
+                  <th className="py-2 pr-3 font-semibold text-right">Completed</th>
+                  <th className="py-2 pr-3 font-semibold text-right">Discrepancy</th>
+                  <th className="py-2 font-semibold text-right">Declined</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray200">
+                {restock.perSupplier.map((s) => (
+                  <tr key={s.supplierId} className="hover:bg-white/40">
+                    <td className="py-2.5 pr-3 text-black">{s.supplierName}</td>
+                    <td className="py-2.5 pr-3 text-right text-black">{s.total}</td>
+                    <td className="py-2.5 pr-3 text-right text-black">{s.completed}</td>
+                    <td className="py-2.5 pr-3 text-right text-black">{s.discrepancy}</td>
+                    <td className="py-2.5 text-right text-black">{s.declined}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </Card>
@@ -475,9 +675,10 @@ function buildSummary({ tab, sales, inventory, restock }) {
     }\nItems sold: ${sales.summary.itemsSold}\nAverage sale: ${formatMoney(sales.summary.averageSale)}`;
   }
   if (tab === 'inventory' && inventory) {
+    const guidance = liquidationGuidance(inventory);
     return `Inventory report\nTotal stock value: ${formatMoney(
       inventory.summary.totalStockValue
-    )}\nLow stock items: ${inventory.summary.lowStockCount}\nProducts: ${inventory.summary.productCount}`;
+    )}\nLow stock items: ${inventory.summary.lowStockCount}\nProducts: ${inventory.summary.productCount}\nStock liquidation: ${guidance.title} — ${guidance.text}\nRecommended cadence: monthly cycle count · quarterly full liquidation review.`;
   }
   if (tab === 'restock' && restock) {
     return `Restock report\nTotal requests: ${restock.summary.totalRequests}\nDiscrepancies: ${restock.summary.discrepancyCount}`;

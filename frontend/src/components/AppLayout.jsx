@@ -122,17 +122,7 @@ export default function AppLayout() {
   }, [refreshUnread, pathname]);
 
   return (
-    <div
-      className="min-h-screen flex flex-col"
-      style={{
-        backgroundColor: '#F5F5F5',
-        backgroundImage:
-          "linear-gradient(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.22)), url('/login-bg.png')",
-        backgroundSize: 'cover',
-        backgroundPosition: 'center bottom',
-        backgroundRepeat: 'no-repeat',
-      }}
-    >
+    <div className="screen-bg min-h-screen flex flex-col">
       <TopBar
         unread={unread}
         notificationsPath={`${navBase}/notifications`}

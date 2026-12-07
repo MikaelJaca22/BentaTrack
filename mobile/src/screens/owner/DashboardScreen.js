@@ -33,6 +33,20 @@ export default function DashboardScreen() {
     todayCount: 0,
     lowStock: 0,
     pending: 0,
+    totalSales: 0,
+    totalTransactions: 0,
+    itemsSold: 0,
+    averageSale: 0,
+    productCount: 0,
+    activeProducts: 0,
+    archivedProducts: 0,
+    outOfStock: 0,
+    unitsInStock: 0,
+    stockValue: 0,
+    linkedSuppliers: 0,
+    unread: 0,
+    restock: { accepted: 0, delivered: 0, discrepancy: 0, completed: 0, declined: 0 },
+    topProducts: [],
   });
   const [receipts, setReceipts] = useState([]);
   const [images, setImages] = useState([]);
@@ -45,17 +59,63 @@ export default function DashboardScreen() {
         // The report endpoint aggregates over the whole date range in SQL, so
         // these figures are exact. Summing the /sales page in JS would only add
         // up the first 50 rows and under-report a busy day.
-        const [report, prod, restock, gallery] = await Promise.all([
+        // pagination.total counts every matching row, not just this page.
+        const restockCount = async (status) => {
+          const res = await client.get(`/restock?status=${status}&limit=1`);
+          return res.data.pagination.total;
+        };
+        const [
+          report,
+          allReport,
+          prod,
+          inventory,
+          linked,
+          notif,
+          pending,
+          accepted,
+          delivered,
+          discrepancy,
+          completed,
+          declined,
+          gallery,
+        ] = await Promise.all([
           client.get(`/reports/sales?from=${today}&to=${today}`),
+          client.get('/reports/sales'),
           client.get('/products?lowStock=true'),
-          client.get('/restock?status=pending&limit=1'),
+          client.get('/reports/inventory'),
+          client.get('/suppliers/linked'),
+          client.get('/notifications?unread=true&limit=1'),
+          restockCount('pending'),
+          restockCount('accepted'),
+          restockCount('delivered'),
+          restockCount('discrepancy'),
+          restockCount('completed'),
+          restockCount('declined'),
           client.get('/products/gallery'),
         ]);
+        const inventoryProducts = inventory.data.products || [];
         setStats({
           todaySales: report.data.summary.totalSales,
           todayCount: report.data.summary.transactionCount,
           lowStock: prod.data.products.length,
-          pending: restock.data.pagination.total,
+          pending,
+          // Overall system summary (all time / whole catalogue).
+          totalSales: allReport.data.summary.totalSales,
+          totalTransactions: allReport.data.summary.transactionCount,
+          itemsSold: allReport.data.summary.itemsSold,
+          averageSale: allReport.data.summary.averageSale,
+          productCount: inventory.data.summary.productCount,
+          activeProducts: inventoryProducts.filter((p) => p.isActive).length,
+          archivedProducts: inventoryProducts.filter((p) => !p.isActive).length,
+          outOfStock: inventoryProducts.filter((p) => p.isActive && p.stockQty <= 0).length,
+          unitsInStock: inventoryProducts
+            .filter((p) => p.isActive)
+            .reduce((s, p) => s + p.stockQty, 0),
+          stockValue: inventory.data.summary.totalStockValue,
+          linkedSuppliers: (linked.data.suppliers || []).length,
+          unread: notif.data.unreadCount || 0,
+          restock: { accepted, delivered, discrepancy, completed, declined },
+          topProducts: (allReport.data.topProductsByQuantity || []).slice(0, 5),
         });
         setImages(gallery.data.images || []);
         const recent = await client.get('/sales?limit=6');
@@ -75,6 +135,32 @@ export default function DashboardScreen() {
   const columns = statColumns(width);
   const gap = 12;
   const cardWidth = (contentWidth - gap * (columns - 1)) / columns;
+
+  const restockTotal =
+    stats.pending +
+    stats.restock.accepted +
+    stats.restock.delivered +
+    stats.restock.discrepancy +
+    stats.restock.completed +
+    stats.restock.declined;
+  const summaryRows = [
+    ['Total sales (all time)', formatMoney(stats.totalSales), `${stats.totalTransactions} transactions`],
+    ['Items sold', stats.itemsSold, `average sale ${formatMoney(stats.averageSale)}`],
+    [
+      'Products',
+      stats.productCount,
+      `${stats.activeProducts} active · ${stats.archivedProducts} archived · ${stats.outOfStock} out of stock`,
+    ],
+    ['Stock value', formatMoney(stats.stockValue), `${stats.unitsInStock} units in stock`],
+    ['Low-stock items', stats.lowStock, 'at or below reorder level'],
+    ['Linked suppliers', stats.linkedSuppliers, 'suppliers linked to this store'],
+    [
+      'Restock requests',
+      restockTotal,
+      `${stats.pending} pending · ${stats.restock.accepted} accepted · ${stats.restock.delivered} delivered · ${stats.restock.discrepancy} discrepancy · ${stats.restock.completed} completed${stats.restock.declined ? ` · ${stats.restock.declined} declined` : ''}`,
+    ],
+    ['Unread alerts', stats.unread, 'unread notifications'],
+  ];
 
   return (
     <View className="flex-1">
@@ -121,6 +207,79 @@ export default function DashboardScreen() {
               </GlassSurface>
             </View>
 
+            <View className="mb-5">
+              <OnBgText className="mb-2 text-sm font-semibold">Overall Summary</OnBgText>
+              <GlassSurface className="w-full">
+                <View className="flex-row items-center border-b border-white/50 px-4 py-2">
+                  <Text className="flex-1 text-xs font-semibold text-gray600">Metric</Text>
+                  <Text style={{ width: 150 }} className="text-right text-xs font-semibold text-gray600">
+                    Value
+                  </Text>
+                </View>
+                {summaryRows.map(([label, value, sub], i) => (
+                  <View
+                    key={label}
+                    className={`flex-row items-start px-4 py-2.5 ${i > 0 ? 'border-t border-white/40' : ''}`}
+                  >
+                    <Text className="min-w-0 flex-1 text-sm font-medium text-ink">{label}</Text>
+                    <View style={{ width: 150 }} className="items-end">
+                      <Text className="text-right text-sm font-semibold text-ink">{value}</Text>
+                      {sub ? <Text className="text-right text-xs text-gray600">{sub}</Text> : null}
+                    </View>
+                  </View>
+                ))}
+              </GlassSurface>
+            </View>
+
+            <View className="mb-5">
+              <View className="mb-2 flex-row items-baseline justify-between">
+                <OnBgText className="text-sm font-semibold">Top-Selling Products</OnBgText>
+                <OnBgText className="text-xs">all time</OnBgText>
+              </View>
+              {stats.topProducts.length === 0 ? (
+                <GlassSurface className="w-full">
+                  <Text className="p-4 text-sm text-gray600">
+                    No sales yet — your top-selling products will appear here once sales are
+                    recorded.
+                  </Text>
+                </GlassSurface>
+              ) : (
+                <GlassSurface className="w-full">
+                  <View className="flex-row items-center border-b border-white/50 px-4 py-2">
+                    <Text style={{ width: 26 }} className="text-xs font-semibold text-gray600">
+                      #
+                    </Text>
+                    <Text className="min-w-0 flex-1 text-xs font-semibold text-gray600">Product</Text>
+                    <Text style={{ width: 52 }} className="text-right text-xs font-semibold text-gray600">
+                      Sold
+                    </Text>
+                    <Text style={{ width: 88 }} className="text-right text-xs font-semibold text-gray600">
+                      Revenue
+                    </Text>
+                  </View>
+                  {stats.topProducts.map((p, i) => (
+                    <View
+                      key={`${p.name}-${i}`}
+                      className={`flex-row items-center px-4 py-2.5 ${i > 0 ? 'border-t border-white/40' : ''}`}
+                    >
+                      <Text style={{ width: 26 }} className="text-sm font-medium text-ink">
+                        {i + 1}
+                      </Text>
+                      <Text className="min-w-0 flex-1 pr-2 text-sm text-ink" numberOfLines={1}>
+                        {p.name}
+                      </Text>
+                      <Text style={{ width: 52 }} className="text-right text-sm text-ink">
+                        {p.quantity}
+                      </Text>
+                      <Text style={{ width: 88 }} className="text-right text-sm text-ink" numberOfLines={1}>
+                        {formatMoney(p.revenue)}
+                      </Text>
+                    </View>
+                  ))}
+                </GlassSurface>
+              )}
+            </View>
+
             <ProductGallery
               images={images}
               hint="Add products with images to see the generated catalogue photos here."
@@ -133,7 +292,7 @@ export default function DashboardScreen() {
                 className="flex-row items-center gap-1 active:opacity-70"
               >
                 <OnBgText className="text-xs font-medium">View reports</OnBgText>
-                <ArrowRight size={14} color="#FFFFFF" strokeWidth={1.5} />
+                <ArrowRight size={14} color="#0A0A0A" strokeWidth={1.5} />
               </Pressable>
             </View>
 
@@ -154,22 +313,33 @@ export default function DashboardScreen() {
               </GlassSurface>
             ) : (
               <GlassSurface className="w-full">
+                <View className="flex-row items-center border-b border-white/50 px-4 py-2">
+                  <Text className="min-w-0 flex-1 text-xs font-semibold text-gray600">Receipt</Text>
+                  <Text style={{ width: 80 }} className="text-right text-xs font-semibold text-gray600">
+                    Total
+                  </Text>
+                  <Text className="pl-2 text-xs font-semibold text-gray600">Status</Text>
+                </View>
                 {receipts.map((r, i) => (
                   <Pressable
                     key={String(r.id)}
                     onPress={() => navigation.navigate('Receipt', { id: r.id })}
-                    className={`flex-row items-center justify-between px-4 py-3 active:bg-white/40 ${
+                    className={`flex-row items-center px-4 py-3 active:bg-white/40 ${
                       i > 0 ? 'border-t border-white/40' : ''
                     }`}
                   >
                     <View className="min-w-0 flex-1 pr-2">
-                      <Text className="text-sm font-medium text-ink">{r.receiptNo}</Text>
-                      <Text className="text-xs text-gray600">{r.createdAt}</Text>
-                    </View>
-                    <View className="items-end">
-                      <Text className="text-sm font-semibold text-ink">
-                        {formatMoney(r.total)}
+                      <Text className="text-sm font-medium text-ink" numberOfLines={2}>
+                        {r.receiptNo}
                       </Text>
+                      <Text className="text-[11px] leading-tight text-gray600" numberOfLines={2}>
+                        {r.createdAt}
+                      </Text>
+                    </View>
+                    <Text style={{ width: 80 }} className="text-right text-sm font-semibold text-ink">
+                      {formatMoney(r.total)}
+                    </Text>
+                    <View className="pl-2">
                       <Badge status="completed">Paid</Badge>
                     </View>
                   </Pressable>

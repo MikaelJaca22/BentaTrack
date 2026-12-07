@@ -3,8 +3,9 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { GLASS } from '../theme.js';
 
-// Shared tab-bar chrome for the owner and supplier navigators. The translucent
-// layer matches the web app's `.glass-nav` navigation bar.
+// Shared tab-bar chrome for the owner and supplier navigators. The slightly
+// translucent layer matches the web app's bottom navigation bar; its
+// visibility follows scroll direction (see TabBarVisibilityContext).
 export function tabScreenOptions({ width, insets }) {
   const isTablet = width >= 600;
   const isNarrow = width < 380;
@@ -33,7 +34,7 @@ export function tabScreenOptions({ width, insets }) {
           style={StyleSheet.absoluteFill}
         />
         <View
-          style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255, 255, 255, 0.60)' }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255, 255, 255, 0.45)' }]}
         />
       </View>
     ),

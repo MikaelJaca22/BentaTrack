@@ -33,6 +33,8 @@ export function migrate() {
       reorder_level INTEGER NOT NULL DEFAULT 0,
       image_url     TEXT,
       is_active     INTEGER NOT NULL DEFAULT 1,
+      archive_reason TEXT,
+      archived_at   TEXT,
       created_at    TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
     );
@@ -134,6 +136,7 @@ export function migrate() {
   `);
 
   ensureProductImageColumn();
+  ensureProductArchiveColumns();
 
   // Partial unique index: enforce UNIQUE(owner_id, product_code) only when code is not null.
   db.exec(`
@@ -149,6 +152,18 @@ function ensureProductImageColumn() {
   const columns = db.pragma('table_info(products)');
   if (!columns.some((c) => c.name === 'image_url')) {
     db.exec('ALTER TABLE products ADD COLUMN image_url TEXT');
+  }
+}
+
+// Archived products (moved out of the active catalogue instead of being
+// permanently deleted) record why and when, so the archive stays auditable.
+function ensureProductArchiveColumns() {
+  const columns = db.pragma('table_info(products)');
+  if (!columns.some((c) => c.name === 'archive_reason')) {
+    db.exec('ALTER TABLE products ADD COLUMN archive_reason TEXT');
+  }
+  if (!columns.some((c) => c.name === 'archived_at')) {
+    db.exec('ALTER TABLE products ADD COLUMN archived_at TEXT');
   }
 }
 

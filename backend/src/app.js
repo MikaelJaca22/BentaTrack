@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import env from './config/env.js';
@@ -117,6 +118,22 @@ app.use('/api/suppliers', suppliersRoutes);
 app.use('/api/restock', restockRoutes);
 app.use('/api/reports', reportsRoutes);
 app.use('/api/notifications', notificationsRoutes);
+
+// When the web client has been built (`npm run build` in frontend/), serve
+// it from this origin too, so the backend alone is a complete, working
+// website at http://localhost:<PORT>/ — no separate dev server required.
+// The API and /media routes above take precedence; any other path falls
+// back to index.html for client-side routing. Without a build the API
+// behaves exactly as before (the Vite dev server on :3000 still works).
+const FRONTEND_DIST = path.resolve(__dirname, '..', '..', 'frontend', 'dist');
+const FRONTEND_INDEX = path.join(FRONTEND_DIST, 'index.html');
+if (fs.existsSync(FRONTEND_INDEX)) {
+  app.use(express.static(FRONTEND_DIST, { index: false, maxAge: '1d' }));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/') || req.path.startsWith('/media/')) return next();
+    return res.sendFile(FRONTEND_INDEX);
+  });
+}
 
 app.use(notFound);
 app.use(errorHandler);

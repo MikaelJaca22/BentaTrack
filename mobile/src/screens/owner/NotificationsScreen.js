@@ -100,6 +100,15 @@ export default function NotificationsScreen() {
             />
           ) : (
             <GlassSurface className="w-full">
+              <View className="flex-row items-center border-b border-white/50 px-4 py-2">
+                <Text className="min-w-0 flex-1 text-xs font-semibold text-gray600">Notification</Text>
+                <Text style={{ width: 92 }} className="text-xs font-semibold text-gray600">
+                  Date
+                </Text>
+                <Text style={{ width: 56 }} className="text-right text-xs font-semibold text-gray600">
+                  Status
+                </Text>
+              </View>
               {items.map((n, i) => {
                 const Icon = TYPE_ICON[n.type] || Bell;
                 return (
@@ -111,18 +120,21 @@ export default function NotificationsScreen() {
                         navigation.navigate('RestockDetail', { id: n.referenceId });
                       }
                     }}
-                    className={`flex-row gap-3 px-4 py-3 ${
+                    className={`flex-row items-start gap-2 px-4 py-3 ${
                       i > 0 ? 'border-t border-white/40' : ''
                     } ${n.isRead ? 'opacity-60' : 'active:bg-white/40'}`}
                   >
                     <Icon size={18} color="#525252" style={{ marginTop: 2 }} />
-                    <View className="min-w-0 flex-1">
-                      <View className="flex-row items-center gap-2">
-                        <Text className="flex-1 text-sm font-medium text-ink">{n.title}</Text>
-                        {!n.isRead ? <View className="h-2 w-2 rounded-full bg-black" /> : null}
-                      </View>
+                    <View className="min-w-0 flex-1 pr-1">
+                      <Text className="text-sm font-medium text-ink">{n.title}</Text>
                       <Text className="mt-0.5 text-xs text-gray600">{n.body}</Text>
-                      <Text className="mt-0.5 text-[11px] text-gray400">{n.createdAt}</Text>
+                    </View>
+                    <Text style={{ width: 92 }} className="text-[11px] leading-tight text-gray600" numberOfLines={2}>
+                      {n.createdAt}
+                    </Text>
+                    <View style={{ width: 56 }} className="flex-row items-center justify-end gap-1">
+                      {!n.isRead ? <View className="h-2 w-2 rounded-full bg-black" /> : null}
+                      <Text className="text-xs text-gray600">{n.isRead ? 'Read' : 'Unread'}</Text>
                     </View>
                   </Pressable>
                 );

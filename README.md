@@ -142,7 +142,7 @@ It creates (or reuses) two accounts — store owner `kaeljaca` (password `kael12
 
 ### Product photos
 
-The 32 generated catalogue photos live in `backend/public/products/` and are served publicly at `/media/products/<file>` (the same files also remain under `frontend/public/products/`). `app.js` serves that folder before the API routes, so both the web client and Expo can load the images from the API origin. `src/utils/productImages.js` reads `manifest.json` and resolves an image by product name when a row has no stored `image_url`, which keeps older databases working without a reseed. Both dashboards show a **Products** gallery: owners see their full catalogue, suppliers see the catalogue of every store linked to them through `GET /api/products/gallery`.
+The 32 generated catalogue cutouts live in `backend/public/products/` and are served publicly at `/media/products/<file>` (the same files also remain under `frontend/public/products/`). They are 800×800 transparent-background PNGs — the white/scene backdrop behind each pack is removed — and the image tiles in both clients are transparent too, so the store background image shows through around every pack. `app.js` serves that folder before the API routes, so both the web client and Expo can load the images from the API origin. `src/utils/productImages.js` reads `manifest.json` and resolves an image by product name when a row has no stored `image_url`, which keeps older databases working without a reseed; it also maps the `.jpg` paths stored by databases seeded before the transparent PNGs existed onto the matching PNG files. Both dashboards show a **Products** gallery: owners see their full catalogue, suppliers see the catalogue of every store linked to them through `GET /api/products/gallery`.
 
 ### Optional: clearing activity data
 
@@ -170,6 +170,8 @@ npm install
 npm run dev                 # http://localhost:3000
 npm run build && npm run preview   # production check
 ```
+
+After `npm run build`, the backend also serves the built site from its own origin (`frontend/dist/`): with only the backend running, the complete website is at `http://localhost:4000/` (API and product media keep working as before, and unknown page paths fall back to the app for client-side routing). No build present → API-only, exactly as before.
 
 Optional — create `frontend/.env` (gitignored, not shipped) only to point the client at a different API:
 
@@ -224,7 +226,7 @@ Restart with `npx expo start --clear` after editing it.
 All routes are under `/api`, require `Authorization: Bearer <jwt>` (except register/login and the public `/api/health` check), are zod-validated where they accept input, role- and ownership-scoped, and return errors as `{ "error": { "message", "field?" } }`.
 
 - `POST /api/auth/register` · `POST /api/auth/login` · `GET /api/auth/me`
-- `GET|POST /api/products` · `PUT|DELETE /api/products/:id` · `PATCH /api/products/:id/stock` (`quantity` + `reason`) · `GET /api/products/gallery` (both roles, returns `{ id, name, imageUrl }` rows) · query `?search=`, `?lowStock=true` · products accept an optional `imageUrl`
+- `GET|POST /api/products` · `PUT|DELETE /api/products/:id` (DELETE archives — never permanently deletes — and requires a `reason` such as damage or expiration, stored as `archiveReason`/`archivedAt`) · `POST /api/products/:id/restore` (move back from the archive) · `PATCH /api/products/:id/stock` (`quantity` + `reason`) · `GET /api/products/gallery` (both roles, active products only, returns `{ id, name, imageUrl }` rows) · query `?search=`, `?lowStock=true` · products accept an optional `imageUrl`
 - `GET /media/products/<file>` — public generated product photos (not under `/api`, no token required)
 - `POST /api/sales` (transactional: totals recomputed, stock deducted, receipt `BT-YYYYMMDD-0001` numbered per store/day, low-stock alerts raised) · `GET /api/sales` (paginated) · `GET /api/sales/:id`
 - `GET /api/suppliers/search?q=` · `GET /api/suppliers/linked` · `POST /api/suppliers/link` · `DELETE /api/suppliers/link/:id`
@@ -248,8 +250,8 @@ Run the backend, then exercise the flow on web and mobile. The flows are expecte
 3. Log in as `o1` with a wrong password → generic "Invalid username or password" (no role hint). Repeat many times → rate-limit message. Log in correctly → owner UI; the app knows your role from the JWT (no role selector on Login).
 
 **Sales flow (owner)**
-4. Products tab → add 2 products (one with no code; one with code). Stock adjustment +/- works (a reason is required). Duplicate product code for the same owner → rejected.
-5. New Sale → search a product by name (no scanning exists anywhere) → add to cart → increase quantity beyond stock → blocked. Checkout → enter tendered cash below total → change due shows "Insufficient" and Confirm Sale stays disabled; enter exact change → allowed.
+4. Products tab → stock is a table (Product / Category / Price / Cost / Stock / Reorder / Stock value / Status) with filter options (All / Low stock / Out of stock / Inactive counts) and sort options (name, stock low/high, category, stock value); the Inventory report shows the same stock columns. Add 2 products (one with no code; one with code). Stock adjustment +/- works (a reason is required). Duplicate product code for the same owner → rejected.
+5. New Sale → products are shown as tables grouped by category (Product / Category / Price / Stock / In cart); search by product name, code, or category name (no scanning exists anywhere — the result line and the Category column show which category each match belongs to) → add to cart → increase quantity beyond stock → blocked. Review Cart and Payment show the sale as per-category tables with subtotals. Checkout → enter tendered cash below total → change due shows "Insufficient" and Confirm Sale stays disabled; enter exact change → allowed.
 6. Confirm sale → receipt appears numbered `BT-<today>-0001`, second sale that day is `-0002`. Product stock decreased. Print / Save-as-PDF / Share all work (web: print dialog; mobile: expo-print PDF + share sheet).
 7. Sell a product down to/below its reorder level → a low-stock notification is created (bell badge updates), and the sale result screen offers a "Create Restock Request" shortcut.
 

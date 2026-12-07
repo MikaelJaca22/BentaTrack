@@ -1,34 +1,27 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Users, BarChart3, Bell, LogOut, ChevronRight } from 'lucide-react-native';
-import { useAuth } from '../../context/AuthContext.js';
+import { Users, BarChart3, ChevronRight } from 'lucide-react-native';
 import TopHeader from '../../components/TopHeader.js';
-import Button from '../../components/Button.js';
 import GlassSurface from '../../components/GlassSurface.js';
 import ScreenScroll from '../../components/ScreenScroll.js';
 
+// Owner "More" menu. It only lists destinations that are not already in the
+// tab bar or header: the user's name/role, notifications, and log out are
+// already shown by the TopHeader on this screen, so they are not repeated
+// here (and the Dashboard carries the summary figures).
 export default function MoreScreen() {
   const navigation = useNavigation();
-  const { user, logout } = useAuth();
 
   const items = [
     { label: 'Suppliers', icon: Users, to: 'Suppliers' },
     { label: 'Reports', icon: BarChart3, to: 'Reports' },
-    { label: 'Notifications', icon: Bell, to: 'Notifications' },
   ];
 
   return (
     <View className="flex-1">
       <TopHeader title="More" notificationsPath="Notifications" />
       <ScreenScroll>
-        <GlassSurface className="mb-4 w-full">
-          <View className="p-4">
-            <Text className="text-sm font-semibold text-ink">{user?.name}</Text>
-            <Text className="text-xs text-gray600">@{user?.username} · Store Owner</Text>
-          </View>
-        </GlassSurface>
-
         <GlassSurface className="mb-4 w-full">
           {items.map((it, i) => (
             <Pressable
@@ -46,10 +39,6 @@ export default function MoreScreen() {
             </Pressable>
           ))}
         </GlassSurface>
-
-        <Button variant="secondary" icon={LogOut} onPress={logout} className="w-full">
-          Log Out
-        </Button>
       </ScreenScroll>
     </View>
   );

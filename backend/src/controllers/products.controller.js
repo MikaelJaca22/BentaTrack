@@ -20,6 +20,12 @@ export const createProductSchema = z.object({
 
 export const updateProductSchema = createProductSchema.partial();
 
+// Archiving (the DELETE route) is never permanent: the product leaves the
+// active catalogue but stays in the archive with the reason it was moved.
+export const archiveProductSchema = z.object({
+  reason: z.string().trim().min(1, 'A reason is required').max(200),
+});
+
 export const stockAdjustSchema = z.object({
   quantity: z
     .number()
@@ -42,6 +48,8 @@ function mapProduct(row) {
     reorderLevel: row.reorder_level,
     imageUrl: resolveProductImage(row),
     isActive: !!row.is_active,
+    archiveReason: row.archive_reason || null,
+    archivedAt: row.archived_at || null,
     isLow: row.reorder_level > 0 && row.stock_qty <= row.reorder_level,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -96,7 +104,7 @@ export function gallery(req, res, next) {
               `SELECT p.id, p.name, p.image_url
                FROM products p
                JOIN store_suppliers ss ON ss.owner_id = p.owner_id
-               WHERE ss.supplier_id = ?
+               WHERE ss.supplier_id = ? AND p.is_active = 1
                ORDER BY p.name COLLATE NOCASE ASC`
             )
             .all(req.user.id)
@@ -104,7 +112,7 @@ export function gallery(req, res, next) {
             .prepare(
               `SELECT id, name, image_url
                FROM products
-               WHERE owner_id = ?
+               WHERE owner_id = ? AND is_active = 1
                ORDER BY name COLLATE NOCASE ASC`
             )
             .all(req.user.id);
@@ -198,14 +206,39 @@ export function update(req, res, next) {
   }
 }
 
-// Soft delete.
+// Archive a product instead of permanently deleting it. A reason is
+// required (validated by archiveProductSchema) and stored with the product,
+// so damage/expiration disposals stay auditable. The row, its stock level,
+// and past sales history are all preserved; the product simply leaves the
+// active catalogue (not sellable, hidden from galleries) until restored.
 export function remove(req, res, next) {
   try {
     const existing = findOwned(req);
     db.prepare(
-      `UPDATE products SET is_active = 0, updated_at = datetime('now') WHERE id = ?`
+      `UPDATE products
+       SET is_active = 0, archive_reason = ?, archived_at = datetime('now'),
+           updated_at = datetime('now')
+       WHERE id = ?`
+    ).run(req.body.reason, existing.id);
+    const row = db.prepare('SELECT * FROM products WHERE id = ?').get(existing.id);
+    res.json({ ok: true, product: mapProduct(row) });
+  } catch (e) {
+    next(e);
+  }
+}
+
+// Move an archived product back into the active catalogue.
+export function restore(req, res, next) {
+  try {
+    const existing = findOwned(req);
+    db.prepare(
+      `UPDATE products
+       SET is_active = 1, archive_reason = NULL, archived_at = NULL,
+           updated_at = datetime('now')
+       WHERE id = ?`
     ).run(existing.id);
-    res.json({ ok: true });
+    const row = db.prepare('SELECT * FROM products WHERE id = ?').get(existing.id);
+    res.json({ ok: true, product: mapProduct(row) });
   } catch (e) {
     next(e);
   }

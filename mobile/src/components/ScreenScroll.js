@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useResponsive } from '../theme.js';
+import { useTabBarVisibility } from '../context/TabBarVisibilityContext.js';
 
 // Standard scrollable page body. It keeps content centred with a readable max
 // width on tablets, uses wider gutters as the window grows, and clears the
@@ -13,10 +14,41 @@ export default function ScreenScroll({
   style,
   topPadding = 16,
   bottomPadding = 32,
+  onScroll,
   ...props
 }) {
   const { contentPadding, contentMaxWidth } = useResponsive();
   const insets = useSafeAreaInsets();
+  const tabBarVisibility = useTabBarVisibility();
+  const lastY = useRef(0);
+
+  // Bottom tab bar appears/disappears as needed: scrolling down hides it so
+  // content gets the room; scrolling back up (or nearing the top) shows it.
+  // Decisions are made a few px from the last one so slow scrolls still toggle.
+  // Depend only on the stable setter so cleanup runs on unmount (leaving the
+  // screen), not on every visibility toggle.
+  const setScrollHidden = tabBarVisibility?.setScrollHidden;
+  useEffect(() => {
+    return () => setScrollHidden?.(false);
+  }, [setScrollHidden]);
+
+  const handleScroll = (event) => {
+    onScroll?.(event);
+    if (!tabBarVisibility) return;
+    const y = event.nativeEvent.contentOffset.y;
+    if (y < 80) {
+      tabBarVisibility.setScrollHidden(false);
+      lastY.current = y;
+      return;
+    }
+    if (y - lastY.current > 6) {
+      tabBarVisibility.setScrollHidden(true);
+      lastY.current = y;
+    } else if (lastY.current - y > 6) {
+      tabBarVisibility.setScrollHidden(false);
+      lastY.current = y;
+    }
+  };
 
   return (
     <ScrollView
@@ -24,6 +56,8 @@ export default function ScreenScroll({
       style={style}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[{ flexGrow: 1 }, contentContainerStyle]}
+      onScroll={handleScroll}
+      scrollEventThrottle={16}
       {...props}
     >
       <View

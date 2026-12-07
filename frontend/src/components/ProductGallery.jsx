@@ -32,7 +32,7 @@ export default function ProductGallery({
                 iconSize={22}
               />
               <figcaption
-                className="mt-2 text-[11px] leading-tight text-black truncate"
+                className="mt-2 text-[11px] leading-tight text-black line-clamp-2 break-words"
                 title={image.name}
               >
                 {image.name}

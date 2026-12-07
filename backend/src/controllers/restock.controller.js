@@ -246,6 +246,31 @@ export function list(req, res, next) {
   }
 }
 
+// Most-ordered products for the caller's dashboard, aggregated over all of
+// their restock requests (the supplier's linked stores, or the owner's own
+// requests). Powers the Top-Selling / Top-Ordered section on Home.
+export function topProducts(req, res, next) {
+  try {
+    const where = req.user.role === 'store_owner' ? 'r.owner_id = ?' : 'r.supplier_id = ?';
+    const rows = db
+      .prepare(
+        `SELECT ri.product_name_snapshot AS name,
+                SUM(ri.quantity_requested) AS quantity,
+                COUNT(DISTINCT ri.request_id) AS requests
+         FROM restock_items ri
+         JOIN restock_requests r ON r.id = ri.request_id
+         WHERE ${where}
+         GROUP BY ri.product_id, ri.product_name_snapshot
+         ORDER BY quantity DESC, name ASC
+         LIMIT 5`
+      )
+      .all(req.user.id);
+    res.json({ products: rows });
+  } catch (e) {
+    next(e);
+  }
+}
+
 export function getById(req, res, next) {
   try {
     const reqRow = loadRequest(req.params.id);

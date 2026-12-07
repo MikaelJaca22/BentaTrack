@@ -18,11 +18,14 @@ function normalizeName(name) {
 }
 
 const imageByName = new Map();
+const imageByFileStem = new Map();
 try {
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_FILE, 'utf8'));
   for (const item of manifest.products || []) {
     if (item?.name && item?.file) {
-      imageByName.set(normalizeName(item.name), `${PRODUCT_MEDIA_PREFIX}/${item.file}`);
+      const url = `${PRODUCT_MEDIA_PREFIX}/${item.file}`;
+      imageByName.set(normalizeName(item.name), url);
+      imageByFileStem.set(item.file.replace(/\.[^.]+$/, ''), url);
     }
   }
 } catch {
@@ -38,7 +41,13 @@ export function generatedImageUrl(name) {
 // Resolve the stored image column, falling back to the generated manifest.
 export function resolveProductImage(row) {
   if (!row) return null;
-  if (row.image_url) return row.image_url;
+  if (row.image_url) {
+    // Catalogue photos are now transparent-background PNGs. Databases seeded
+    // before that change store the previous .jpg path for the same file
+    // stem; serve the PNG instead of pointing at a deleted JPEG.
+    const stem = String(row.image_url).split('/').pop()?.replace(/\.[^.]+$/, '');
+    return (stem && imageByFileStem.get(stem)) || row.image_url;
+  }
   return generatedImageUrl(row.name ?? row.product_name_snapshot);
 }
 

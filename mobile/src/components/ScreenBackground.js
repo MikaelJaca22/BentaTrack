@@ -9,10 +9,11 @@ const VERTICAL_SHIFT = 72;
 const SOURCE_WIDTH = 1448;
 const SOURCE_HEIGHT = 1086;
 
-// One shared backdrop for every screen. The store photo stays visible (the web
-// app overlays it with a light 22% white wash), while a single low-intensity
-// blur keeps the busy artwork from fighting the content. Individual glass
-// panels supply the translucency and white borders on top.
+// One shared backdrop for every screen. A 75% white wash over the store
+// photo (matching the web app's .screen-bg) leaves it only faintly visible —
+// sort of transparent — while a single low-intensity blur keeps what remains
+// of the artwork from fighting the content. Individual glass panels supply
+// the translucency and white borders on top.
 export default function ScreenBackground({ children }) {
   const [viewSize, setViewSize] = React.useState({ width: 0, height: 0 });
 

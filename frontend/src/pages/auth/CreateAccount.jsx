@@ -54,11 +54,7 @@ export default function CreateAccount() {
 
   return (
     <div
-      className="min-h-screen flex bg-gray100 bg-cover bg-no-repeat px-4 py-10"
-      style={{
-        backgroundImage: "url('/login-bg.png')",
-        backgroundPosition: 'center bottom',
-      }}
+      className="screen-bg min-h-screen flex px-4 py-10"
     >
       <div className={`glass m-auto w-full max-w-sm rounded-xl border p-5 ${fadeClass}`}>
         <div className="text-center mb-4">

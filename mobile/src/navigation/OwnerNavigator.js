@@ -22,18 +22,29 @@ import SuppliersScreen from '../screens/owner/SuppliersScreen.js';
 import ReportsScreen from '../screens/owner/ReportsScreen.js';
 import NotificationsScreen from '../screens/owner/NotificationsScreen.js';
 import ScreenBackground from '../components/ScreenBackground.js';
+import {
+  TabBarVisibilityProvider,
+  useTabBarVisibility,
+} from '../context/TabBarVisibilityContext.js';
 import { stackScreenOptions, tabScreenOptions } from './options.js';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
-function OwnerTabs() {
+function OwnerTabsInner() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const iconSize = width >= 600 ? 24 : 22;
+  const hidden = useTabBarVisibility()?.hidden ?? false;
+  const baseOptions = tabScreenOptions({ width, insets });
 
   return (
-    <Tab.Navigator screenOptions={tabScreenOptions({ width, insets })}>
+    <Tab.Navigator
+      screenOptions={{
+        ...baseOptions,
+        tabBarStyle: { ...baseOptions.tabBarStyle, ...(hidden ? { display: 'none' } : {}) },
+      }}
+    >
       <Tab.Screen
         name="Home"
         component={DashboardScreen}
@@ -80,6 +91,14 @@ function OwnerTabs() {
         }}
       />
     </Tab.Navigator>
+  );
+}
+
+function OwnerTabs() {
+  return (
+    <TabBarVisibilityProvider>
+      <OwnerTabsInner />
+    </TabBarVisibilityProvider>
   );
 }
 

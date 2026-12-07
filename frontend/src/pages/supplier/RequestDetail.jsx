@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, X, Truck, Clock, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Check, X, Truck, AlertTriangle } from 'lucide-react';
 import client, { extractError } from '../../api/client.js';
 import { formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.jsx';
@@ -109,6 +109,15 @@ export default function RequestDetail() {
   const canAct = data.status === 'pending';
   const canDeliver = data.status === 'accepted' || data.status === 'discrepancy';
 
+  const detailRows = [
+    ['Store Owner', data.storeOwner.name],
+    ['Supplier', data.supplier.name],
+    ['Created', formatDateTime(data.createdAt)],
+    ...(data.acceptedAt ? [['Accepted', formatDateTime(data.acceptedAt)]] : []),
+    ...(data.note ? [['Note', data.note]] : []),
+    ...(data.declineReason ? [['Declined reason', data.declineReason]] : []),
+  ];
+
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 no-print">
@@ -123,40 +132,60 @@ export default function RequestDetail() {
         <Badge status={data.status} />
       </div>
 
-      <div className="glass border rounded-xl p-4 space-y-1 text-sm">
-        <Line label="Store Owner" value={data.storeOwner.name} />
-        <Line label="Created" value={formatDateTime(data.createdAt)} />
-        {data.acceptedAt ? (
-          <Line label="Accepted" value={formatDateTime(data.acceptedAt)} />
-        ) : null}
-        {data.note ? <Line label="Note" value={data.note} /> : null}
-        {data.declineReason ? (
-          <Line label="Declined reason" value={data.declineReason} />
-        ) : null}
+      <div className="glass border rounded-xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[420px] text-sm">
+            <thead>
+              <tr className="border-b border-gray200 text-left text-xs text-black">
+                <th className="px-4 py-2 font-semibold whitespace-nowrap">Field</th>
+                <th className="px-4 py-2 font-semibold">Details</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray200">
+              {detailRows.map(([label, value]) => (
+                <tr key={label} className="hover:bg-white/40">
+                  <td className="px-4 py-2 font-medium text-black whitespace-nowrap">{label}</td>
+                  <td className="px-4 py-2 text-black">{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <div className="glass border rounded-xl divide-y divide-gray200">
-        <div className="px-4 py-2 text-xs font-medium text-black">Items</div>
-        {data.items.map((it) => (
-          <div key={it.id} className="px-4 py-3 text-sm">
-            <div className="flex items-start gap-3">
-              <ProductImage
-                src={it.imageUrl}
-                alt={it.name}
-                className="w-12 h-12 shrink-0"
-                iconSize={16}
-              />
-              <div className="min-w-0">
-                <p className="font-medium text-black">{it.name}</p>
-                <div className="mt-1 flex flex-wrap gap-3 text-xs text-black">
-                  <span>Requested: {it.quantityRequested}</span>
-                  <span>Delivered: {it.quantityDelivered ?? '—'}</span>
-                  <span>Received: {it.quantityReceived ?? '—'}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        ))}
+      <div className="glass border rounded-xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[520px] text-sm">
+            <thead>
+              <tr className="border-b border-gray200 text-left text-xs text-black">
+                <th className="px-4 py-2 font-semibold">Items</th>
+                <th className="px-4 py-2 font-semibold text-right">Requested</th>
+                <th className="px-4 py-2 font-semibold text-right">Delivered</th>
+                <th className="px-4 py-2 font-semibold text-right">Received</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray200">
+              {data.items.map((it) => (
+                <tr key={it.id} className="hover:bg-white/40">
+                  <td className="px-4 py-2">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <ProductImage
+                        src={it.imageUrl}
+                        alt={it.name}
+                        className="w-10 h-10 shrink-0"
+                        iconSize={16}
+                      />
+                      <p className="font-medium text-black break-words">{it.name}</p>
+                    </div>
+                  </td>
+                  <td className="px-4 py-2 text-right text-black">{it.quantityRequested}</td>
+                  <td className="px-4 py-2 text-right text-black">{it.quantityDelivered ?? '—'}</td>
+                  <td className="px-4 py-2 text-right text-black">{it.quantityReceived ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {data.status === 'discrepancy' ? (
@@ -168,13 +197,25 @@ export default function RequestDetail() {
           <p className="mt-1 text-xs text-black">
             The store reported a discrepancy. Review the received quantities below and re-deliver.
           </p>
-          <div className="mt-2 text-xs text-black space-y-1">
-            {data.items.map((it) => (
-              <p key={it.id}>
-                {it.name}: delivered {it.quantityDelivered ?? '—'}, received{' '}
-                {it.quantityReceived ?? '—'}
-              </p>
-            ))}
+          <div className="mt-2 overflow-x-auto">
+            <table className="w-full min-w-[360px] text-xs">
+              <thead>
+                <tr className="border-b border-gray200 text-left text-black">
+                  <th className="py-2 pr-3 font-semibold">Product</th>
+                  <th className="py-2 pr-3 font-semibold text-right">Delivered</th>
+                  <th className="py-2 font-semibold text-right">Received</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray200">
+                {data.items.map((it) => (
+                  <tr key={it.id}>
+                    <td className="py-2 pr-3 text-black">{it.name}</td>
+                    <td className="py-2 pr-3 text-right text-black">{it.quantityDelivered ?? '—'}</td>
+                    <td className="py-2 text-right text-black">{it.quantityReceived ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       ) : null}
@@ -204,21 +245,31 @@ export default function RequestDetail() {
         </div>
       ) : null}
 
-      <div className="glass border rounded-xl p-4">
-        <p className="text-xs font-medium text-black mb-3">History</p>
-        <div className="space-y-3">
-          {data.events.map((e) => (
-            <div key={e.id} className="flex gap-2 text-sm">
-              <Clock size={14} strokeWidth={1.5} className="text-black mt-0.5 shrink-0" />
-              <div>
-                <p className="text-black">
-                  {e.actorName} · <span className="font-medium">{e.eventType}</span>
-                </p>
-                {e.message ? <p className="text-xs text-black">{e.message}</p> : null}
-                <p className="text-[11px] text-black">{formatDateTime(e.createdAt)}</p>
-              </div>
-            </div>
-          ))}
+      <div className="glass border rounded-xl overflow-hidden">
+        <p className="px-4 pt-3 text-xs font-medium text-black">History</p>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[560px] text-sm">
+            <thead>
+              <tr className="border-b border-gray200 text-left text-xs text-black">
+                <th className="px-4 py-2 font-semibold">Date</th>
+                <th className="px-4 py-2 font-semibold">Actor</th>
+                <th className="px-4 py-2 font-semibold">Event</th>
+                <th className="px-4 py-2 font-semibold">Message</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray200">
+              {data.events.map((e) => (
+                <tr key={e.id} className="hover:bg-white/40">
+                  <td className="px-4 py-2.5 text-xs text-black whitespace-nowrap">
+                    {formatDateTime(e.createdAt)}
+                  </td>
+                  <td className="px-4 py-2.5 text-black">{e.actorName}</td>
+                  <td className="px-4 py-2.5 font-medium text-black">{e.eventType}</td>
+                  <td className="px-4 py-2.5 text-xs text-black">{e.message || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -272,7 +323,7 @@ export default function RequestDetail() {
                 iconSize={14}
               />
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-black truncate">{it.name}</p>
+                <p className="text-sm text-black break-words">{it.name}</p>
                 <p className="text-xs text-black">Requested: {it.quantityRequested}</p>
               </div>
               <input
@@ -292,11 +343,3 @@ export default function RequestDetail() {
   );
 }
 
-function Line({ label, value }) {
-  return (
-    <div className="flex justify-between gap-4">
-      <span className="text-black">{label}</span>
-      <span className="text-black text-right">{value}</span>
-    </div>
-  );
-}

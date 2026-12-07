@@ -4,6 +4,7 @@ import { validate } from '../middleware/validate.js';
 import {
   create,
   list,
+  topProducts,
   getById,
   decline,
   accept,
@@ -23,8 +24,10 @@ const router = Router();
 
 router.use(verifyToken);
 
-// Both roles can list and view (controller filters by caller).
+// Both roles can list and view (controller filters by caller). The
+// top-products route must stay above /:id so it is not read as a request id.
 router.get('/', list);
+router.get('/top-products', topProducts);
 router.get('/:id', getById);
 
 // Store owner actions.

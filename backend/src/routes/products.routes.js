@@ -11,6 +11,8 @@ import {
   createProductSchema,
   updateProductSchema,
   stockAdjustSchema,
+  archiveProductSchema,
+  restore,
 } from '../controllers/products.controller.js';
 
 const router = Router();
@@ -26,7 +28,8 @@ router.use(requireRole('store_owner'));
 router.get('/', list);
 router.post('/', validate(createProductSchema), create);
 router.put('/:id', validate(updateProductSchema), update);
-router.delete('/:id', remove);
+router.delete('/:id', validate(archiveProductSchema), remove);
+router.post('/:id/restore', restore);
 router.patch('/:id/stock', validate(stockAdjustSchema), adjustStock);
 
 export default router;

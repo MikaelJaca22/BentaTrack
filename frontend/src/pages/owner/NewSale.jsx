@@ -56,29 +56,32 @@ export default function NewSale() {
   // Refreshes stock levels in the background when returning to this tab.
   useRefreshOnTabActivate(loadProducts);
 
+  // Search matches the product name, its code, or its category name, so a
+  // search can both find a product and show which category it belongs to.
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return products;
     return products.filter(
       (p) =>
         p.name.toLowerCase().includes(q) ||
-        (p.productCode || '').toLowerCase().includes(q)
+        (p.productCode || '').toLowerCase().includes(q) ||
+        categoryOf(p).toLowerCase().includes(q)
     );
   }, [products, search]);
 
-  const groupedProducts = useMemo(() => {
-    const groups = new Map();
-    for (const p of filtered) {
-      const category = p.category?.trim() || 'Uncategorized';
-      if (!groups.has(category)) groups.set(category, []);
-      groups.get(category).push(p);
-    }
-    return [...groups.entries()].sort(([a], [b]) => {
-      if (a === 'Uncategorized') return 1;
-      if (b === 'Uncategorized') return -1;
-      return a.localeCompare(b);
-    });
-  }, [filtered]);
+  const groupedProducts = useMemo(() => groupByCategory(filtered, (p) => p), [filtered]);
+
+  // Cart lines grouped by category (with per-category subtotals) for the
+  // Review and Payment sales tables.
+  const groupedCart = useMemo(
+    () =>
+      groupByCategory(cart, (c) => c.product).map(([category, items]) => ({
+        category,
+        items,
+        subtotal: items.reduce((s, c) => s + c.product.price * c.quantity, 0),
+      })),
+    [cart]
+  );
 
   const cartQty = (id) => cart.find((c) => c.product.id === id)?.quantity || 0;
 
@@ -197,15 +200,27 @@ export default function NewSale() {
             <p className="mt-1 text-xs text-black">
               These items are at or below their reorder level.
             </p>
-            <div className="mt-3 divide-y divide-gray200 border border-gray200 rounded-xl">
-              {low.map((p) => (
-                <div key={p.id} className="flex items-center justify-between px-3 py-2">
-                  <span className="text-sm text-black">{p.name}</span>
-                  <span className="text-xs text-black">
-                    {p.stockQty} left · reorder at {p.reorderLevel}
-                  </span>
-                </div>
-              ))}
+            <div className="mt-3 overflow-hidden border border-gray200 rounded-xl">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[420px] text-sm">
+                  <thead>
+                    <tr className="border-b border-gray200 text-left text-xs text-black">
+                      <th className="px-3 py-2 font-semibold">Product</th>
+                      <th className="px-3 py-2 font-semibold text-right">Stock left</th>
+                      <th className="px-3 py-2 font-semibold text-right">Reorder at</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray200">
+                    {low.map((p) => (
+                      <tr key={p.id} className="hover:bg-white/40">
+                        <td className="px-3 py-2 text-sm text-black">{p.name}</td>
+                        <td className="px-3 py-2 text-right text-sm text-black">{p.stockQty}</td>
+                        <td className="px-3 py-2 text-right text-sm text-black">{p.reorderLevel}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
             <Button
               className="mt-4 w-full"
@@ -257,10 +272,18 @@ export default function NewSale() {
               autoFocus
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by product name"
+              placeholder="Search by product name, code, or category"
               className="glass-field w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm placeholder:text-black placeholder:opacity-100 focus:outline-none focus:ring-2 focus:ring-black"
             />
           </div>
+
+          {search.trim() && !loadingProducts && filtered.length > 0 && (
+            <p className="text-sm text-on-bg">
+              {filtered.length} {filtered.length === 1 ? 'product' : 'products'} found for "
+              {search.trim()}" in {groupedProducts.length}{' '}
+              {groupedProducts.length === 1 ? 'category' : 'categories'} — see the Category column.
+            </p>
+          )}
 
           {loadingProducts ? (
             <SkeletonList rows={4} />
@@ -268,7 +291,7 @@ export default function NewSale() {
             <EmptyState
               icon={Search}
               title="No products found"
-              hint="Type a product name. Add products from the Products screen first."
+              hint="Try a product name, code, or category. Add products from the Products screen first."
             />
           ) : (
             <div className="space-y-4">
@@ -280,41 +303,73 @@ export default function NewSale() {
                       {items.length} {items.length === 1 ? 'item' : 'items'}
                     </span>
                   </div>
-                  <div className="grid sm:grid-cols-2 gap-2">
-                    {items.map((p) => (
-                      <div
-                        key={p.id}
-                        className="glass border rounded-xl p-3 flex items-center justify-between gap-2"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <ProductImage
-                            src={p.imageUrl}
-                            alt={p.name}
-                            className="w-12 h-12 shrink-0"
-                            iconSize={16}
-                          />
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium text-black truncate">{p.name}</p>
-                            <p className="text-xs text-black">
-                              {formatMoney(p.price)} · {p.stockQty} in stock
-                              {p.productCode ? ` · ${p.productCode}` : ''}
-                            </p>
-                          </div>
-                        </div>
-                        <button
-                          onClick={() => addToCart(p)}
-                          disabled={p.stockQty <= 0 || cartQty(p.id) >= p.stockQty}
-                          aria-label={`Add ${p.name}`}
-                          className="group inline-flex items-center justify-center p-2.5 rounded-lg border border-black text-black disabled:opacity-40 touch-target shrink-0"
-                        >
-                          <SquarePlus
-                            size={16}
-                            strokeWidth={1.5}
-                            className="group-hover:scale-110"
-                          />
-                        </button>
-                      </div>
-                    ))}
+                  <div className="glass border rounded-xl overflow-hidden">
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[560px] text-sm">
+                        <thead>
+                          <tr className="border-b border-gray200 text-left text-xs text-black">
+                            <th className="px-3 py-2 font-semibold">Product</th>
+                            <th className="px-3 py-2 font-semibold">Category</th>
+                            <th className="px-3 py-2 font-semibold text-right">Price</th>
+                            <th className="px-3 py-2 font-semibold text-right">Stock</th>
+                            <th className="px-3 py-2 font-semibold text-right">In cart</th>
+                            <th className="px-3 py-2">
+                              <span className="sr-only">Add</span>
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray200">
+                          {items.map((p) => (
+                            <tr key={p.id} className="hover:bg-white/40">
+                              <td className="px-3 py-2">
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <ProductImage
+                                    src={p.imageUrl}
+                                    alt={p.name}
+                                    className="w-10 h-10 shrink-0"
+                                    iconSize={16}
+                                  />
+                                  <div className="min-w-0">
+                                    <p className="font-medium text-black break-words">
+                                      {p.name}
+                                    </p>
+                                    {p.productCode ? (
+                                      <p className="text-xs text-black">{p.productCode}</p>
+                                    ) : null}
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="px-3 py-2 text-xs text-black whitespace-nowrap">
+                                {category}
+                              </td>
+                              <td className="px-3 py-2 text-right text-black whitespace-nowrap">
+                                {formatMoney(p.price)}
+                              </td>
+                              <td className="px-3 py-2 text-right text-black whitespace-nowrap">
+                                {p.stockQty > 0 ? p.stockQty : 'Out of stock'}
+                              </td>
+                              <td className="px-3 py-2 text-right text-black">
+                                {cartQty(p.id) || '—'}
+                              </td>
+                              <td className="px-3 py-2 text-right">
+                                <button
+                                  onClick={() => addToCart(p)}
+                                  disabled={p.stockQty <= 0 || cartQty(p.id) >= p.stockQty}
+                                  aria-label={`Add ${p.name}`}
+                                  className="group inline-flex items-center justify-center p-2.5 rounded-lg border border-black text-black disabled:opacity-40 touch-target"
+                                >
+                                  <SquarePlus
+                                    size={16}
+                                    strokeWidth={1.5}
+                                    className="group-hover:scale-110"
+                                  />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 </section>
               ))}
@@ -344,62 +399,12 @@ export default function NewSale() {
             />
           ) : (
             <>
-              <div className="glass border rounded-xl divide-y divide-gray200">
-                {cart.map((c) => (
-                  <div key={c.product.id} className="p-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-start gap-3 min-w-0">
-                        <ProductImage
-                          src={c.product.imageUrl}
-                          alt={c.product.name}
-                          className="w-14 h-14 shrink-0"
-                          iconSize={18}
-                        />
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-black truncate">
-                            {c.product.name}
-                          </p>
-                          <p className="text-xs text-black">
-                            {formatMoney(c.product.price)} each
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => removeLine(c.product.id)}
-                        aria-label="Remove"
-                        className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
-                      >
-                        <Trash size={16} strokeWidth={1.5} />
-                      </button>
-                    </div>
-                    <div className="mt-2 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => setQty(c.product.id, c.quantity - 1)}
-                          className="inline-flex items-center justify-center p-2 rounded-lg border border-black touch-target"
-                          aria-label="Decrease"
-                        >
-                          <Minus size={14} strokeWidth={1.5} />
-                        </button>
-                        <span className="w-8 text-center text-sm font-medium">
-                          {c.quantity}
-                        </span>
-                        <button
-                          onClick={() => setQty(c.product.id, c.quantity + 1)}
-                          disabled={c.quantity >= c.product.stockQty}
-                          className="inline-flex items-center justify-center p-2 rounded-lg border border-black disabled:opacity-40 touch-target"
-                          aria-label="Increase"
-                        >
-                          <SquarePlus size={14} strokeWidth={1.5} />
-                        </button>
-                      </div>
-                      <span className="text-sm font-semibold text-black">
-                        {formatMoney(c.product.price * c.quantity)}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <SalesTable
+                groups={groupedCart}
+                editable
+                onSetQty={setQty}
+                onRemove={removeLine}
+              />
               <div className="flex gap-2">
                 <Button variant="secondary" onClick={() => setStep('search')}>
                   More Items
@@ -415,6 +420,7 @@ export default function NewSale() {
 
       {step === 'payment' && (
         <div className="space-y-4">
+          <SalesTable groups={groupedCart} />
           <div className="glass border rounded-xl p-4 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-black">Grand total</span>
@@ -458,6 +464,139 @@ export default function NewSale() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function categoryOf(product) {
+  return product?.category?.trim() || 'Uncategorized';
+}
+
+// Group entries by category (A→Z, Uncategorized last). `getProduct` returns
+// the product each entry belongs to, so the same helper serves the product
+// list and the cart/sales lines.
+function groupByCategory(entries, getProduct) {
+  const groups = new Map();
+  for (const entry of entries) {
+    const category = categoryOf(getProduct(entry));
+    if (!groups.has(category)) groups.set(category, []);
+    groups.get(category).push(entry);
+  }
+  return [...groups.entries()].sort(([a], [b]) => {
+    if (a === 'Uncategorized') return 1;
+    if (b === 'Uncategorized') return -1;
+    return a.localeCompare(b);
+  });
+}
+
+// The sale being built, as one table per category with a subtotal under each.
+// Editable (Review step) shows quantity steppers and a remove button;
+// read-only (Payment step) just lists quantities and amounts.
+function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
+  return (
+    <div className="space-y-4">
+      {groups.map(({ category, items, subtotal }) => (
+        <section key={category}>
+          <div className="mb-2 flex items-baseline justify-between">
+            <h3 className="text-sm font-semibold text-on-bg">{category}</h3>
+            <span className="text-xs text-on-bg opacity-80">
+              {items.length} {items.length === 1 ? 'item' : 'items'}
+            </span>
+          </div>
+          <div className="glass border rounded-xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[560px] text-sm">
+                <thead>
+                  <tr className="border-b border-gray200 text-left text-xs text-black">
+                    <th className="px-3 py-2 font-semibold">Product</th>
+                    <th className="px-3 py-2 font-semibold">Category</th>
+                    <th className="px-3 py-2 font-semibold text-right">Price</th>
+                    <th className="px-3 py-2 font-semibold text-center">Qty</th>
+                    <th className="px-3 py-2 font-semibold text-right">Amount</th>
+                    {editable && (
+                      <th className="px-3 py-2">
+                        <span className="sr-only">Remove</span>
+                      </th>
+                    )}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray200">
+                  {items.map((c) => (
+                    <tr key={c.product.id} className="hover:bg-white/40">
+                      <td className="px-3 py-2">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <ProductImage
+                            src={c.product.imageUrl}
+                            alt={c.product.name}
+                            className="w-10 h-10 shrink-0"
+                            iconSize={16}
+                          />
+                          <div className="min-w-0">
+                            <p className="font-medium text-black break-words">
+                              {c.product.name}
+                            </p>
+                            {c.product.productCode ? (
+                              <p className="text-xs text-black">{c.product.productCode}</p>
+                            ) : null}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-3 py-2 text-xs text-black whitespace-nowrap">
+                        {category}
+                      </td>
+                      <td className="px-3 py-2 text-right text-black whitespace-nowrap">
+                        {formatMoney(c.product.price)}
+                      </td>
+                      <td className="px-3 py-2">
+                        {editable ? (
+                          <div className="flex items-center justify-center gap-2">
+                            <button
+                              onClick={() => onSetQty(c.product.id, c.quantity - 1)}
+                              className="inline-flex items-center justify-center p-2 rounded-lg border border-black touch-target"
+                              aria-label={`Decrease ${c.product.name}`}
+                            >
+                              <Minus size={14} strokeWidth={1.5} />
+                            </button>
+                            <span className="w-8 text-center font-medium">{c.quantity}</span>
+                            <button
+                              onClick={() => onSetQty(c.product.id, c.quantity + 1)}
+                              disabled={c.quantity >= c.product.stockQty}
+                              className="inline-flex items-center justify-center p-2 rounded-lg border border-black disabled:opacity-40 touch-target"
+                              aria-label={`Increase ${c.product.name}`}
+                            >
+                              <SquarePlus size={14} strokeWidth={1.5} />
+                            </button>
+                          </div>
+                        ) : (
+                          <p className="text-center text-black">{c.quantity}</p>
+                        )}
+                      </td>
+                      <td className="px-3 py-2 text-right font-semibold text-black whitespace-nowrap">
+                        {formatMoney(c.product.price * c.quantity)}
+                      </td>
+                      {editable && (
+                        <td className="px-3 py-2 text-right">
+                          <button
+                            onClick={() => onRemove(c.product.id)}
+                            aria-label={`Remove ${c.product.name}`}
+                            className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
+                          >
+                            <Trash size={16} strokeWidth={1.5} />
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className="mt-1.5 flex items-baseline justify-between text-sm">
+            <span className="text-on-bg">{category} subtotal</span>
+            <span className="font-semibold text-on-bg">{formatMoney(subtotal)}</span>
+          </div>
+        </section>
+      ))}
     </div>
   );
 }

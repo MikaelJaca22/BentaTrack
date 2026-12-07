@@ -107,25 +107,65 @@ export default function ReceiptScreen({ route }) {
           <Text className="mt-1 text-center text-[11px] text-gray600">{SYSTEM_TITLE}</Text>
         </View>
 
-        <KV label="Store" value={data.store.name} />
-        <KV label="Receipt" value={data.sale.receiptNo} />
-        <KV label="Date" value={data.sale.createdAt} />
+        {[
+          ['Store', data.store.name],
+          ['Receipt', data.sale.receiptNo],
+          ['Date', data.sale.createdAt],
+        ].map(([label, value]) => (
+          <View key={label} className="flex-row items-start border-b border-gray200 py-1.5">
+            <Text style={{ width: 84 }} className="text-sm text-gray600">
+              {label}
+            </Text>
+            <Text className="min-w-0 flex-1 text-sm text-ink">{value}</Text>
+          </View>
+        ))}
 
-        <View className="my-3 gap-1 border-y border-gray200 py-3">
+        <View className="my-3 border-y border-gray200 py-3">
+          <View className="flex-row items-center border-b border-gray200 pb-2">
+            <Text className="min-w-0 flex-1 text-xs font-semibold text-gray600">Item</Text>
+            <Text style={{ width: 36 }} className="text-right text-xs font-semibold text-gray600">
+              Qty
+            </Text>
+            <Text style={{ width: 76 }} className="text-right text-xs font-semibold text-gray600">
+              Unit
+            </Text>
+            <Text style={{ width: 80 }} className="text-right text-xs font-semibold text-gray600">
+              Amount
+            </Text>
+          </View>
           {data.items.map((i) => (
-            <View key={String(i.id)} className="flex-row justify-between">
-              <Text className="flex-1 pr-2 text-sm text-ink">{i.name}</Text>
-              <Text className="text-sm text-gray600">{formatMoney(i.lineTotal)}</Text>
+            <View key={String(i.id)} className="flex-row items-center py-1.5">
+              <Text className="min-w-0 flex-1 pr-2 text-sm text-ink" numberOfLines={2}>
+                {i.name}
+              </Text>
+              <Text style={{ width: 36 }} className="text-right text-sm text-ink">
+                {i.quantity}
+              </Text>
+              <Text style={{ width: 76 }} className="text-right text-sm text-gray600">
+                {formatMoney(i.unitPrice)}
+              </Text>
+              <Text style={{ width: 80 }} className="text-right text-sm text-ink">
+                {formatMoney(i.lineTotal)}
+              </Text>
             </View>
           ))}
         </View>
 
-        <View className="gap-1">
-          <KV label="Total" value={formatMoney(data.sale.total)} bold />
-          <KV label="Tendered" value={formatMoney(data.sale.amountTendered)} />
-          <KV label="Change" value={formatMoney(data.sale.changeDue)} />
-          <KV label="Payment" value={data.sale.paymentMethod} />
-        </View>
+        {[
+          ['Total', formatMoney(data.sale.total), true],
+          ['Tendered', formatMoney(data.sale.amountTendered), false],
+          ['Change', formatMoney(data.sale.changeDue), false],
+          ['Payment', data.sale.paymentMethod, false],
+        ].map(([label, value, bold]) => (
+          <View key={label} className="flex-row items-start py-1">
+            <Text style={{ width: 84 }} className={`text-sm ${bold ? 'font-bold text-ink' : 'text-gray600'}`}>
+              {label}
+            </Text>
+            <Text className={`min-w-0 flex-1 text-sm ${bold ? 'font-bold text-ink' : 'text-ink'}`}>
+              {value}
+            </Text>
+          </View>
+        ))}
 
         <Text selectable className="mt-4 text-center text-xs text-gray600">
           Thank you! (long-press to copy this receipt)
@@ -135,11 +175,3 @@ export default function ReceiptScreen({ route }) {
   );
 }
 
-function KV({ label, value, bold }) {
-  return (
-    <View className="flex-row justify-between py-0.5">
-      <Text className="text-sm text-gray600">{label}</Text>
-      <Text className={`text-sm ${bold ? 'font-bold text-ink' : 'text-ink'}`}>{value}</Text>
-    </View>
-  );
-}

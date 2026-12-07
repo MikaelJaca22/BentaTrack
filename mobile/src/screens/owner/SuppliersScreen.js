@@ -100,25 +100,40 @@ export default function SuppliersScreen() {
         />
       ) : (
         <GlassSurface className="mb-5 w-full">
+          <View className="flex-row items-center border-b border-white/50 px-4 py-2">
+            <Text className="min-w-0 flex-1 text-xs font-semibold text-gray600">Supplier</Text>
+            <Text style={{ width: 110 }} className="text-xs font-semibold text-gray600">
+              Username
+            </Text>
+            <Text style={{ width: 92 }} className="text-xs font-semibold text-gray600">
+              Linked
+            </Text>
+            <View style={{ width: 38 }} />
+          </View>
           {linked.map((s, i) => (
             <View
               key={String(s.id)}
-              className={`flex-row items-center justify-between px-4 py-3 ${
-                i > 0 ? 'border-t border-white/40' : ''
-              }`}
+              className={`flex-row items-center px-4 py-3 ${i > 0 ? 'border-t border-white/40' : ''}`}
             >
-              <View className="min-w-0 flex-1 pr-2">
-                <Text className="text-sm font-medium text-ink">{s.name}</Text>
-                <Text className="text-xs text-gray600">@{s.username}</Text>
+              <Text className="min-w-0 flex-1 pr-2 text-sm font-medium text-ink" numberOfLines={2}>
+                {s.name}
+              </Text>
+              <Text style={{ width: 110 }} className="text-xs text-gray600" numberOfLines={1}>
+                @{s.username}
+              </Text>
+              <Text style={{ width: 92 }} className="text-[11px] leading-tight text-gray600" numberOfLines={2}>
+                {s.linkedAt || '—'}
+              </Text>
+              <View style={{ width: 38 }} className="items-end">
+                <Pressable
+                  onPress={() => confirmUnlink(s)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Unlink ${s.name}`}
+                  className="rounded-lg p-2 active:bg-white/40"
+                >
+                  <Trash2 size={16} color="#525252" />
+                </Pressable>
               </View>
-              <Pressable
-                onPress={() => confirmUnlink(s)}
-                accessibilityRole="button"
-                accessibilityLabel={`Unlink ${s.name}`}
-                className="rounded-lg p-2.5 active:bg-white/40"
-              >
-                <Trash2 size={16} color="#525252" />
-              </Pressable>
             </View>
           ))}
         </GlassSurface>
@@ -141,20 +156,29 @@ export default function SuppliersScreen() {
         <OnBgText className="text-sm">No matching suppliers found.</OnBgText>
       ) : (
         <GlassSurface className="w-full">
+          <View className="flex-row items-center border-b border-white/50 px-4 py-2">
+            <Text className="min-w-0 flex-1 text-xs font-semibold text-gray600">Supplier</Text>
+            <Text style={{ width: 110 }} className="text-xs font-semibold text-gray600">
+              Username
+            </Text>
+            <View style={{ width: 86 }} />
+          </View>
           {results.map((s, i) => (
             <View
               key={String(s.id)}
-              className={`flex-row items-center justify-between px-4 py-3 ${
-                i > 0 ? 'border-t border-white/40' : ''
-              }`}
+              className={`flex-row items-center px-4 py-3 ${i > 0 ? 'border-t border-white/40' : ''}`}
             >
-              <View className="min-w-0 flex-1 pr-2">
-                <Text className="text-sm font-medium text-ink">{s.name}</Text>
-                <Text className="text-xs text-gray600">@{s.username}</Text>
+              <Text className="min-w-0 flex-1 pr-2 text-sm font-medium text-ink" numberOfLines={2}>
+                {s.name}
+              </Text>
+              <Text style={{ width: 110 }} className="text-xs text-gray600" numberOfLines={1}>
+                @{s.username}
+              </Text>
+              <View style={{ width: 86 }} className="items-end">
+                <Button variant="secondary" icon={UserPlus} onPress={() => link(s.id)}>
+                  Link
+                </Button>
               </View>
-              <Button variant="secondary" icon={UserPlus} onPress={() => link(s.id)}>
-                Link
-              </Button>
             </View>
           ))}
         </GlassSurface>

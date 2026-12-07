@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate, useOutletContext } from 'react-router-dom';
-import { ArrowLeft, Check, AlertTriangle, RefreshCw, Clock } from 'lucide-react';
+import { ArrowLeft, Check, AlertTriangle, RefreshCw } from 'lucide-react';
 import client, { extractError } from '../../api/client.js';
 import { formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.jsx';
@@ -9,6 +9,7 @@ import Input from '../../components/Input.jsx';
 import Modal from '../../components/Modal.jsx';
 import Badge from '../../components/Badge.jsx';
 import ProductImage from '../../components/ProductImage.jsx';
+import SupplierPicker from '../../components/SupplierPicker.jsx';
 import Skeleton from '../../components/Skeleton.jsx';
 
 export default function RestockDetail() {
@@ -139,6 +140,15 @@ export default function RestockDetail() {
   const canVerify = data.status === 'delivered';
   const canResend = data.status === 'declined';
 
+  const detailRows = [
+    ['Store Owner', data.storeOwner.name],
+    ['Supplier', data.supplier.name],
+    ['Created', formatDateTime(data.createdAt)],
+    ...(data.acceptedAt ? [['Accepted', formatDateTime(data.acceptedAt)]] : []),
+    ...(data.note ? [['Note', data.note]] : []),
+    ...(data.declineReason ? [['Declined reason', data.declineReason]] : []),
+  ];
+
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 no-print">
@@ -153,41 +163,60 @@ export default function RestockDetail() {
         <Badge status={data.status} />
       </div>
 
-      <div className="glass border rounded-xl p-4 space-y-1 text-sm">
-        <Line label="Store Owner" value={data.storeOwner.name} />
-        <Line label="Supplier" value={data.supplier.name} />
-        <Line label="Created" value={formatDateTime(data.createdAt)} />
-        {data.acceptedAt ? (
-          <Line label="Accepted" value={formatDateTime(data.acceptedAt)} />
-        ) : null}
-        {data.note ? <Line label="Note" value={data.note} /> : null}
-        {data.declineReason ? (
-          <Line label="Declined reason" value={data.declineReason} />
-        ) : null}
+      <div className="glass border rounded-xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[420px] text-sm">
+            <thead>
+              <tr className="border-b border-gray200 text-left text-xs text-black">
+                <th className="px-4 py-2 font-semibold whitespace-nowrap">Field</th>
+                <th className="px-4 py-2 font-semibold">Details</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray200">
+              {detailRows.map(([label, value]) => (
+                <tr key={label} className="hover:bg-white/40">
+                  <td className="px-4 py-2 font-medium text-black whitespace-nowrap">{label}</td>
+                  <td className="px-4 py-2 text-black">{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <div className="glass border rounded-xl divide-y divide-gray200">
-        <div className="px-4 py-2 text-xs font-medium text-black">Items</div>
-        {data.items.map((it) => (
-          <div key={it.id} className="px-4 py-3 text-sm">
-            <div className="flex items-start gap-3">
-              <ProductImage
-                src={it.imageUrl}
-                alt={it.name}
-                className="w-12 h-12 shrink-0"
-                iconSize={16}
-              />
-              <div className="min-w-0">
-                <p className="font-medium text-black">{it.name}</p>
-                <div className="mt-1 flex flex-wrap gap-3 text-xs text-black">
-                  <span>Requested: {it.quantityRequested}</span>
-                  <span>Delivered: {it.quantityDelivered ?? '—'}</span>
-                  <span>Received: {it.quantityReceived ?? '—'}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        ))}
+      <div className="glass border rounded-xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[520px] text-sm">
+            <thead>
+              <tr className="border-b border-gray200 text-left text-xs text-black">
+                <th className="px-4 py-2 font-semibold">Items</th>
+                <th className="px-4 py-2 font-semibold text-right">Requested</th>
+                <th className="px-4 py-2 font-semibold text-right">Delivered</th>
+                <th className="px-4 py-2 font-semibold text-right">Received</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray200">
+              {data.items.map((it) => (
+                <tr key={it.id} className="hover:bg-white/40">
+                  <td className="px-4 py-2">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <ProductImage
+                        src={it.imageUrl}
+                        alt={it.name}
+                        className="w-10 h-10 shrink-0"
+                        iconSize={16}
+                      />
+                      <p className="font-medium text-black break-words">{it.name}</p>
+                    </div>
+                  </td>
+                  <td className="px-4 py-2 text-right text-black">{it.quantityRequested}</td>
+                  <td className="px-4 py-2 text-right text-black">{it.quantityDelivered ?? '—'}</td>
+                  <td className="px-4 py-2 text-right text-black">{it.quantityReceived ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Store verifies delivery? actions */}
@@ -218,21 +247,31 @@ export default function RestockDetail() {
       ) : null}
 
       {/* Event timeline */}
-      <div className="glass border rounded-xl p-4">
-        <p className="text-xs font-medium text-black mb-3">History</p>
-        <div className="space-y-3">
-          {data.events.map((e) => (
-            <div key={e.id} className="flex gap-2 text-sm">
-              <Clock size={14} strokeWidth={1.5} className="text-black mt-0.5 shrink-0" />
-              <div>
-                <p className="text-black">
-                  {e.actorName} · <span className="font-medium">{e.eventType}</span>
-                </p>
-                {e.message ? <p className="text-xs text-black">{e.message}</p> : null}
-                <p className="text-[11px] text-black">{formatDateTime(e.createdAt)}</p>
-              </div>
-            </div>
-          ))}
+      <div className="glass border rounded-xl overflow-hidden">
+        <p className="px-4 pt-3 text-xs font-medium text-black">History</p>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[560px] text-sm">
+            <thead>
+              <tr className="border-b border-gray200 text-left text-xs text-black">
+                <th className="px-4 py-2 font-semibold">Date</th>
+                <th className="px-4 py-2 font-semibold">Actor</th>
+                <th className="px-4 py-2 font-semibold">Event</th>
+                <th className="px-4 py-2 font-semibold">Message</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray200">
+              {data.events.map((e) => (
+                <tr key={e.id} className="hover:bg-white/40">
+                  <td className="px-4 py-2.5 text-xs text-black whitespace-nowrap">
+                    {formatDateTime(e.createdAt)}
+                  </td>
+                  <td className="px-4 py-2.5 text-black">{e.actorName}</td>
+                  <td className="px-4 py-2.5 font-medium text-black">{e.eventType}</td>
+                  <td className="px-4 py-2.5 text-xs text-black">{e.message || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -265,7 +304,7 @@ export default function RestockDetail() {
                 iconSize={14}
               />
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-black truncate">{it.name}</p>
+                <p className="text-sm text-black break-words">{it.name}</p>
                 <p className="text-xs text-black">
                   Delivered: {it.quantityDelivered ?? it.quantityRequested}
                 </p>
@@ -308,28 +347,10 @@ export default function RestockDetail() {
           </>
         }
       >
-        <select
-          value={resendSupplier}
-          onChange={(e) => setResendSupplier(e.target.value)}
-          className="glass-field w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-black"
-        >
-          <option value="">Select a supplier</option>
-          {suppliers.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name} (@{s.username})
-            </option>
-          ))}
-        </select>
+        <p className="block mb-1.5 text-sm font-medium text-black">Supplier</p>
+        <SupplierPicker suppliers={suppliers} value={resendSupplier} onChange={setResendSupplier} />
       </Modal>
     </div>
   );
 }
 
-function Line({ label, value }) {
-  return (
-    <div className="flex justify-between gap-4">
-      <span className="text-black">{label}</span>
-      <span className="text-black text-right">{value}</span>
-    </div>
-  );
-}
