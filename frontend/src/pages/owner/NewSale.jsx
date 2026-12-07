@@ -330,7 +330,7 @@ export default function NewSale() {
       )}
 
       {step === 'review' && (
-        <div className="review-cart space-y-4">
+        <div className="space-y-4">
           {cart.length === 0 ? (
             <EmptyState
               icon={CreditCard}
