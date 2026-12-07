@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
+import { Check } from 'lucide-react-native';
 
-// Linked-supplier picker as a table (Supplier / Username / Selected). Used
+// Linked-supplier picker as a table (Supplier / Username / check mark). Used
 // by the create-request and resend flows in the request section, replacing
 // the plain button list so supplier information is shown tabularly.
 // Mirrors the web app's SupplierPicker.
@@ -13,7 +14,7 @@ export default function SupplierPicker({ suppliers, value, onChange }) {
         <Text style={{ width: 110 }} className="text-xs font-semibold text-gray600">
           Username
         </Text>
-        <View style={{ width: 54 }} />
+        <View style={{ width: 32 }} />
       </View>
       {suppliers.map((s, i) => {
         const active = value === String(s.id);
@@ -36,9 +37,9 @@ export default function SupplierPicker({ suppliers, value, onChange }) {
             <Text style={{ width: 110 }} className="text-xs text-gray600" numberOfLines={1}>
               @{s.username}
             </Text>
-            <Text style={{ width: 54 }} className="text-right text-xs font-medium text-ink">
-              {active ? 'Selected' : ''}
-            </Text>
+            <View style={{ width: 32 }} className="items-end">
+              {active ? <Check size={16} color="#000000" strokeWidth={2.5} /> : null}
+            </View>
           </Pressable>
         );
       })}

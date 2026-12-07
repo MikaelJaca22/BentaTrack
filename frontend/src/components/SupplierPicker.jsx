@@ -1,6 +1,8 @@
-// Linked-supplier picker as a table (Supplier / Username / Selected). Used
-// by the create-request and resend flows in the request section, replacing
-// the plain dropdown so supplier information is shown tabularly.
+import { Check } from 'lucide-react';
+
+// Linked-supplier picker as a table (Supplier / Username / check mark).
+// Used by the create-request and resend flows in the request section,
+// replacing the plain dropdown so supplier information is shown tabularly.
 export default function SupplierPicker({ suppliers, value, onChange }) {
   return (
     <div className="overflow-hidden rounded-xl border border-gray200">
@@ -35,8 +37,15 @@ export default function SupplierPicker({ suppliers, value, onChange }) {
                     </button>
                   </td>
                   <td className="px-3 py-2 text-xs text-black whitespace-nowrap">@{s.username}</td>
-                  <td className="px-3 py-2 text-right text-xs font-medium text-black">
-                    {selected ? 'Selected' : ''}
+                  <td className="px-3 py-2 text-right text-black">
+                    {selected ? (
+                      <>
+                        <span className="sr-only">Selected</span>
+                        <span aria-hidden="true" className="inline-flex justify-end">
+                          <Check size={16} strokeWidth={2.5} />
+                        </span>
+                      </>
+                    ) : null}
                   </td>
                 </tr>
               );
