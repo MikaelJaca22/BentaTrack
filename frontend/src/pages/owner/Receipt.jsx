@@ -84,7 +84,7 @@ export default function Receipt() {
       <div className="no-print flex items-center gap-2">
         <button
           onClick={() => navigate(-1)}
-          className="p-2 rounded-lg hover:bg-gray100 touch-target"
+          className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 touch-target"
           aria-label="Back"
         >
           <ArrowLeft size={18} strokeWidth={1.5} />
