@@ -1,9 +1,12 @@
 import React from 'react';
-import { View, Text, Pressable, ScrollView } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Users, BarChart3, Bell, LogOut, ChevronRight } from 'lucide-react-native';
 import { useAuth } from '../../context/AuthContext.js';
 import TopHeader from '../../components/TopHeader.js';
+import Button from '../../components/Button.js';
+import GlassSurface from '../../components/GlassSurface.js';
+import ScreenScroll from '../../components/ScreenScroll.js';
 
 export default function MoreScreen() {
   const navigation = useNavigation();
@@ -18,36 +21,36 @@ export default function MoreScreen() {
   return (
     <View className="flex-1">
       <TopHeader title="More" notificationsPath="Notifications" />
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <View className="bg-white/60 border border-gray200 rounded-xl p-4 mb-4">
-          <Text className="text-sm font-semibold text-ink">{user?.name}</Text>
-          <Text className="text-xs text-gray500">@{user?.username} · Store Owner</Text>
-        </View>
+      <ScreenScroll>
+        <GlassSurface className="mb-4 w-full">
+          <View className="p-4">
+            <Text className="text-sm font-semibold text-ink">{user?.name}</Text>
+            <Text className="text-xs text-gray600">@{user?.username} · Store Owner</Text>
+          </View>
+        </GlassSurface>
 
-        <View className="bg-white/60 border border-gray200 rounded-xl overflow-hidden mb-4">
+        <GlassSurface className="mb-4 w-full">
           {items.map((it, i) => (
             <Pressable
               key={it.to}
               onPress={() => navigation.navigate(it.to)}
-              className={`flex-row items-center gap-3 px-4 py-4 active:bg-gray100 ${
-                i > 0 ? 'border-t border-gray200' : ''
+              accessibilityRole="button"
+              accessibilityLabel={it.label}
+              className={`flex-row items-center gap-3 px-4 py-4 active:bg-white/40 ${
+                i > 0 ? 'border-t border-white/40' : ''
               }`}
             >
               <it.icon size={18} color="#0A0A0A" />
               <Text className="flex-1 text-sm font-medium text-ink">{it.label}</Text>
-              <ChevronRight size={18} color="#A3A3A3" />
+              <ChevronRight size={18} color="#737373" />
             </Pressable>
           ))}
-        </View>
+        </GlassSurface>
 
-        <Pressable
-          onPress={logout}
-          className="flex-row items-center justify-center gap-2 bg-white/60 border border-black rounded-xl px-4 py-4 active:bg-gray100"
-        >
-          <LogOut size={18} color="#000000" />
-          <Text className="text-sm font-medium text-black">Log Out</Text>
-        </Pressable>
-      </ScrollView>
+        <Button variant="secondary" icon={LogOut} onPress={logout} className="w-full">
+          Log Out
+        </Button>
+      </ScreenScroll>
     </View>
   );
 }

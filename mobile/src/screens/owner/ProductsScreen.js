@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, TextInput, ScrollView, Pressable, Modal, Alert } from 'react-native';
+import { View, Text, Pressable, Alert } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
-import { Plus, Search, Pencil, Trash2, SlidersHorizontal, AlertTriangle } from 'lucide-react-native';
+import { Plus, Pencil, Trash2, SlidersHorizontal, Package } from 'lucide-react-native';
 import client, { extractError } from '../../api/client.js';
 import { formatMoney } from '../../config.js';
 import { useToast } from '../../components/Toast.js';
@@ -10,13 +10,20 @@ import Button from '../../components/Button.js';
 import Input from '../../components/Input.js';
 import Badge from '../../components/Badge.js';
 import ProductImage from '../../components/ProductImage.js';
+import GlassSurface from '../../components/GlassSurface.js';
+import ScreenScroll from '../../components/ScreenScroll.js';
+import SearchField from '../../components/SearchField.js';
+import EmptyState from '../../components/EmptyState.js';
+import Sheet from '../../components/Sheet.js';
 import { SkeletonList } from '../../components/Skeleton.js';
+import { useResponsive } from '../../theme.js';
 
 const empty = { productCode: '', name: '', category: '', unit: 'pc', price: '', cost: '', stockQty: '', reorderLevel: '' };
 
 export default function ProductsScreen() {
   const toast = useToast();
   const isFocused = useIsFocused();
+  const { isTablet } = useResponsive();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -148,134 +155,213 @@ export default function ProductsScreen() {
   return (
     <View className="flex-1">
       <TopHeader title="Products" notificationsPath="Notifications" />
-      <View className="flex-row items-center bg-white/60 border border-gray300 rounded-xl px-3 mx-4 mt-4">
-        <Search size={16} color="#A3A3A3" />
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Search products"
-          placeholderTextColor="#000000"
-          className="flex-1 ml-2 py-3 text-sm text-ink"
-        />
-      </View>
-
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <Button icon={Plus} className="mb-4" onPress={openNew}>
-          Add Product
-        </Button>
+      <ScreenScroll>
+        <View className={isTablet ? 'mb-4 flex-row items-center gap-3' : 'mb-4 gap-3'}>
+          <SearchField
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search products"
+            className={isTablet ? 'flex-1' : ''}
+          />
+          <Button icon={Plus} onPress={openNew} className={isTablet ? '' : 'w-full'}>
+            Add Product
+          </Button>
+        </View>
 
         {loading ? (
           <SkeletonList rows={4} />
         ) : products.length === 0 ? (
-          <View className="items-center py-12 border border-dashed border-gray300 rounded-xl bg-white/60">
-            <Plus size={30} color="#A3A3A3" />
-            <Text className="mt-3 text-sm font-semibold text-ink">No products yet</Text>
-            <Text className="text-xs text-gray500 mt-1">Add your first product to start selling.</Text>
-          </View>
+          <EmptyState
+            icon={Package}
+            title={search.trim() ? 'No matching products' : 'No products yet'}
+            hint={
+              search.trim()
+                ? 'Try a different name or product code.'
+                : 'Add your first product to start selling.'
+            }
+          >
+            {!search.trim() ? (
+              <Button icon={Plus} onPress={openNew}>
+                Add Product
+              </Button>
+            ) : null}
+          </EmptyState>
         ) : (
-          <View className="gap-2">
-            {products.map((p) => (
-              <View key={String(p.id)} className={`bg-white/60 border rounded-xl p-4 ${p.isActive ? 'border-gray200' : 'border-gray200 opacity-60'}`}>
-                <View className="flex-row items-start justify-between">
-                  <View className="flex-row items-start flex-1 pr-2 gap-3">
-                    <ProductImage src={p.imageUrl} alt={p.name} size={56} iconSize={18} />
-                    <View className="flex-1">
-                      <View className="flex-row items-center gap-2 flex-wrap">
-                        <Text className="text-sm font-semibold text-ink">{p.name}</Text>
-                        {p.isLow && p.isActive ? <Badge status="low">Low</Badge> : null}
-                        {!p.isActive ? <Badge status="declined">Inactive</Badge> : null}
-                      </View>
-                      <Text className="text-xs text-gray500 mt-1">
-                        {formatMoney(p.price)} · stock {p.stockQty} {p.unit} · reorder {p.reorderLevel}
-                      </Text>
+          <GlassSurface className="w-full">
+            {products.map((p, i) => (
+              <View
+                key={String(p.id)}
+                className={`px-4 py-3 ${i > 0 ? 'border-t border-white/40' : ''} ${
+                  p.isActive ? '' : 'opacity-60'
+                }`}
+              >
+                <View className="flex-row items-start gap-3">
+                  <ProductImage src={p.imageUrl} alt={p.name} size={56} iconSize={18} />
+                  <View className="min-w-0 flex-1">
+                    <View className="flex-row flex-wrap items-center gap-2">
+                      <Text className="text-sm font-semibold text-ink">{p.name}</Text>
+                      {p.isLow && p.isActive ? <Badge status="low">Low</Badge> : null}
+                      {!p.isActive ? <Badge status="declined">Inactive</Badge> : null}
                     </View>
+                    <Text className="mt-1 text-xs text-gray600">
+                      {formatMoney(p.price)} · stock {p.stockQty} {p.unit} · reorder {p.reorderLevel}
+                    </Text>
                   </View>
                 </View>
-                <View className="flex-row gap-1 mt-3 justify-end">
-                  <Pressable onPress={() => openAdjust(p)} className="p-2 rounded-lg active:bg-gray100">
+                <View className="mt-2 flex-row justify-end gap-1">
+                  <Pressable
+                    onPress={() => openAdjust(p)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Adjust stock for ${p.name}`}
+                    hitSlop={4}
+                    className="rounded-lg p-2.5 active:bg-white/50"
+                  >
                     <SlidersHorizontal size={16} color="#525252" />
                   </Pressable>
-                  <Pressable onPress={() => openEdit(p)} className="p-2 rounded-lg active:bg-gray100">
+                  <Pressable
+                    onPress={() => openEdit(p)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Edit ${p.name}`}
+                    hitSlop={4}
+                    className="rounded-lg p-2.5 active:bg-white/50"
+                  >
                     <Pencil size={16} color="#525252" />
                   </Pressable>
-                  <Pressable onPress={() => confirmDelete(p)} className="p-2 rounded-lg active:bg-gray100">
+                  <Pressable
+                    onPress={() => confirmDelete(p)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove ${p.name}`}
+                    hitSlop={4}
+                    className="rounded-lg p-2.5 active:bg-white/50"
+                  >
                     <Trash2 size={16} color="#525252" />
                   </Pressable>
                 </View>
               </View>
             ))}
-          </View>
+          </GlassSurface>
         )}
-      </ScrollView>
+      </ScreenScroll>
 
-      {/* Add / Edit modal */}
-      <Modal visible={!!editing} transparent animationType="slide" onRequestClose={() => setEditing(null)}>
-        <View className="flex-1 bg-black/40 justify-end">
-          <View className="bg-white/90 rounded-t-xl p-5 max-h-[90%]">
-            <Text className="text-base font-semibold text-ink mb-4">
-              {editing === 'new' ? 'Add Product' : 'Edit Product'}
-            </Text>
-            <ScrollView>
-              <Input label="Name" value={form.name} onChangeText={(v) => setForm({ ...form, name: v })} error={formErr.name} />
-              <View className="flex-row gap-3">
-                <View className="flex-1">
-                  <Input label="Code" value={form.productCode} onChangeText={(v) => setForm({ ...form, productCode: v })} />
-                </View>
-                <View className="flex-1">
-                  <Input label="Category" value={form.category} onChangeText={(v) => setForm({ ...form, category: v })} />
-                </View>
-              </View>
-              <View className="flex-row gap-3">
-                <View className="flex-1">
-                  <Input label="Price" keyboardType="numeric" value={form.price} onChangeText={(v) => setForm({ ...form, price: v })} error={formErr.price} />
-                </View>
-                <View className="flex-1">
-                  <Input label="Cost" keyboardType="numeric" value={form.cost} onChangeText={(v) => setForm({ ...form, cost: v })} />
-                </View>
-              </View>
-              <View className="flex-row gap-3">
-                <View className="flex-1">
-                  <Input label="Unit" value={form.unit} onChangeText={(v) => setForm({ ...form, unit: v })} />
-                </View>
-                <View className="flex-1">
-                  <Input label="Stock" keyboardType="numeric" value={form.stockQty} onChangeText={(v) => setForm({ ...form, stockQty: v })} error={formErr.stockQty} />
-                </View>
-                <View className="flex-1">
-                  <Input label="Reorder" keyboardType="numeric" value={form.reorderLevel} onChangeText={(v) => setForm({ ...form, reorderLevel: v })} />
-                </View>
-              </View>
-            </ScrollView>
-            <View className="flex-row gap-2 mt-3">
-              <Button variant="secondary" className="flex-1" onPress={() => setEditing(null)} disabled={busy}>
-                Cancel
-              </Button>
-              <Button className="flex-1" onPress={save} disabled={busy}>
-                {busy ? 'Saving…' : 'Save'}
-              </Button>
-            </View>
+      {/* Add / Edit sheet */}
+      <Sheet
+        visible={!!editing}
+        onClose={() => setEditing(null)}
+        title={editing === 'new' ? 'Add Product' : 'Edit Product'}
+        footer={
+          <>
+            <Button variant="secondary" className="flex-1" onPress={() => setEditing(null)} disabled={busy}>
+              Cancel
+            </Button>
+            <Button className="flex-1" onPress={save} disabled={busy}>
+              {busy ? 'Saving…' : 'Save'}
+            </Button>
+          </>
+        }
+      >
+        {formErr.form ? (
+          <Text className="mb-3 text-xs font-medium text-black">{formErr.form}</Text>
+        ) : null}
+        <Input
+          label="Name"
+          value={form.name}
+          onChangeText={(v) => setForm({ ...form, name: v })}
+          error={formErr.name}
+        />
+        <View className="flex-row flex-wrap gap-3">
+          <View style={{ flexGrow: 1, flexBasis: 120 }}>
+            <Input
+              label="Code"
+              value={form.productCode}
+              onChangeText={(v) => setForm({ ...form, productCode: v })}
+            />
+          </View>
+          <View style={{ flexGrow: 1, flexBasis: 120 }}>
+            <Input
+              label="Category"
+              value={form.category}
+              onChangeText={(v) => setForm({ ...form, category: v })}
+            />
           </View>
         </View>
-      </Modal>
-
-      {/* Adjust modal */}
-      <Modal visible={!!adjust} transparent animationType="slide" onRequestClose={() => setAdjust(null)}>
-        <View className="flex-1 bg-black/40 justify-end">
-          <View className="bg-white/90 rounded-t-xl p-5">
-            <Text className="text-base font-semibold text-ink mb-1">Adjust stock</Text>
-            <Text className="text-xs text-gray500 mb-4">Current: {adjust?.stockQty}. Positive adds, negative reduces.</Text>
-            <Input label="Adjustment quantity" keyboardType="numeric" value={adjustForm.quantity} onChangeText={(v) => setAdjustForm({ ...adjustForm, quantity: v })} />
-            <Input label="Reason" value={adjustForm.reason} onChangeText={(v) => setAdjustForm({ ...adjustForm, reason: v })} />
-            <View className="flex-row gap-2 mt-2">
-              <Button variant="secondary" className="flex-1" onPress={() => setAdjust(null)}>
-                Cancel
-              </Button>
-              <Button className="flex-1" onPress={saveAdjust}>
-                Apply
-              </Button>
-            </View>
+        <View className="flex-row flex-wrap gap-3">
+          <View style={{ flexGrow: 1, flexBasis: 120 }}>
+            <Input
+              label="Price"
+              keyboardType="numeric"
+              value={form.price}
+              onChangeText={(v) => setForm({ ...form, price: v })}
+              error={formErr.price}
+            />
+          </View>
+          <View style={{ flexGrow: 1, flexBasis: 120 }}>
+            <Input
+              label="Cost"
+              keyboardType="numeric"
+              value={form.cost}
+              onChangeText={(v) => setForm({ ...form, cost: v })}
+            />
           </View>
         </View>
-      </Modal>
+        <View className="flex-row flex-wrap gap-3">
+          <View style={{ flexGrow: 1, flexBasis: 100 }}>
+            <Input
+              label="Unit"
+              value={form.unit}
+              onChangeText={(v) => setForm({ ...form, unit: v })}
+            />
+          </View>
+          <View style={{ flexGrow: 1, flexBasis: 100 }}>
+            <Input
+              label="Stock"
+              keyboardType="numeric"
+              value={form.stockQty}
+              onChangeText={(v) => setForm({ ...form, stockQty: v })}
+              error={formErr.stockQty}
+            />
+          </View>
+          <View style={{ flexGrow: 1, flexBasis: 100 }}>
+            <Input
+              label="Reorder"
+              keyboardType="numeric"
+              value={form.reorderLevel}
+              onChangeText={(v) => setForm({ ...form, reorderLevel: v })}
+            />
+          </View>
+        </View>
+      </Sheet>
+
+      {/* Adjust stock sheet */}
+      <Sheet
+        visible={!!adjust}
+        onClose={() => setAdjust(null)}
+        title="Adjust stock"
+        footer={
+          <>
+            <Button variant="secondary" className="flex-1" onPress={() => setAdjust(null)}>
+              Cancel
+            </Button>
+            <Button className="flex-1" onPress={saveAdjust}>
+              Apply
+            </Button>
+          </>
+        }
+      >
+        <Text className="mb-4 text-xs text-gray600">
+          Current: {adjust?.stockQty}. Positive adds, negative reduces.
+        </Text>
+        <Input
+          label="Adjustment quantity"
+          keyboardType="numeric"
+          value={adjustForm.quantity}
+          onChangeText={(v) => setAdjustForm({ ...adjustForm, quantity: v })}
+        />
+        <Input
+          label="Reason"
+          value={adjustForm.reason}
+          onChangeText={(v) => setAdjustForm({ ...adjustForm, reason: v })}
+        />
+      </Sheet>
     </View>
   );
 }

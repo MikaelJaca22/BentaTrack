@@ -10,20 +10,23 @@ export default function TopBar({ unread = 0, notificationsPath }) {
 
   return (
     <header className="glass-nav sticky top-0 z-30 border-b no-print">
-      {/* minmax(0,..) lets the long brand line wrap instead of overflowing on narrow screens */}
-      <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center px-4 md:px-8 h-16">
-        <div />
-        <div className="text-center min-w-0 px-2">
-          <p className="text-base font-bold text-primary leading-snug">
-            BentaTrack: {SYSTEM_TITLE}
+      {/* Phones get a two-column bar (short brand + controls). The full centred
+          tagline returns on larger screens where there is room for it, and
+          truncation guarantees the text never spills over the controls. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-2 px-4 md:px-8 min-h-16 py-2">
+        <div className="hidden md:block" />
+        <div className="min-w-0 md:text-center md:px-2">
+          <p className="truncate text-base font-bold text-primary leading-snug">
+            BentaTrack
+            <span className="hidden lg:inline">: {SYSTEM_TITLE}</span>
           </p>
         </div>
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="flex min-w-0 items-center justify-end gap-1.5">
           {notificationsPath ? (
             <button
               onClick={() => navigate(notificationsPath)}
               aria-label="Notifications"
-              className="inline-flex items-center justify-center relative p-2.5 rounded-xl hover:bg-gray100 text-black touch-target"
+              className="inline-flex shrink-0 items-center justify-center relative p-2.5 rounded-xl hover:bg-gray100 text-black touch-target"
             >
               <BellDot size={16} strokeWidth={1.5} />
               {unread > 0 ? (
@@ -33,9 +36,9 @@ export default function TopBar({ unread = 0, notificationsPath }) {
               ) : null}
             </button>
           ) : null}
-          <span className="inline-flex items-center gap-1.5 text-xs text-black px-2">
+          <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-black px-2">
             <ProfileAvatar user={user} />
-            {user?.name}
+            <span className="hidden lg:inline truncate">{user?.name}</span>
           </span>
           <button
             onClick={() => {
@@ -43,7 +46,7 @@ export default function TopBar({ unread = 0, notificationsPath }) {
               navigate('/login');
             }}
             aria-label="Log out"
-            className="p-2.5 rounded-xl hover:bg-gray100 text-black touch-target"
+            className="shrink-0 p-2.5 rounded-xl hover:bg-gray100 text-black touch-target"
           >
             <LogOut size={16} strokeWidth={1.5} />
           </button>

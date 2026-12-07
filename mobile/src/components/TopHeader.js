@@ -6,13 +6,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext.js';
 import client from '../api/client.js';
 import GlassSurface from './GlassSurface.js';
+import ProfileAvatar from './ProfileAvatar.js';
+import { GLASS, useResponsive } from '../theme.js';
 
-// Header shown at the top of tab screens (title, notifications, logout).
+// Header shown at the top of tab screens (title, notifications, logout). It
+// mirrors the web TopBar's frosted navigation surface and adds the role avatar.
 export default function TopHeader({ title, notificationsPath }) {
   const navigation = useNavigation();
   const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
+  const { contentPadding, contentMaxWidth, isTablet } = useResponsive();
   const [unread, setUnread] = useState(0);
 
   useEffect(() => {
@@ -39,37 +43,71 @@ export default function TopHeader({ title, notificationsPath }) {
     <GlassSurface
       className="w-full"
       rounded="rounded-none"
-      borderColor="rgba(255, 255, 255, 0.6)"
+      variant="nav"
+      borderColor={GLASS.borderNav}
       blurred
+      intensity={55}
     >
-      <View
-        style={{ paddingTop: insets.top + 12 }}
-        className="px-4 pb-3 flex-row items-center justify-between"
-      >
-        <View className="flex-1 pr-3">
-          <Text className="text-base font-semibold text-ink" numberOfLines={1}>
-            {title}
-          </Text>
-          <Text className="text-[11px] text-gray500" numberOfLines={1}>
-            BentaTrack · {user?.name}
-          </Text>
-        </View>
-        {notificationsPath ? (
-          <Pressable
-            onPress={() => navigation.navigate(notificationsPath)}
-            className="p-2 rounded-lg active:bg-gray100 mr-1"
-          >
-            <Bell size={20} color="#0A0A0A" />
-            {unread > 0 ? (
-              <View className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-black items-center justify-center">
-                <Text className="text-white text-[9px]">{unread > 9 ? '9+' : unread}</Text>
-              </View>
+      <View style={{ paddingTop: insets.top + 10 }}>
+        <View
+          style={{
+            width: '100%',
+            maxWidth: contentMaxWidth,
+            alignSelf: 'center',
+            paddingHorizontal: contentPadding,
+          }}
+          className="flex-row items-center justify-between pb-3"
+        >
+          <View className="min-w-0 flex-1 pr-3">
+            <Text
+              className={`${isTablet ? 'text-lg' : 'text-base'} font-semibold text-ink`}
+              numberOfLines={1}
+            >
+              {title}
+            </Text>
+            <Text
+              className={`${isTablet ? 'text-xs' : 'text-[11px]'} text-gray600`}
+              numberOfLines={1}
+            >
+              BentaTrack · {user?.name}
+            </Text>
+          </View>
+
+          <View className="flex-row items-center gap-1">
+            {notificationsPath ? (
+              <Pressable
+                onPress={() => navigation.navigate(notificationsPath)}
+                accessibilityRole="button"
+                accessibilityLabel="Notifications"
+                hitSlop={6}
+                className="relative rounded-lg p-2 active:bg-white/50"
+              >
+                <Bell size={20} color="#0A0A0A" strokeWidth={1.5} />
+                {unread > 0 ? (
+                  <View className="absolute -right-0.5 -top-0.5 min-w-[16px] items-center justify-center rounded-full border border-black bg-white px-1">
+                    <Text className="text-[9px] font-medium text-black">
+                      {unread > 9 ? '9+' : unread}
+                    </Text>
+                  </View>
+                ) : null}
+              </Pressable>
             ) : null}
-          </Pressable>
-        ) : null}
-        <Pressable onPress={logout} className="p-2 rounded-lg active:bg-gray100">
-          <LogOut size={20} color="#0A0A0A" />
-        </Pressable>
+
+            <View className="px-1">
+              <ProfileAvatar user={user} size={28} />
+            </View>
+
+            <Pressable
+              onPress={logout}
+              accessibilityRole="button"
+              accessibilityLabel="Log out"
+              hitSlop={6}
+              className="rounded-lg p-2 active:bg-white/50"
+            >
+              <LogOut size={20} color="#0A0A0A" strokeWidth={1.5} />
+            </Pressable>
+          </View>
+        </View>
       </View>
     </GlassSurface>
   );

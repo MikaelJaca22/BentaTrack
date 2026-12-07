@@ -1,15 +1,18 @@
 import { View, Text } from 'react-native';
 import { X, AlertTriangle } from 'lucide-react-native';
+import { GLASS } from '../theme.js';
 
-// Monochrome status badges for React Native.
+// Monochrome glass badges matching the web app: a translucent white field with
+// a black / grey outline, never a solid fill.
 const map = {
-  pending: { bg: 'bg-white/70', border: 'border-gray400', text: 'text-black', icon: null, fg: '#000000' },
-  accepted: { bg: 'bg-gray200', border: 'border-gray200', text: 'text-black', icon: null, fg: '#000000' },
-  delivered: { bg: 'bg-gray800', border: 'border-gray800', text: 'text-white', icon: null, fg: '#FFFFFF' },
-  completed: { bg: 'bg-black', border: 'border-black', text: 'text-white', icon: null, fg: '#FFFFFF' },
-  declined: { bg: 'bg-white/70', border: 'border-gray400', text: 'text-gray600', icon: X, fg: '#525252' },
-  discrepancy: { bg: 'bg-white/70', border: 'border-black', text: 'text-black', icon: AlertTriangle, fg: '#000000' },
-  low: { bg: 'bg-white/70', border: 'border-black', text: 'text-black', icon: AlertTriangle, fg: '#000000' },
+  pending: { border: '#000000', text: 'text-black', icon: null, fg: '#000000', width: 1 },
+  accepted: { border: GLASS.border, text: 'text-black', icon: null, fg: '#000000', width: 1 },
+  delivered: { border: '#000000', text: 'text-black', icon: null, fg: '#000000', width: 1 },
+  completed: { border: '#000000', text: 'text-black', icon: null, fg: '#000000', width: 1 },
+  declined: { border: '#A3A3A3', text: 'text-gray600', icon: X, fg: '#525252', width: 1 },
+  discrepancy: { border: '#000000', text: 'text-black', icon: AlertTriangle, fg: '#000000', width: 2 },
+  low: { border: '#000000', text: 'text-black', icon: AlertTriangle, fg: '#000000', width: 2 },
+  default: { border: '#D4D4D4', text: 'text-black', icon: null, fg: '#000000', width: 1 },
 };
 
 const labels = {
@@ -22,15 +25,19 @@ const labels = {
 };
 
 export default function Badge({ status = 'pending', children }) {
-  const s = map[status] || map.pending;
+  const s = map[status] || map.default;
   const Icon = s.icon;
-  const borderWidth = status === 'discrepancy' || status === 'low' ? 2 : 1;
+
   return (
     <View
-      className={`flex-row items-center gap-1 rounded-xl px-2.5 py-1 ${s.bg} ${s.border}`}
-      style={{ borderWidth }}
+      className="flex-row items-center gap-1 rounded-xl px-2.5 py-1"
+      style={{
+        backgroundColor: GLASS.backgroundField,
+        borderColor: s.border,
+        borderWidth: s.width,
+      }}
     >
-      {Icon ? <Icon size={12} color={s.fg} strokeWidth={2.5} /> : null}
+      {Icon ? <Icon size={12} color={s.fg} strokeWidth={2.2} /> : null}
       <Text className={`text-xs font-medium ${s.text}`}>
         {children || labels[status] || status}
       </Text>

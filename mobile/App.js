@@ -11,7 +11,7 @@ const theme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    background: '#F5F5F5',
+    background: 'transparent',
     card: '#FFFFFF',
     text: '#0A0A0A',
     primary: '#000000',

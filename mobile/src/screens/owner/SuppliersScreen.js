@@ -1,10 +1,14 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, TextInput, ScrollView, Pressable, Alert } from 'react-native';
-import { Search, UserPlus, Trash2, Users } from 'lucide-react-native';
+import { View, Text, Pressable, Alert } from 'react-native';
+import { UserPlus, Trash2, Users } from 'lucide-react-native';
 import client, { extractError } from '../../api/client.js';
 import { useToast } from '../../components/Toast.js';
 import Button from '../../components/Button.js';
 import OnBgText from '../../components/OnBgText.js';
+import GlassSurface from '../../components/GlassSurface.js';
+import ScreenScroll from '../../components/ScreenScroll.js';
+import SearchField from '../../components/SearchField.js';
+import EmptyState from '../../components/EmptyState.js';
 import { SkeletonList } from '../../components/Skeleton.js';
 
 export default function SuppliersScreen() {
@@ -84,37 +88,50 @@ export default function SuppliersScreen() {
   }
 
   return (
-    <ScrollView className="flex-1" contentContainerStyle={{ padding: 16 }}>
-      <OnBgText className="text-sm font-semibold mb-2">Linked Suppliers</OnBgText>
+    <ScreenScroll>
+      <OnBgText className="mb-2 text-sm font-semibold">Linked Suppliers</OnBgText>
       {loading ? (
         <SkeletonList rows={2} />
       ) : linked.length === 0 ? (
-        <View className="flex-row items-center gap-2 py-6 border border-dashed border-gray300 rounded-xl bg-white/60 justify-center">
-          <Users size={22} color="#A3A3A3" />
-          <Text className="text-sm font-semibold text-ink">No linked suppliers</Text>
-        </View>
+        <EmptyState
+          icon={Users}
+          title="No linked suppliers"
+          hint="Search for a supplier account below and link it to your store."
+        />
       ) : (
-        <View className="bg-white/60 border border-gray200 rounded-xl overflow-hidden mb-5">
+        <GlassSurface className="mb-5 w-full">
           {linked.map((s, i) => (
-            <View key={String(s.id)} className={`flex-row items-center justify-between px-4 py-3 ${i > 0 ? 'border-t border-gray200' : ''}`}>
-              <View>
+            <View
+              key={String(s.id)}
+              className={`flex-row items-center justify-between px-4 py-3 ${
+                i > 0 ? 'border-t border-white/40' : ''
+              }`}
+            >
+              <View className="min-w-0 flex-1 pr-2">
                 <Text className="text-sm font-medium text-ink">{s.name}</Text>
-                <Text className="text-xs text-gray500">@{s.username}</Text>
+                <Text className="text-xs text-gray600">@{s.username}</Text>
               </View>
-              <Pressable onPress={() => confirmUnlink(s)} className="p-2">
+              <Pressable
+                onPress={() => confirmUnlink(s)}
+                accessibilityRole="button"
+                accessibilityLabel={`Unlink ${s.name}`}
+                className="rounded-lg p-2.5 active:bg-white/40"
+              >
                 <Trash2 size={16} color="#525252" />
               </Pressable>
             </View>
           ))}
-        </View>
+        </GlassSurface>
       )}
 
-      <OnBgText className="text-sm font-semibold mb-2">Register Supplier (find an account)</OnBgText>
-      <View className="flex-row items-center bg-white/60 border border-gray300 rounded-xl px-3 mb-3">
-        <Search size={16} color="#A3A3A3" />
-        <TextInput value={q} onChangeText={setQ} placeholder="Search by name or username" placeholderTextColor="#000000" className="flex-1 ml-2 py-3 text-sm text-ink" />
-      </View>
-      <OnBgText className="text-xs mb-3">
+      <OnBgText className="mb-2 text-sm font-semibold">Register Supplier (find an account)</OnBgText>
+      <SearchField
+        value={q}
+        onChangeText={setQ}
+        placeholder="Search by name or username"
+        className="mb-3"
+      />
+      <OnBgText className="mb-3 text-xs">
         Only suppliers who created their own accounts can be linked. There are no preloaded suppliers.
       </OnBgText>
 
@@ -123,20 +140,25 @@ export default function SuppliersScreen() {
       ) : q.trim() === '' ? null : results.length === 0 ? (
         <OnBgText className="text-sm">No matching suppliers found.</OnBgText>
       ) : (
-        <View className="bg-white/60 border border-gray200 rounded-xl overflow-hidden">
+        <GlassSurface className="w-full">
           {results.map((s, i) => (
-            <View key={String(s.id)} className={`flex-row items-center justify-between px-4 py-3 ${i > 0 ? 'border-t border-gray200' : ''}`}>
-              <View className="flex-1 pr-2">
+            <View
+              key={String(s.id)}
+              className={`flex-row items-center justify-between px-4 py-3 ${
+                i > 0 ? 'border-t border-white/40' : ''
+              }`}
+            >
+              <View className="min-w-0 flex-1 pr-2">
                 <Text className="text-sm font-medium text-ink">{s.name}</Text>
-                <Text className="text-xs text-gray500">@{s.username}</Text>
+                <Text className="text-xs text-gray600">@{s.username}</Text>
               </View>
               <Button variant="secondary" icon={UserPlus} onPress={() => link(s.id)}>
                 Link
               </Button>
             </View>
           ))}
-        </View>
+        </GlassSurface>
       )}
-    </ScrollView>
+    </ScreenScroll>
   );
 }

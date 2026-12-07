@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, Text, TextInput, ScrollView, Pressable, Modal, Alert } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { Plus, Truck, X, Minus, Search } from 'lucide-react-native';
 import client, { extractError } from '../../api/client.js';
@@ -9,7 +9,13 @@ import Button from '../../components/Button.js';
 import Input from '../../components/Input.js';
 import Badge from '../../components/Badge.js';
 import ProductImage from '../../components/ProductImage.js';
+import GlassSurface from '../../components/GlassSurface.js';
+import ScreenScroll from '../../components/ScreenScroll.js';
+import SearchField from '../../components/SearchField.js';
+import EmptyState from '../../components/EmptyState.js';
+import Sheet from '../../components/Sheet.js';
 import { SkeletonList } from '../../components/Skeleton.js';
+import { useResponsive } from '../../theme.js';
 
 // Stable identity so CreateRequest's effect does not reset its form on every
 // parent render when no products were preselected.
@@ -19,6 +25,7 @@ export default function RestockScreen({ route }) {
   const toast = useToast();
   const navigation = useNavigation();
   const isFocused = useIsFocused();
+  const { isTablet } = useResponsive();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
@@ -52,41 +59,45 @@ export default function RestockScreen({ route }) {
   return (
     <View className="flex-1">
       <TopHeader title="Restock" notificationsPath="Notifications" />
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <Button icon={Plus} className="mb-4" onPress={() => setCreating(true)}>
+      <ScreenScroll>
+        <Button icon={Plus} className={isTablet ? 'mb-4 self-start' : 'mb-4 w-full'} onPress={() => setCreating(true)}>
           New Request
         </Button>
 
         {loading ? (
           <SkeletonList rows={3} />
         ) : requests.length === 0 ? (
-          <View className="items-center py-12 border border-dashed border-gray300 rounded-xl bg-white/60">
-            <Truck size={30} color="#A3A3A3" />
-            <Text className="mt-3 text-sm font-semibold text-ink">No restock requests yet</Text>
-            <Text className="text-xs text-gray500 mt-1">Create a request to send to a supplier.</Text>
-          </View>
+          <EmptyState
+            icon={Truck}
+            title="No restock requests yet"
+            hint="Create a request to send to a linked supplier."
+          >
+            <Button variant="secondary" icon={Plus} onPress={() => setCreating(true)}>
+              New Request
+            </Button>
+          </EmptyState>
         ) : (
-          <View className="bg-white/60 border border-gray200 rounded-xl overflow-hidden">
+          <GlassSurface className="w-full">
             {requests.map((r, i) => (
               <Pressable
                 key={String(r.id)}
                 onPress={() => navigation.navigate('RestockDetail', { id: r.id })}
-                className={`flex-row items-center justify-between px-4 py-3 active:bg-gray100 ${
-                  i > 0 ? 'border-t border-gray200' : ''
+                className={`flex-row items-center justify-between px-4 py-3 active:bg-white/40 ${
+                  i > 0 ? 'border-t border-white/40' : ''
                 }`}
               >
-                <View className="flex-1 pr-2">
+                <View className="min-w-0 flex-1 pr-2">
                   <Text className="text-sm font-medium text-ink">Request #{r.id}</Text>
-                  <Text className="text-xs text-gray500">
+                  <Text className="text-xs text-gray600">
                     {r.itemCount} item(s) · {r.counterpart}
                   </Text>
                 </View>
                 <Badge status={r.status} />
               </Pressable>
             ))}
-          </View>
+          </GlassSurface>
         )}
-      </ScrollView>
+      </ScreenScroll>
 
       <CreateRequest
         visible={creating}
@@ -186,86 +197,122 @@ function CreateRequest({ visible, onClose, onCreated, preselect }) {
     .slice(0, 5);
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 bg-black/40 justify-end">
-        <View className="bg-white/90 rounded-t-xl p-5 max-h-[92%]">
-          <Text className="text-base font-semibold text-ink mb-4">Create Restock Request</Text>
-          <ScrollView>
-            {suppliers.length === 0 ? (
-              <Text className="text-sm text-gray600 mb-3">
-                No suppliers linked yet. Link one from the Suppliers screen first.
-              </Text>
-            ) : (
-              <View className="mb-3">
-                <Text className="mb-1.5 text-sm font-medium text-ink">Supplier</Text>
-                {suppliers.map((s) => (
-                  <Pressable
-                    key={String(s.id)}
-                    onPress={() => setSupplierId(String(s.id))}
-                    className={`flex-row items-center justify-between px-3 py-3 rounded-xl border mb-2 ${
-                      supplierId === String(s.id) ? 'bg-black border-black' : 'bg-white/60 border-gray300'
-                    }`}
-                  >
-                    <Text className={supplierId === String(s.id) ? 'text-white text-sm' : 'text-ink text-sm'}>
-                      {s.name}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            )}
-
-            <Text className="mb-1.5 text-sm font-medium text-ink">Add products</Text>
-            <View className="flex-row items-center bg-white/60 border border-gray300 rounded-xl px-3 mb-2">
-              <Search size={16} color="#A3A3A3" />
-              <TextInput value={pq} onChangeText={setPq} placeholder="Search product" placeholderTextColor="#000000" className="flex-1 ml-2 py-2.5 text-sm text-ink" />
-            </View>
-            {filtered.map((p) => (
-              <Pressable key={String(p.id)} onPress={() => addLine(p)} className="flex-row items-center justify-between px-3 py-2.5 rounded-lg border border-gray200 mb-1.5">
-                <View className="flex-row items-center flex-1 pr-2 gap-2">
-                  <ProductImage src={p.imageUrl} alt={p.name} size={36} iconSize={14} />
-                  <Text className="text-sm text-ink flex-1" numberOfLines={1}>{p.name}</Text>
-                </View>
-                <Text className="text-xs text-gray500">stock {p.stockQty}</Text>
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      title="Create Restock Request"
+      footer={
+        <>
+          <Button variant="secondary" className="flex-1" onPress={onClose} disabled={busy}>
+            Cancel
+          </Button>
+          <Button className="flex-1" onPress={submit} disabled={busy || suppliers.length === 0}>
+            {busy ? 'Sending…' : 'Send'}
+          </Button>
+        </>
+      }
+    >
+      {suppliers.length === 0 ? (
+        <Text className="mb-3 text-sm text-gray600">
+          No suppliers linked yet. Link one from the Suppliers screen first.
+        </Text>
+      ) : (
+        <View className="mb-3">
+          <Text className="mb-1.5 text-sm font-medium text-ink">Supplier</Text>
+          {suppliers.map((s) => {
+            const active = supplierId === String(s.id);
+            return (
+              <Pressable
+                key={String(s.id)}
+                onPress={() => setSupplierId(String(s.id))}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                className={`mb-2 flex-row items-center justify-between rounded-xl border px-3 py-3 ${
+                  active ? 'bg-black border-black' : 'bg-white/[0.68] border-white/[0.68]'
+                }`}
+              >
+                <Text className={`text-sm ${active ? 'text-white' : 'text-ink'}`}>{s.name}</Text>
+                {active ? <Text className="text-xs text-white">Selected</Text> : null}
               </Pressable>
-            ))}
-
-            {lines.length > 0 && (
-              <View className="mt-3">
-                <Text className="text-xs font-medium text-gray600 mb-2">Items</Text>
-                {lines.map((l) => (
-                  <View key={String(l.productId)} className="flex-row items-center justify-between py-2">
-                    <ProductImage src={l.imageUrl} alt={l.name} size={36} iconSize={14} />
-                    <Text className="flex-1 text-sm text-ink ml-2">{l.name}</Text>
-                    <Pressable onPress={() => setQty(l.productId, l.quantity - 1)} className="p-2 rounded-lg border border-gray300">
-                      <Minus size={14} color="#000000" />
-                    </Pressable>
-                    <Text className="w-10 text-center text-sm">{l.quantity}</Text>
-                    <Pressable onPress={() => setQty(l.productId, l.quantity + 1)} className="p-2 rounded-lg border border-gray300">
-                      <Plus size={14} color="#000000" />
-                    </Pressable>
-                    <Pressable onPress={() => setLines((prev) => prev.filter((x) => x.productId !== l.productId))} className="p-2 ml-1">
-                      <X size={16} color="#525252" />
-                    </Pressable>
-                  </View>
-                ))}
-              </View>
-            )}
-
-            <View className="mt-3">
-              <Input label="Note (optional)" value={note} onChangeText={setNote} />
-            </View>
-            {err ? <Text className="text-xs font-medium text-black mb-2">{err}</Text> : null}
-          </ScrollView>
-          <View className="flex-row gap-2 mt-3">
-            <Button variant="secondary" className="flex-1" onPress={onClose} disabled={busy}>
-              Cancel
-            </Button>
-            <Button className="flex-1" onPress={submit} disabled={busy || suppliers.length === 0}>
-              {busy ? 'Sending…' : 'Send'}
-            </Button>
-          </View>
+            );
+          })}
         </View>
+      )}
+
+      <Text className="mb-1.5 text-sm font-medium text-ink">Add products</Text>
+      <SearchField value={pq} onChangeText={setPq} placeholder="Search product" className="mb-2" />
+      {filtered.length > 0 ? (
+        <View className="mb-1 overflow-hidden rounded-xl border border-white/50">
+          {filtered.map((p, i) => (
+            <Pressable
+              key={String(p.id)}
+              onPress={() => addLine(p)}
+              className={`flex-row items-center justify-between px-3 py-2.5 active:bg-white/40 ${
+                i > 0 ? 'border-t border-white/40' : ''
+              }`}
+            >
+              <View className="min-w-0 flex-1 flex-row items-center gap-2 pr-2">
+                <ProductImage src={p.imageUrl} alt={p.name} size={36} iconSize={14} />
+                <Text className="flex-1 text-sm text-ink" numberOfLines={1}>
+                  {p.name}
+                </Text>
+              </View>
+              <Text className="text-xs text-gray600">stock {p.stockQty}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+
+      {lines.length > 0 && (
+        <View className="mt-3">
+          <Text className="mb-2 text-xs font-medium text-gray600">Items</Text>
+          {lines.map((l) => (
+            <View key={String(l.productId)} className="mb-2 rounded-xl border border-white/50 bg-white/40 p-2.5">
+              <View className="flex-row items-center gap-2">
+                <ProductImage src={l.imageUrl} alt={l.name} size={36} iconSize={14} />
+                <Text className="min-w-0 flex-1 text-sm text-ink" numberOfLines={1}>
+                  {l.name}
+                </Text>
+                <Pressable
+                  onPress={() => setLines((prev) => prev.filter((x) => x.productId !== l.productId))}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Remove ${l.name}`}
+                  className="p-1.5"
+                >
+                  <X size={16} color="#525252" />
+                </Pressable>
+              </View>
+              <View className="mt-2 flex-row items-center justify-between">
+                <View className="flex-row items-center gap-2">
+                  <Pressable
+                    onPress={() => setQty(l.productId, l.quantity - 1)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Decrease quantity"
+                    className="rounded-lg border border-white/70 bg-white/50 p-2 active:bg-white/80"
+                  >
+                    <Minus size={14} color="#000000" />
+                  </Pressable>
+                  <Text className="w-10 text-center text-sm">{l.quantity}</Text>
+                  <Pressable
+                    onPress={() => setQty(l.productId, l.quantity + 1)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Increase quantity"
+                    className="rounded-lg border border-white/70 bg-white/50 p-2 active:bg-white/80"
+                  >
+                    <Plus size={14} color="#000000" />
+                  </Pressable>
+                </View>
+                <Text className="text-xs text-gray600">Qty {l.quantity}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
+
+      <View className="mt-3">
+        <Input label="Note (optional)" value={note} onChangeText={setNote} />
       </View>
-    </Modal>
+      {err ? <Text className="mb-2 text-xs font-medium text-black">{err}</Text> : null}
+    </Sheet>
   );
 }

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
+  Image,
   ScrollView,
   Pressable,
   KeyboardAvoidingView,
@@ -15,7 +16,8 @@ import Button from '../../components/Button.js';
 import Input from '../../components/Input.js';
 import GlassSurface from '../../components/GlassSurface.js';
 import ScreenBackground from '../../components/ScreenBackground.js';
-import { SYSTEM_TITLE } from '../../config.js';
+
+const LOGO = require('../../../assets/logo.png');
 
 export default function CreateAccountScreen({ navigation }) {
   const { register } = useAuth();
@@ -65,76 +67,98 @@ export default function CreateAccountScreen({ navigation }) {
       >
         <ScrollView
           contentContainerStyle={{
-            padding: 24,
+            flexGrow: 1,
+            justifyContent: 'center',
             paddingTop: insets.top + 24,
             paddingBottom: insets.bottom + 24,
           }}
+          keyboardShouldPersistTaps="handled"
         >
-          <View className="mb-6">
-            <Text className="text-lg font-bold text-ink">Create Account</Text>
-            <Text className="mt-1 text-xs text-gray500">{SYSTEM_TITLE}</Text>
-          </View>
-
-          <GlassSurface className="w-full" rounded="rounded-2xl" intensity={55} blurred>
-            <View className="p-5">
-              <Text className="mb-1.5 text-sm font-medium text-ink">Account Type</Text>
-              <View className="flex-row gap-2 mb-4">
-                {[
-                  { v: 'store_owner', l: 'Store Owner' },
-                  { v: 'supplier', l: 'Supplier' },
-                ].map((opt) => (
-                  <Pressable
-                    key={opt.v}
-                    onPress={() => setRole(opt.v)}
-                    className={`flex-1 rounded-xl py-3 items-center border ${
-                      role === opt.v ? 'bg-black border-black' : 'bg-white/60 border-white/70'
-                    }`}
-                  >
-                    <Text className={`text-sm font-medium ${role === opt.v ? 'text-white' : 'text-black'}`}>
-                      {opt.l}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-
-              <Input label={nameLabel} value={name} onChangeText={setName} error={fieldErr.name} />
-              <Input
-                label="Username"
-                autoCapitalize="none"
-                value={username}
-                onChangeText={setUsername}
-                error={fieldErr.username}
-              />
-              <Input
-                label="Password"
-                secureTextEntry
-                value={password}
-                onChangeText={setPassword}
-                error={fieldErr.password}
-              />
-              <Input
-                label="Confirm Password"
-                secureTextEntry
-                value={confirm}
-                onChangeText={setConfirm}
-                error={fieldErr.confirm}
-              />
-
-              {error ? (
-                <View className="flex-row items-center gap-1.5 mb-3">
-                  <AlertCircle size={16} color="#000000" />
-                  <Text className="text-sm font-medium text-black">{error}</Text>
+          <View className="w-full self-center px-5" style={{ maxWidth: 420 }}>
+            <GlassSurface className="w-full" rounded="rounded-2xl" intensity={55} blurred>
+              <View className="p-5">
+                <View className="mb-4 items-center">
+                  <Image
+                    source={LOGO}
+                    resizeMode="contain"
+                    accessibilityLabel="BentaTrack logo"
+                    style={{ width: 200, height: 100 }}
+                  />
                 </View>
-              ) : null}
 
-              <Button onPress={onSubmit} disabled={busy} className="mb-2">
-                {busy ? 'Creating…' : 'Create Account'}
-              </Button>
+                <Text className="mb-1.5 text-sm font-medium text-ink">Account Type</Text>
+                <View className="mb-4 flex-row gap-2">
+                  {[
+                    { v: 'store_owner', l: 'Store Owner' },
+                    { v: 'supplier', l: 'Supplier' },
+                  ].map((opt) => {
+                    const active = role === opt.v;
+                    return (
+                      <Pressable
+                        key={opt.v}
+                        onPress={() => setRole(opt.v)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
+                        className={`flex-1 items-center rounded-xl border px-3 py-3 ${
+                          active ? 'bg-black border-black' : 'bg-white/[0.68] border-white/[0.68]'
+                        }`}
+                      >
+                        <Text className={`text-sm font-medium ${active ? 'text-white' : 'text-ink'}`}>
+                          {opt.l}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+
+                <Input label={nameLabel} value={name} onChangeText={setName} error={fieldErr.name} />
+                <Input
+                  label="Username"
+                  placeholder="4-20 characters"
+                  autoCapitalize="none"
+                  autoComplete="username"
+                  value={username}
+                  onChangeText={setUsername}
+                  error={fieldErr.username}
+                />
+                <Input
+                  label="Password"
+                  placeholder="At least 8 characters"
+                  secureTextEntry
+                  autoComplete="new-password"
+                  value={password}
+                  onChangeText={setPassword}
+                  error={fieldErr.password}
+                />
+                <Input
+                  label="Confirm Password"
+                  placeholder="Re-enter your password"
+                  secureTextEntry
+                  autoComplete="new-password"
+                  value={confirm}
+                  onChangeText={setConfirm}
+                  error={fieldErr.confirm}
+                />
+
+                {error ? (
+                  <View className="mb-1 flex-row items-center gap-1.5">
+                    <AlertCircle size={16} color="#000000" />
+                    <Text className="flex-1 text-sm font-medium text-black">{error}</Text>
+                  </View>
+                ) : null}
+
+                <Button onPress={onSubmit} disabled={busy} className="w-full">
+                  {busy ? 'Creating…' : 'Create Account'}
+                </Button>
+              </View>
+            </GlassSurface>
+
+            <View className="mt-4 items-center">
               <Button variant="secondary" onPress={() => navigation.goBack()}>
                 Back to Sign In
               </Button>
             </View>
-          </GlassSurface>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </ScreenBackground>

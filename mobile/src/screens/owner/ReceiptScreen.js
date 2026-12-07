@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Printer, Share2 } from 'lucide-react-native';
@@ -7,6 +7,7 @@ import client, { extractError } from '../../api/client.js';
 import { formatMoney, SYSTEM_TITLE } from '../../config.js';
 import { useToast } from '../../components/Toast.js';
 import Button from '../../components/Button.js';
+import ScreenScroll from '../../components/ScreenScroll.js';
 
 function receiptHtml(data) {
   const rows = data.items
@@ -87,56 +88,57 @@ export default function ReceiptScreen({ route }) {
   if (!data) return null;
 
   return (
-    <View className="flex-1">
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <View className="flex-row justify-end gap-2 mb-3">
-          <Button variant="secondary" icon={Printer} onPress={() => printOrShare(false)} disabled={busy}>
-            Print
-          </Button>
-          <Button variant="ghost" icon={Share2} onPress={() => printOrShare(true)} disabled={busy}>
-            Share
-          </Button>
+    <ScreenScroll>
+      <View className="mb-3 flex-row justify-end gap-2">
+        <Button variant="secondary" icon={Printer} onPress={() => printOrShare(false)} disabled={busy}>
+          Print
+        </Button>
+        <Button variant="ghost" icon={Share2} onPress={() => printOrShare(true)} disabled={busy}>
+          Share
+        </Button>
+      </View>
+
+      <View
+        className="w-full self-center rounded-xl border border-gray200 bg-white p-6"
+        style={{ maxWidth: 448 }}
+      >
+        <View className="items-center border-b border-gray200 pb-4">
+          <Text className="text-sm font-bold text-ink">BentaTrack</Text>
+          <Text className="mt-1 text-center text-[11px] text-gray600">{SYSTEM_TITLE}</Text>
         </View>
 
-        <View className="bg-white border border-gray200 rounded-xl p-6">
-          <View className="items-center border-b border-gray200 pb-4">
-            <Text className="text-sm font-bold text-ink">BentaTrack</Text>
-            <Text className="text-[11px] text-gray500 text-center mt-1">{SYSTEM_TITLE}</Text>
-          </View>
+        <KV label="Store" value={data.store.name} />
+        <KV label="Receipt" value={data.sale.receiptNo} />
+        <KV label="Date" value={data.sale.createdAt} />
 
-          <KV label="Store" value={data.store.name} />
-          <KV label="Receipt" value={data.sale.receiptNo} />
-          <KV label="Date" value={data.sale.createdAt} />
-
-          <View className="border-y border-gray200 py-3 my-3 gap-1">
-            {data.items.map((i) => (
-              <View key={String(i.id)} className="flex-row justify-between">
-                <Text className="text-sm text-ink flex-1">{i.name}</Text>
-                <Text className="text-sm text-gray600">{formatMoney(i.lineTotal)}</Text>
-              </View>
-            ))}
-          </View>
-
-          <View className="gap-1">
-            <KV label="Total" value={formatMoney(data.sale.total)} bold />
-            <KV label="Tendered" value={formatMoney(data.sale.amountTendered)} />
-            <KV label="Change" value={formatMoney(data.sale.changeDue)} />
-            <KV label="Payment" value={data.sale.paymentMethod} />
-          </View>
-
-          <Text selectable className="text-center text-xs text-gray500 mt-4">
-            Thank you! (long-press to copy this receipt)
-          </Text>
+        <View className="my-3 gap-1 border-y border-gray200 py-3">
+          {data.items.map((i) => (
+            <View key={String(i.id)} className="flex-row justify-between">
+              <Text className="flex-1 pr-2 text-sm text-ink">{i.name}</Text>
+              <Text className="text-sm text-gray600">{formatMoney(i.lineTotal)}</Text>
+            </View>
+          ))}
         </View>
-      </ScrollView>
-    </View>
+
+        <View className="gap-1">
+          <KV label="Total" value={formatMoney(data.sale.total)} bold />
+          <KV label="Tendered" value={formatMoney(data.sale.amountTendered)} />
+          <KV label="Change" value={formatMoney(data.sale.changeDue)} />
+          <KV label="Payment" value={data.sale.paymentMethod} />
+        </View>
+
+        <Text selectable className="mt-4 text-center text-xs text-gray600">
+          Thank you! (long-press to copy this receipt)
+        </Text>
+      </View>
+    </ScreenScroll>
   );
 }
 
 function KV({ label, value, bold }) {
   return (
     <View className="flex-row justify-between py-0.5">
-      <Text className="text-sm text-gray500">{label}</Text>
+      <Text className="text-sm text-gray600">{label}</Text>
       <Text className={`text-sm ${bold ? 'font-bold text-ink' : 'text-ink'}`}>{value}</Text>
     </View>
   );

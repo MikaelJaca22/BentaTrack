@@ -1,14 +1,22 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AlertCircle, Store } from 'lucide-react-native';
+import { AlertCircle } from 'lucide-react-native';
 import { useAuth } from '../../context/AuthContext.js';
 import { extractError } from '../../api/client.js';
-import { SYSTEM_TITLE } from '../../config.js';
 import Button from '../../components/Button.js';
 import Input from '../../components/Input.js';
 import GlassSurface from '../../components/GlassSurface.js';
 import ScreenBackground from '../../components/ScreenBackground.js';
+
+const LOGO = require('../../../assets/logo.png');
 
 export default function LoginScreen({ navigation }) {
   const { login } = useAuth();
@@ -41,49 +49,57 @@ export default function LoginScreen({ navigation }) {
           contentContainerStyle={{
             flexGrow: 1,
             justifyContent: 'center',
-            paddingTop: insets.top,
-            paddingBottom: insets.bottom,
+            paddingTop: insets.top + 24,
+            paddingBottom: insets.bottom + 24,
           }}
+          keyboardShouldPersistTaps="handled"
         >
-          <View className="px-6 py-10">
-            <View className="items-center mb-8">
-              <View className="mb-3">
-                <Store size={48} color="#0A0A0A" strokeWidth={1.5} />
-              </View>
-              <Text className="text-2xl font-bold text-ink">BentaTrack</Text>
-              <Text className="mt-1 text-xs text-gray500 text-center">{SYSTEM_TITLE}</Text>
+          <View className="w-full self-center px-5" style={{ maxWidth: 384 }}>
+            <View className="mb-6 items-center">
+              <Image
+                source={LOGO}
+                resizeMode="contain"
+                accessibilityLabel="BentaTrack logo"
+                style={{ width: 240, height: 120 }}
+              />
             </View>
 
             <GlassSurface className="w-full" rounded="rounded-2xl" intensity={55} blurred>
-              <View className="p-6">
+              <View className="p-5">
                 <Input
                   label="Username"
+                  placeholder="Enter your username"
                   autoCapitalize="none"
+                  autoComplete="username"
                   value={username}
                   onChangeText={setUsername}
                 />
                 <Input
                   label="Password"
+                  placeholder="Enter your password"
                   secureTextEntry
+                  autoComplete="current-password"
                   value={password}
                   onChangeText={setPassword}
                 />
 
                 {error ? (
-                  <View className="flex-row items-center gap-1.5 mb-3">
+                  <View className="mb-1 flex-row items-center gap-1.5">
                     <AlertCircle size={16} color="#000000" />
-                    <Text className="text-sm font-medium text-black">{error}</Text>
+                    <Text className="flex-1 text-sm font-medium text-black">{error}</Text>
                   </View>
                 ) : null}
-
-                <Button onPress={onSubmit} disabled={busy} className="mb-2">
-                  {busy ? 'Signing in…' : 'Sign In'}
-                </Button>
-                <Button variant="secondary" onPress={() => navigation.navigate('CreateAccount')}>
-                  Create Account
-                </Button>
               </View>
             </GlassSurface>
+
+            <View className="mt-4 flex-row items-center justify-center gap-3">
+              <Button onPress={onSubmit} disabled={busy}>
+                {busy ? 'Signing in…' : 'Sign In'}
+              </Button>
+              <Button variant="secondary" onPress={() => navigation.navigate('CreateAccount')}>
+                Create Account
+              </Button>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

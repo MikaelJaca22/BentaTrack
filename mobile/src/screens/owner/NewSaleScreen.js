@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, TextInput, ScrollView, Pressable, Modal } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import {
   Search,
@@ -16,14 +16,22 @@ import { formatMoney } from '../../config.js';
 import { useToast } from '../../components/Toast.js';
 import TopHeader from '../../components/TopHeader.js';
 import Button from '../../components/Button.js';
+import Input from '../../components/Input.js';
 import ProductImage from '../../components/ProductImage.js';
+import GlassSurface from '../../components/GlassSurface.js';
+import ScreenScroll from '../../components/ScreenScroll.js';
+import SearchField from '../../components/SearchField.js';
+import EmptyState from '../../components/EmptyState.js';
 import OnBgText from '../../components/OnBgText.js';
 import { SkeletonList } from '../../components/Skeleton.js';
+import { useResponsive } from '../../theme.js';
 
 export default function NewSaleScreen() {
   const toast = useToast();
   const navigation = useNavigation();
   const isFocused = useIsFocused();
+  const { width } = useResponsive();
+  const stackActions = width < 420;
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -135,146 +143,183 @@ export default function NewSaleScreen() {
   return (
     <View className="flex-1">
       <TopHeader title="New Sale" notificationsPath="Notifications" />
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
+      <ScreenScroll>
         {/* Result / low-stock panel */}
         {result ? (
           <View className="gap-4">
-            <View className="bg-white/60 border border-gray200 rounded-xl p-5">
-              <View className="flex-row items-center gap-2">
-                <Check size={18} color="#000000" />
-                <Text className="text-base font-semibold text-ink">Sale recorded</Text>
+            <GlassSurface className="w-full">
+              <View className="p-5">
+                <View className="flex-row items-center gap-2">
+                  <Check size={18} color="#000000" />
+                  <Text className="text-base font-semibold text-ink">Sale recorded</Text>
+                </View>
+                <Text className="mt-1 text-sm text-gray600">
+                  Receipt {result.sale.receiptNo} · {formatMoney(result.sale.total)}
+                </Text>
+                <View className={stackActions ? 'mt-3 gap-2' : 'mt-3 flex-row gap-2'}>
+                  <Button
+                    variant="secondary"
+                    className={stackActions ? 'w-full' : 'flex-1'}
+                    onPress={() => navigation.navigate('Receipt', { id: result.sale.id })}
+                  >
+                    View Receipt
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className={stackActions ? 'w-full' : 'flex-1'}
+                    onPress={startOver}
+                  >
+                    New Sale
+                  </Button>
+                </View>
               </View>
-              <Text className="mt-1 text-sm text-gray600">
-                Receipt {result.sale.receiptNo} · {formatMoney(result.sale.total)}
-              </Text>
-              <View className="flex-row gap-2 mt-3">
-                <Button variant="secondary" onPress={() => navigation.navigate('Receipt', { id: result.sale.id })}>
-                  View Receipt
-                </Button>
-                <Button variant="ghost" onPress={startOver}>
-                  New Sale
-                </Button>
-              </View>
-            </View>
+            </GlassSurface>
 
             {result.lowStock.length > 0 ? (
-              <View className="bg-white/60 border-2 border-black rounded-xl p-5">
-                <View className="flex-row items-center gap-2">
-                  <AlertTriangle size={18} color="#000000" />
-                  <Text className="text-sm font-semibold text-ink">Output: low-stock alert</Text>
+              <GlassSurface className="w-full" borderColor="#000000" innerClassName="border-2">
+                <View className="p-5">
+                  <View className="flex-row items-center gap-2">
+                    <AlertTriangle size={18} color="#000000" />
+                    <Text className="text-sm font-semibold text-ink">Low-stock alert</Text>
+                  </View>
+                  <View className="mt-3 overflow-hidden rounded-xl border border-white/50 bg-white/30">
+                    {result.lowStock.map((p, i) => (
+                      <View
+                        key={String(p.id)}
+                        className={`flex-row justify-between px-3 py-2 ${
+                          i > 0 ? 'border-t border-white/40' : ''
+                        }`}
+                      >
+                        <Text className="flex-1 pr-2 text-sm text-ink">{p.name}</Text>
+                        <Text className="text-xs text-gray600">
+                          {p.stockQty} / {p.reorderLevel}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                  <Button
+                    className="mt-4"
+                    icon={Truck}
+                    onPress={() =>
+                      navigation.navigate('Restock', {
+                        create: true,
+                        preselect: result.lowStock.map((p) => p.id),
+                      })
+                    }
+                  >
+                    Create Restock Request
+                  </Button>
                 </View>
-                <View className="mt-3 border border-gray200 rounded-xl overflow-hidden">
-                  {result.lowStock.map((p, i) => (
-                    <View
-                      key={String(p.id)}
-                      className={`flex-row justify-between px-3 py-2 ${i > 0 ? 'border-t border-gray200' : ''}`}
-                    >
-                      <Text className="text-sm text-ink">{p.name}</Text>
-                      <Text className="text-xs text-gray600">
-                        {p.stockQty} / {p.reorderLevel}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-                <Button
-                  className="mt-4"
-                  icon={Truck}
-                  onPress={() =>
-                    navigation.navigate('Restock', { create: true, preselect: result.lowStock.map((p) => p.id) })
-                  }
-                >
-                  Create Restock Request
-                </Button>
-              </View>
+              </GlassSurface>
             ) : (
-              <View className="bg-white/60 border border-gray200 rounded-xl p-5">
-                <Text className="text-sm text-gray600">All items are sufficiently stocked.</Text>
-              </View>
+              <GlassSurface className="w-full">
+                <View className="p-5">
+                  <Text className="text-sm text-gray600">All items are sufficiently stocked.</Text>
+                </View>
+              </GlassSurface>
             )}
           </View>
         ) : (
           <>
             {/* Steps */}
-            <View className="flex-row gap-2 mb-4">
-              {['search', 'review', 'payment'].map((s, i) => (
-                <View
-                  key={s}
-                  className={`px-3 py-1.5 rounded-xl border ${
-                    step === s ? 'bg-black border-black' : 'bg-white/60 border-gray300'
-                  }`}
-                >
-                  <Text className={`text-xs font-medium ${step === s ? 'text-white' : 'text-gray500'}`}>
-                    {i + 1}. {s === 'search' ? 'Add' : s === 'review' ? 'Review' : 'Pay'}
-                  </Text>
-                </View>
-              ))}
+            <View className="mb-4 flex-row gap-2">
+              {['search', 'review', 'payment'].map((s, i) => {
+                const active = step === s;
+                return (
+                  <View
+                    key={s}
+                    className={`flex-1 items-center rounded-xl border px-2 py-2 ${
+                      active ? 'bg-black border-black' : 'bg-white/[0.68] border-white/[0.68]'
+                    }`}
+                  >
+                    <Text
+                      className={`text-xs font-medium ${active ? 'text-white' : 'text-gray600'}`}
+                      numberOfLines={1}
+                    >
+                      {i + 1}. {s === 'search' ? 'Add' : s === 'review' ? 'Review' : 'Pay'}
+                    </Text>
+                  </View>
+                );
+              })}
             </View>
 
             {step === 'search' && (
               <>
-                <View className="flex-row items-center bg-white/60 border border-gray300 rounded-xl px-3 mb-3">
-                  <Search size={16} color="#A3A3A3" />
-                  <TextInput
-                    value={search}
-                    onChangeText={setSearch}
-                    placeholder="Search product name"
-                    placeholderTextColor="#000000"
-                    className="flex-1 ml-2 py-3 text-sm text-ink"
-                  />
-                </View>
+                <SearchField
+                  value={search}
+                  onChangeText={setSearch}
+                  placeholder="Search product name"
+                  className="mb-3"
+                />
 
                 {loading ? (
                   <SkeletonList rows={4} />
                 ) : filtered.length === 0 ? (
-                  <View className="items-center py-12">
-                    <Search size={30} color="#A3A3A3" />
-                    <Text className="mt-3 text-sm font-semibold text-ink">No products found</Text>
-                    <Text className="text-xs text-gray500 mt-1">Add products from the Stock screen.</Text>
-                  </View>
+                  <EmptyState
+                    icon={Search}
+                    title="No products found"
+                    hint="Add products from the Stock screen first."
+                  />
                 ) : (
                   <View className="gap-4">
                     {groupedProducts.map(([category, items]) => (
                       <View key={category}>
-                        <View className="flex-row items-baseline justify-between mb-2">
+                        <View className="mb-2 flex-row items-baseline justify-between">
                           <OnBgText className="text-sm font-semibold">{category}</OnBgText>
                           <OnBgText className="text-xs">
                             {items.length} {items.length === 1 ? 'item' : 'items'}
                           </OnBgText>
                         </View>
-                        <View className="gap-2">
-                          {items.map((p) => (
-                            <View key={String(p.id)} className="flex-row items-center justify-between bg-white/60 border border-gray200 rounded-xl p-3">
-                              <View className="flex-row items-center flex-1 pr-2 gap-3">
-                                <ProductImage src={p.imageUrl} alt={p.name} size={44} iconSize={16} />
-                                <View className="flex-1">
-                                  <Text className="text-sm font-medium text-ink" numberOfLines={1}>{p.name}</Text>
-                                  <Text className="text-xs text-gray500">
-                                    {formatMoney(p.price)} · {p.stockQty} in stock
-                                  </Text>
-                                </View>
-                              </View>
-                              <Pressable
-                                onPress={() => addToCart(p)}
-                                disabled={p.stockQty <= 0 || cartQty(p.id) >= p.stockQty}
-                                className={`p-2.5 rounded-lg border border-black active:bg-white/10 ${p.stockQty <= 0 || cartQty(p.id) >= p.stockQty ? 'opacity-40' : ''}`}
+                        <GlassSurface className="w-full">
+                          {items.map((p, i) => {
+                            const atLimit = p.stockQty <= 0 || cartQty(p.id) >= p.stockQty;
+                            return (
+                              <View
+                                key={String(p.id)}
+                                className={`flex-row items-center justify-between px-3 py-3 ${
+                                  i > 0 ? 'border-t border-white/40' : ''
+                                }`}
                               >
-                                <Plus size={16} color="#000000" />
-                              </Pressable>
-                            </View>
-                          ))}
-                        </View>
+                                <View className="min-w-0 flex-1 flex-row items-center gap-3 pr-2">
+                                  <ProductImage src={p.imageUrl} alt={p.name} size={44} iconSize={16} />
+                                  <View className="min-w-0 flex-1">
+                                    <Text className="text-sm font-medium text-ink" numberOfLines={1}>
+                                      {p.name}
+                                    </Text>
+                                    <Text className="text-xs text-gray600">
+                                      {formatMoney(p.price)} · {p.stockQty} in stock
+                                    </Text>
+                                  </View>
+                                </View>
+                                <Pressable
+                                  onPress={() => addToCart(p)}
+                                  disabled={atLimit}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`Add ${p.name} to cart`}
+                                  className={`rounded-lg border border-black bg-white/40 p-2.5 active:bg-white/70 ${
+                                    atLimit ? 'opacity-40' : ''
+                                  }`}
+                                >
+                                  <Plus size={16} color="#000000" />
+                                </Pressable>
+                              </View>
+                            );
+                          })}
+                        </GlassSurface>
                       </View>
                     ))}
                   </View>
                 )}
 
                 {cart.length > 0 && (
-                  <View className="mt-4 flex-row items-center justify-between bg-white/60 border border-gray200 rounded-xl p-3">
-                    <Text className="text-sm text-ink">
-                      {cart.length} · <Text className="font-bold">{formatMoney(grandTotal)}</Text>
-                    </Text>
-                    <Button onPress={() => setStep('review')}>Review Cart</Button>
-                  </View>
+                  <GlassSurface variant="strong" blurred className="mt-4 w-full">
+                    <View className="flex-row items-center justify-between gap-2 p-3">
+                      <Text className="min-w-0 flex-1 text-sm text-ink" numberOfLines={1}>
+                        {cart.length} · <Text className="font-bold">{formatMoney(grandTotal)}</Text>
+                      </Text>
+                      <Button onPress={() => setStep('review')}>Review Cart</Button>
+                    </View>
+                  </GlassSurface>
                 )}
               </>
             )}
@@ -285,30 +330,50 @@ export default function NewSaleScreen() {
                   <EmptyCart onBack={() => setStep('search')} />
                 ) : (
                   <>
-                    <View className="bg-white/60 border border-gray200 rounded-xl overflow-hidden">
+                    <GlassSurface className="w-full">
                       {cart.map((c, i) => (
-                        <View key={String(c.product.id)} className={`p-4 ${i > 0 ? 'border-t border-gray200' : ''}`}>
+                        <View
+                          key={String(c.product.id)}
+                          className={`p-4 ${i > 0 ? 'border-t border-white/40' : ''}`}
+                        >
                           <View className="flex-row justify-between">
-                            <View className="flex-row items-start flex-1 pr-2 gap-3">
+                            <View className="min-w-0 flex-1 flex-row items-start gap-3 pr-2">
                               <ProductImage
                                 src={c.product.imageUrl}
                                 alt={c.product.name}
                                 size={48}
                                 iconSize={16}
                               />
-                              <Text className="text-sm font-medium text-ink flex-1">{c.product.name}</Text>
+                              <Text className="min-w-0 flex-1 text-sm font-medium text-ink">
+                                {c.product.name}
+                              </Text>
                             </View>
-                            <Pressable onPress={() => setQty(c.product.id, 0)} className="p-1">
+                            <Pressable
+                              onPress={() => setQty(c.product.id, 0)}
+                              accessibilityRole="button"
+                              accessibilityLabel={`Remove ${c.product.name}`}
+                              className="p-2"
+                            >
                               <Trash2 size={16} color="#525252" />
                             </Pressable>
                           </View>
-                          <View className="flex-row items-center justify-between mt-2">
+                          <View className="mt-2 flex-row items-center justify-between">
                             <View className="flex-row items-center gap-2">
-                              <Pressable onPress={() => setQty(c.product.id, c.quantity - 1)} className="p-2 rounded-lg border border-black">
+                              <Pressable
+                                onPress={() => setQty(c.product.id, c.quantity - 1)}
+                                accessibilityRole="button"
+                                accessibilityLabel="Decrease quantity"
+                                className="rounded-lg border border-black bg-white/40 p-2 active:bg-white/70"
+                              >
                                 <Minus size={14} color="#000000" />
                               </Pressable>
                               <Text className="w-8 text-center text-sm font-medium">{c.quantity}</Text>
-                              <Pressable onPress={() => setQty(c.product.id, c.quantity + 1)} className="p-2 rounded-lg border border-black">
+                              <Pressable
+                                onPress={() => setQty(c.product.id, c.quantity + 1)}
+                                accessibilityRole="button"
+                                accessibilityLabel="Increase quantity"
+                                className="rounded-lg border border-black bg-white/40 p-2 active:bg-white/70"
+                              >
                                 <Plus size={14} color="#000000" />
                               </Pressable>
                             </View>
@@ -318,12 +383,19 @@ export default function NewSaleScreen() {
                           </View>
                         </View>
                       ))}
-                    </View>
-                    <View className="flex-row gap-2 mt-4">
-                      <Button variant="secondary" onPress={() => setStep('search')}>
+                    </GlassSurface>
+                    <View className={stackActions ? 'mt-4 gap-2' : 'mt-4 flex-row gap-2'}>
+                      <Button
+                        variant="secondary"
+                        className={stackActions ? 'w-full' : 'flex-1'}
+                        onPress={() => setStep('search')}
+                      >
                         More Items
                       </Button>
-                      <Button className="flex-1" onPress={() => setStep('payment')}>
+                      <Button
+                        className={stackActions ? 'w-full' : 'flex-1'}
+                        onPress={() => setStep('payment')}
+                      >
                         Proceed to Payment
                       </Button>
                     </View>
@@ -334,34 +406,44 @@ export default function NewSaleScreen() {
 
             {step === 'payment' && (
               <>
-                <View className="bg-white/60 border border-gray200 rounded-xl p-4 mb-3">
-                  <View className="flex-row justify-between">
-                    <Text className="text-sm text-gray600">Grand total</Text>
-                    <Text className="text-sm font-bold text-ink">{formatMoney(grandTotal)}</Text>
+                <GlassSurface className="mb-3 w-full">
+                  <View className="p-4">
+                    <View className="flex-row justify-between">
+                      <Text className="text-sm text-gray600">Grand total</Text>
+                      <Text className="text-sm font-bold text-ink">{formatMoney(grandTotal)}</Text>
+                    </View>
+                    <Text className="mt-1 text-xs text-gray600">Payment method: Cash only</Text>
                   </View>
-                  <Text className="text-xs text-gray500 mt-1">Payment method: Cash only</Text>
-                </View>
+                </GlassSurface>
 
-                <Text className="text-sm font-medium text-ink mb-1.5">Amount tendered</Text>
-                <TextInput
+                <Input
+                  label="Amount tendered"
                   keyboardType="numeric"
                   value={tendered}
                   onChangeText={setTendered}
                   placeholder="0.00"
-                  className="bg-white/60 border border-gray300 rounded-xl px-3.5 py-3 text-sm text-ink mb-2"
                 />
-                <View className="flex-row justify-between mb-4">
+                <View className="mb-4 flex-row justify-between">
                   <Text className="text-sm text-gray600">Change due</Text>
                   <Text className="text-sm font-semibold text-ink">
                     {changeDue < 0 ? 'Insufficient' : formatMoney(changeDue)}
                   </Text>
                 </View>
 
-                <View className="flex-row gap-2">
-                  <Button variant="secondary" onPress={() => setStep('review')} disabled={busy}>
+                <View className={stackActions ? 'gap-2' : 'flex-row gap-2'}>
+                  <Button
+                    variant="secondary"
+                    className={stackActions ? 'w-full' : 'flex-1'}
+                    onPress={() => setStep('review')}
+                    disabled={busy}
+                  >
                     Back to Cart
                   </Button>
-                  <Button className="flex-1" onPress={confirmSale} disabled={busy || changeDue < 0}>
+                  <Button
+                    className={stackActions ? 'w-full' : 'flex-1'}
+                    onPress={confirmSale}
+                    disabled={busy || changeDue < 0}
+                  >
                     {busy ? 'Recording…' : 'Confirm Sale'}
                   </Button>
                 </View>
@@ -369,21 +451,21 @@ export default function NewSaleScreen() {
             )}
           </>
         )}
-      </ScrollView>
+      </ScreenScroll>
     </View>
   );
 }
 
 function EmptyCart({ onBack }) {
   return (
-    <View className="items-center py-12 border border-dashed border-gray300 rounded-xl bg-white/60">
-      <ShoppingCart size={30} color="#A3A3A3" />
-      <Text className="mt-3 text-sm font-semibold text-ink">Cart is empty</Text>
-      <View className="mt-4">
-        <Button variant="secondary" onPress={onBack}>
-          Add Items
-        </Button>
-      </View>
-    </View>
+    <EmptyState
+      icon={ShoppingCart}
+      title="Cart is empty"
+      hint="Add a few products before reviewing the sale."
+    >
+      <Button variant="secondary" onPress={onBack}>
+        Add Items
+      </Button>
+    </EmptyState>
   );
 }

@@ -9,13 +9,21 @@ import client, { extractError } from '../../api/client.js';
 import { formatMoney, SYSTEM_TITLE } from '../../config.js';
 import { useToast } from '../../components/Toast.js';
 import Badge from '../../components/Badge.js';
+import GlassSurface from '../../components/GlassSurface.js';
+import ScreenScroll from '../../components/ScreenScroll.js';
 import { SkeletonList } from '../../components/Skeleton.js';
+import { GLASS, statColumns, useResponsive } from '../../theme.js';
 
 const TABS = [
   { id: 'sales', label: 'Sales', icon: BarChart3 },
   { id: 'inventory', label: 'Inventory', icon: Package },
   { id: 'restock', label: 'Restock', icon: Truck },
 ];
+
+const fieldStyle = {
+  backgroundColor: GLASS.backgroundField,
+  borderColor: GLASS.border,
+};
 
 function rangeForPreset(preset) {
   const today = new Date();
@@ -176,28 +184,36 @@ export default function ReportsScreen({ navigation }) {
   }
 
   return (
-    <ScrollView className="flex-1" contentContainerStyle={{ padding: 16 }}>
-      {/* Tabs */}
-      <View className="flex-row gap-2 mb-3">
-        {TABS.map((t) => (
-          <Pressable
-            key={t.id}
-            onPress={() => setTab(t.id)}
-            className={`flex-row items-center gap-1.5 px-3 py-2 rounded-xl border ${
-              tab === t.id ? 'bg-black border-black' : 'bg-white/60 border-gray300'
-            }`}
-          >
-            <t.icon size={15} color={tab === t.id ? '#FFFFFF' : '#525252'} />
-            <Text className={`text-sm font-medium ${tab === t.id ? 'text-white' : 'text-gray600'}`}>
-              {t.label}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+    <ScreenScroll>
+      {/* Tabs scroll horizontally on narrow phones instead of overflowing */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: 8, paddingBottom: 12 }}
+        className="mb-1"
+      >
+        {TABS.map((t) => {
+          const active = tab === t.id;
+          return (
+            <Pressable
+              key={t.id}
+              onPress={() => setTab(t.id)}
+              className={`flex-row items-center gap-1.5 rounded-xl border px-3 py-2 ${
+                active ? 'bg-black border-black' : 'bg-white/[0.68] border-white/[0.68]'
+              }`}
+            >
+              <t.icon size={15} color={active ? '#FFFFFF' : '#525252'} />
+              <Text className={`text-sm font-medium ${active ? 'text-white' : 'text-gray600'}`}>
+                {t.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
 
       {/* Presets */}
       {tab !== 'inventory' ? (
-        <View className="flex-row flex-wrap gap-1 mb-3">
+        <View className="mb-3 flex-row flex-wrap gap-1">
           {[
             ['today', 'Today'],
             ['7d', '7 days'],
@@ -207,8 +223,8 @@ export default function ReportsScreen({ navigation }) {
             <Pressable
               key={v}
               onPress={() => applyPreset(v)}
-              className={`px-2.5 py-1.5 rounded-lg border ${
-                preset === v ? 'bg-black border-black' : 'bg-white/60 border-gray300'
+              className={`rounded-lg border px-2.5 py-1.5 ${
+                preset === v ? 'bg-black border-black' : 'bg-white/[0.68] border-white/[0.68]'
               }`}
             >
               <Text className={`text-xs font-medium ${preset === v ? 'text-white' : 'text-gray600'}`}>
@@ -220,27 +236,31 @@ export default function ReportsScreen({ navigation }) {
       ) : null}
 
       {tab !== 'inventory' && preset === 'custom' ? (
-        <View className="flex-row items-center gap-2 mb-3">
+        <View className="mb-3 flex-row items-center gap-2">
           <TextInput
             value={from}
             onChangeText={setFrom}
             placeholder="YYYY-MM-DD"
-            className="flex-1 px-3 py-2 rounded-lg border border-gray300 text-xs bg-white/60"
-            placeholderTextColor="#A3A3A3"
+            style={fieldStyle}
+            className="flex-1 rounded-lg border px-3 py-2 text-xs text-ink"
+            placeholderTextColor="#737373"
+            accessibilityLabel="From date"
           />
           <Text className="text-xs text-gray500">to</Text>
           <TextInput
             value={to}
             onChangeText={setTo}
             placeholder="YYYY-MM-DD"
-            className="flex-1 px-3 py-2 rounded-lg border border-gray300 text-xs bg-white/60"
-            placeholderTextColor="#A3A3A3"
+            style={fieldStyle}
+            className="flex-1 rounded-lg border px-3 py-2 text-xs text-ink"
+            placeholderTextColor="#737373"
+            accessibilityLabel="To date"
           />
         </View>
       ) : null}
 
       {/* Actions */}
-      <View className="flex-row gap-2 mb-4">
+      <View className="mb-4 flex-row flex-wrap gap-2">
         <ActionBtn icon={Printer} label="Print/PDF" onPress={printReport} disabled={busy} />
         <ActionBtn icon={Share2} label="Share" onPress={shareReport} disabled={busy} />
         <ActionBtn icon={Download} label="CSV" onPress={downloadCsv} disabled={busy} />
@@ -255,7 +275,7 @@ export default function ReportsScreen({ navigation }) {
       ) : tab === 'restock' && restock ? (
         <RestockReport restock={restock} />
       ) : null}
-    </ScrollView>
+    </ScreenScroll>
   );
 }
 
@@ -264,8 +284,9 @@ function ActionBtn({ icon: Icon, label, onPress, disabled }) {
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      className={`flex-row items-center gap-1.5 bg-white/60 border border-gray300 rounded-xl px-3 py-2 flex-1 justify-center ${
-        disabled ? 'opacity-50' : 'active:bg-gray100'
+      style={{ flexGrow: 1, flexBasis: 88 }}
+      className={`flex-row items-center justify-center gap-1.5 rounded-xl border border-white/[0.68] bg-white/[0.68] px-3 py-2 ${
+        disabled ? 'opacity-50' : 'active:bg-white/[0.85]'
       }`}
     >
       <Icon size={15} color="#000000" />
@@ -275,15 +296,24 @@ function ActionBtn({ icon: Icon, label, onPress, disabled }) {
 }
 
 function Card({ children }) {
-  return <View className="bg-white/60 border border-gray200 rounded-xl p-4 mb-3">{children}</View>;
+  return (
+    <GlassSurface className="mb-3 w-full">
+      <View className="p-4">{children}</View>
+    </GlassSurface>
+  );
 }
 
 function Metric({ label, value }) {
+  const { width, contentWidth } = useResponsive();
+  const columns = statColumns(width);
+  const cardWidth = (contentWidth - 12 * (columns - 1)) / columns;
   return (
-    <View className="flex-1 min-w-[42%] bg-white/60 border border-gray200 rounded-xl p-4">
-      <Text className="text-xs text-gray500">{label}</Text>
-      <Text className="text-lg font-bold text-ink mt-1">{value}</Text>
-    </View>
+    <GlassSurface style={{ width: cardWidth }}>
+      <View className="p-4">
+        <Text className="text-xs text-gray600">{label}</Text>
+        <Text className="mt-1 text-lg font-bold text-ink">{value}</Text>
+      </View>
+    </GlassSurface>
   );
 }
 
@@ -291,14 +321,14 @@ function SalesReport({ sales, navigation }) {
   const maxDaily = Math.max(1, ...sales.daily.map((d) => d.revenue));
   return (
     <>
-      <View className="flex-row flex-wrap gap-3 mb-3">
+      <View className="mb-3 flex-row flex-wrap gap-3">
         <Metric label="Total Sales" value={formatMoney(sales.summary.totalSales)} />
         <Metric label="Transactions" value={String(sales.summary.transactionCount)} />
         <Metric label="Items Sold" value={String(sales.summary.itemsSold)} />
         <Metric label="Average Sale" value={formatMoney(sales.summary.averageSale)} />
       </View>
       <Card>
-        <Text className="text-sm font-semibold text-ink mb-3">Daily Breakdown</Text>
+        <Text className="mb-3 text-sm font-semibold text-ink">Daily Breakdown</Text>
         {sales.daily.length === 0 ? (
           <Text className="text-xs text-gray500">No sales in this range.</Text>
         ) : (
@@ -307,7 +337,7 @@ function SalesReport({ sales, navigation }) {
               <View key={d.day} className="flex-1 items-center gap-1">
                 <View className="w-full justify-end" style={{ height: 96 }}>
                   <View
-                    className="w-full bg-gray800 rounded-t"
+                    className="w-full rounded-t bg-gray800"
                     style={{ height: Math.max(4, Math.round((d.revenue / maxDaily) * 96)) }}
                   />
                 </View>
@@ -318,33 +348,33 @@ function SalesReport({ sales, navigation }) {
         )}
       </Card>
       <Card>
-        <Text className="text-sm font-semibold text-ink mb-2">Top Products (quantity)</Text>
+        <Text className="mb-2 text-sm font-semibold text-ink">Top Products (quantity)</Text>
         {sales.topProductsByQuantity.length === 0 ? (
           <Text className="text-xs text-gray500">No data.</Text>
         ) : (
           sales.topProductsByQuantity.map((p, i) => (
             <View key={p.name + i} className="flex-row justify-between py-1">
-              <Text className="text-sm text-ink flex-1">{i + 1}. {p.name}</Text>
+              <Text className="flex-1 text-sm text-ink">{i + 1}. {p.name}</Text>
               <Text className="text-sm text-gray600">{p.quantity} sold</Text>
             </View>
           ))
         )}
       </Card>
       <Card>
-        <Text className="text-sm font-semibold text-ink mb-2">Top Products (revenue)</Text>
+        <Text className="mb-2 text-sm font-semibold text-ink">Top Products (revenue)</Text>
         {sales.topProductsByRevenue.length === 0 ? (
           <Text className="text-xs text-gray500">No data.</Text>
         ) : (
           sales.topProductsByRevenue.map((p, i) => (
             <View key={p.name + i} className="flex-row justify-between py-1">
-              <Text className="text-sm text-ink flex-1">{i + 1}. {p.name}</Text>
+              <Text className="flex-1 text-sm text-ink">{i + 1}. {p.name}</Text>
               <Text className="text-sm text-gray600">{formatMoney(p.revenue)}</Text>
             </View>
           ))
         )}
       </Card>
       <Card>
-        <Text className="text-sm font-semibold text-ink mb-2">Receipts</Text>
+        <Text className="mb-2 text-sm font-semibold text-ink">Receipts</Text>
         {sales.receipts.length === 0 ? (
           <Text className="text-xs text-gray500">No receipts in this range.</Text>
         ) : (
@@ -352,12 +382,12 @@ function SalesReport({ sales, navigation }) {
             <Pressable
               key={String(r.id)}
               onPress={() => navigation.navigate('Receipt', { id: r.id })}
-              className="flex-row items-center justify-between py-2.5 border-t border-gray200 active:bg-gray100"
+              className="flex-row items-center justify-between border-t border-white/40 py-2.5 active:bg-white/40"
             >
               <Text className="text-sm text-ink">{r.receiptNo}</Text>
               <View className="flex-row items-center gap-1">
                 <Text className="text-sm text-gray600">{formatMoney(r.total)}</Text>
-                <ChevronRight size={14} color="#A3A3A3" />
+                <ChevronRight size={14} color="#737373" />
               </View>
             </Pressable>
           ))
@@ -370,7 +400,7 @@ function SalesReport({ sales, navigation }) {
 function InventoryReport({ inventory }) {
   return (
     <>
-      <View className="flex-row flex-wrap gap-3 mb-3">
+      <View className="mb-3 flex-row flex-wrap gap-3">
         <Metric label="Total Stock Value" value={formatMoney(inventory.summary.totalStockValue)} />
         <Metric label="Low Stock" value={String(inventory.summary.lowStockCount)} />
         <Metric label="Products" value={String(inventory.summary.productCount)} />
@@ -382,11 +412,13 @@ function InventoryReport({ inventory }) {
           inventory.products.map((p, i) => (
             <View
               key={String(p.id)}
-              className={`flex-row items-center justify-between py-2.5 gap-2 ${i > 0 ? 'border-t border-gray200' : ''}`}
+              className={`flex-row items-center justify-between gap-2 py-2.5 ${
+                i > 0 ? 'border-t border-white/40' : ''
+              }`}
             >
-              <View className="flex-row items-center gap-2 flex-1">
+              <View className="min-w-0 flex-1 flex-row items-center gap-2">
                 {p.isLow ? <Badge status="low">Low</Badge> : null}
-                <Text className="text-sm text-ink flex-1" numberOfLines={1}>{p.name}</Text>
+                <Text className="min-w-0 flex-1 text-sm text-ink" numberOfLines={1}>{p.name}</Text>
               </View>
               <View className="items-end">
                 <Text className="text-xs text-gray600">{p.stockQty} · reorder {p.reorderLevel}</Text>
@@ -405,31 +437,31 @@ function RestockReport({ restock }) {
   return (
     <>
       <Card>
-        <Text className="text-sm font-semibold text-ink mb-3">By Status</Text>
+        <Text className="mb-3 text-sm font-semibold text-ink">By Status</Text>
         <View className="flex-row flex-wrap gap-2">
           {statuses.map((s) => (
-            <View key={s} className="flex-row items-center gap-2 mb-1">
+            <View key={s} className="mb-1 flex-row items-center gap-2">
               <Badge status={s} />
               <Text className="text-sm text-ink">{restock.summary.byStatus[s] || 0}</Text>
             </View>
           ))}
         </View>
-        <Text className="text-sm text-gray600 mt-2">
+        <Text className="mt-2 text-sm text-gray600">
           Discrepancies: {restock.summary.discrepancyCount}
         </Text>
       </Card>
       <Card>
-        <Text className="text-sm font-semibold text-ink mb-2">Per Supplier</Text>
+        <Text className="mb-2 text-sm font-semibold text-ink">Per Supplier</Text>
         {restock.perSupplier.length === 0 ? (
           <Text className="text-xs text-gray500">No restock requests yet.</Text>
         ) : (
           restock.perSupplier.map((s) => (
-            <View key={String(s.supplierId)} className="py-2.5 border-t border-gray200">
+            <View key={String(s.supplierId)} className="border-t border-white/40 py-2.5">
               <View className="flex-row justify-between">
                 <Text className="text-sm text-ink">{s.supplierName}</Text>
                 <Text className="text-sm text-gray600">{s.total} request(s)</Text>
               </View>
-              <Text className="text-xs text-gray500 mt-0.5">
+              <Text className="mt-0.5 text-xs text-gray600">
                 Completed {s.completed} · Discrepancy {s.discrepancy} · Declined {s.declined}
               </Text>
             </View>

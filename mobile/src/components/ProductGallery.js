@@ -1,35 +1,46 @@
-import React from 'react';
-import { View, Text, useWindowDimensions } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text } from 'react-native';
 import { Images } from 'lucide-react-native';
 import ProductImage from './ProductImage.js';
 import GlassSurface from './GlassSurface.js';
 import OnBgText from './OnBgText.js';
+import { galleryColumns, useResponsive } from '../theme.js';
 
 // Grid of every product photo visible to the signed-in user. Used on both the
-// store-owner and supplier dashboards.
+// store-owner and supplier dashboards. It measures its own available width so
+// the tiles stay square inside the responsive max-width page column.
 export default function ProductGallery({
   images = [],
   title = 'Products',
   hint = 'Product photos will appear here once products have images.',
 }) {
-  const { width } = useWindowDimensions();
-  const columns = width >= 700 ? 5 : 3;
-  const gap = 8;
-  // ScrollView content is padded 16 on each side; subtract the gaps between
-  // columns so the grid always fills the available width exactly.
-  const tileWidth = (width - 32 - gap * (columns - 1)) / columns;
-  const imageSize = Math.max(48, Math.round(tileWidth - 16));
+  const { contentWidth, isTablet } = useResponsive();
+  const [measuredWidth, setMeasuredWidth] = useState(0);
+  const width = measuredWidth || contentWidth;
+
+  const columns = galleryColumns(width);
+  const gap = isTablet ? 12 : 8;
+  const tileWidth = (width - gap * (columns - 1)) / columns;
+  const imageSize = Math.max(48, Math.round(tileWidth - 18));
 
   return (
-    <View className="mb-5">
-      <OnBgText className="text-sm font-semibold mb-2">{title}</OnBgText>
+    <View
+      className="mb-5"
+      onLayout={(e) => {
+        const next = e.nativeEvent.layout.width;
+        if (next && Math.abs(next - measuredWidth) > 0.5) setMeasuredWidth(next);
+      }}
+    >
+      <OnBgText className={`${isTablet ? 'text-base' : 'text-sm'} mb-2 font-semibold`}>
+        {title}
+      </OnBgText>
 
       {images.length === 0 ? (
         <GlassSurface className="w-full" innerClassName="border-dashed">
-          <View className="items-center justify-center py-10 px-6">
-            <Images size={30} color="#A3A3A3" />
+          <View className="items-center justify-center px-6 py-10">
+            <Images size={30} color="#525252" />
             <Text className="mt-3 text-sm font-semibold text-ink">No product images yet</Text>
-            <Text className="mt-1 text-xs text-gray500 text-center">{hint}</Text>
+            <Text className="mt-1 text-center text-xs text-gray600">{hint}</Text>
           </View>
         </GlassSurface>
       ) : (

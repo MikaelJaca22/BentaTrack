@@ -1,11 +1,14 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, ScrollView, Pressable } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { History as HistoryIcon } from 'lucide-react-native';
 import client, { extractError } from '../../api/client.js';
 import { formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.js';
 import Badge from '../../components/Badge.js';
+import GlassSurface from '../../components/GlassSurface.js';
+import ScreenScroll from '../../components/ScreenScroll.js';
+import EmptyState from '../../components/EmptyState.js';
 import { SkeletonList } from '../../components/Skeleton.js';
 import TopHeader from '../../components/TopHeader.js';
 
@@ -44,39 +47,37 @@ export default function HistoryScreen() {
   return (
     <View className="flex-1">
       <TopHeader title="History" notificationsPath="Alerts" />
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
+      <ScreenScroll>
         {loading ? (
           <SkeletonList rows={4} />
         ) : rows.length === 0 ? (
-          <View className="items-center justify-center py-16 px-6 border border-dashed border-gray300 rounded-xl bg-white/60">
-            <HistoryIcon size={32} color="#A3A3A3" style={{ marginBottom: 12 }} />
-            <Text className="text-sm font-semibold text-ink">No history yet</Text>
-            <Text className="mt-1 text-xs text-gray500 text-center">
-              Completed and declined requests will appear here.
-            </Text>
-          </View>
+          <EmptyState
+            icon={HistoryIcon}
+            title="No history yet"
+            hint="Completed and declined requests will appear here."
+          />
         ) : (
-          <View className="bg-white/60 border border-gray200 rounded-xl overflow-hidden">
+          <GlassSurface className="w-full">
             {rows.map((r, i) => (
               <Pressable
                 key={String(r.id)}
                 onPress={() => navigation.navigate('RequestDetail', { id: r.id })}
-                className={`flex-row items-center justify-between px-4 py-3 ${
-                  i > 0 ? 'border-t border-gray200' : ''
-                } active:bg-gray100`}
+                className={`flex-row items-center justify-between px-4 py-3 active:bg-white/40 ${
+                  i > 0 ? 'border-t border-white/40' : ''
+                }`}
               >
-                <View className="flex-1 pr-2">
+                <View className="min-w-0 flex-1 pr-2">
                   <Text className="text-sm font-medium text-ink">Request #{r.id}</Text>
-                  <Text className="text-xs text-gray500">
+                  <Text className="text-xs text-gray600">
                     {r.itemCount} item(s) · {r.counterpart} · {formatDateTime(r.updatedAt)}
                   </Text>
                 </View>
                 <Badge status={r.status} />
               </Pressable>
             ))}
-          </View>
+          </GlassSurface>
         )}
-      </ScrollView>
+      </ScreenScroll>
     </View>
   );
 }
