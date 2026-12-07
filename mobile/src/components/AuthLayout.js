@@ -180,10 +180,10 @@ export function AuthPrimaryButton({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !!disabled }}
       className="flex-row items-center justify-center gap-2 rounded-full bg-black px-5"
-      style={{ minHeight: 52, opacity: disabled ? 0.5 : 1 }}
+      style={{ minHeight: 46, opacity: disabled ? 0.5 : 1 }}
     >
-      {Icon ? <Icon size={20} color="#FFFFFF" strokeWidth={2} /> : null}
-      <Text className="text-base font-semibold text-white">{children}</Text>
+      {Icon ? <Icon size={18} color="#FFFFFF" strokeWidth={2} /> : null}
+      <Text className="text-sm font-semibold text-white">{children}</Text>
     </Pressable>
   );
 }
@@ -204,10 +204,10 @@ export function AuthSecondaryButton({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !!disabled }}
       className="flex-row items-center justify-center gap-2 rounded-full border-2 border-black bg-white px-5"
-      style={{ minHeight: 52, opacity: disabled ? 0.5 : 1 }}
+      style={{ minHeight: 46, opacity: disabled ? 0.5 : 1 }}
     >
-      {Icon ? <Icon size={20} color="#000000" strokeWidth={2} /> : null}
-      <Text className="text-base font-semibold text-black">{children}</Text>
+      {Icon ? <Icon size={18} color="#000000" strokeWidth={2} /> : null}
+      <Text className="text-sm font-semibold text-black">{children}</Text>
     </Pressable>
   );
 }

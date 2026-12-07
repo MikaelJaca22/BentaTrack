@@ -26,9 +26,9 @@ function PasswordVisibilityToggle({ show, onToggle }) {
       className="flex h-9 w-9 items-center justify-center rounded-full text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       {show ? (
-        <EyeOff size={20} strokeWidth={1.8} />
+        <EyeOff size={18} strokeWidth={1.8} />
       ) : (
-        <Eye size={20} strokeWidth={1.8} />
+        <Eye size={18} strokeWidth={1.8} />
       )}
     </button>
   );
@@ -104,7 +104,7 @@ export default function CreateAccount() {
                     role="radio"
                     aria-checked={active}
                     onClick={() => setRole(opt.v)}
-                    className={`flex h-[52px] items-center justify-center rounded-full border-2 px-3 text-sm font-semibold transition-colors touch-target focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                    className={`flex h-11 items-center justify-center rounded-full border-2 px-3 text-sm font-semibold transition-colors touch-target focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                       active
                         ? 'bg-black text-white border-black'
                         : 'bg-white text-black border-gray300 hover:border-black'
@@ -183,9 +183,9 @@ export default function CreateAccount() {
           <button
             type="submit"
             disabled={busy}
-            className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-black text-base font-semibold text-white transition-colors hover:bg-gray900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-black text-sm font-semibold text-white transition-colors hover:bg-gray900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <UserPlus size={20} strokeWidth={2} />
+            <UserPlus size={18} strokeWidth={2} />
             {busy ? 'Creating…' : 'Create Account'}
           </button>
         </form>
@@ -201,9 +201,9 @@ export default function CreateAccount() {
         <Link
           to="/login"
           onClick={(e) => handleFadeLink(e, '/login')}
-          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full border-2 border-black bg-white text-base font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-black bg-white text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
-          <LogIn size={20} strokeWidth={2} />
+          <LogIn size={18} strokeWidth={2} />
           Back to Sign In
         </Link>
       </div>

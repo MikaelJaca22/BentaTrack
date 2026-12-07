@@ -32,7 +32,7 @@ export default function Input({
         {Icon ? (
           <>
             <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-black">
-              <Icon size={20} strokeWidth={2} />
+              <Icon size={18} strokeWidth={2} />
             </span>
             <span
               aria-hidden="true"
@@ -44,7 +44,7 @@ export default function Input({
           id={inputId}
           className={
             pill
-              ? `glass-field w-full rounded-full border border-gray900 bg-white py-3 text-[15px] text-black placeholder:text-gray500 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-0 touch-target ${
+              ? `glass-field w-full rounded-full border border-gray900 bg-white py-2 text-sm text-black placeholder:text-gray500 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-0 touch-target ${
                   Icon ? 'pl-[4.25rem]' : 'px-5'
                 } ${trailing ? 'pr-12' : 'pr-5'} ${
                   error ? 'border-black border-2' : ''

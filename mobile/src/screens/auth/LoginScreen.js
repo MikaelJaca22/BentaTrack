@@ -110,9 +110,9 @@ export default function LoginScreen({ navigation }) {
             className="items-center justify-center rounded-full p-1.5"
           >
             {showPassword ? (
-              <EyeOff size={20} color="#000000" strokeWidth={1.8} />
+              <EyeOff size={18} color="#000000" strokeWidth={1.8} />
             ) : (
-              <Eye size={20} color="#000000" strokeWidth={1.8} />
+              <Eye size={18} color="#000000" strokeWidth={1.8} />
             )}
           </Pressable>
         }

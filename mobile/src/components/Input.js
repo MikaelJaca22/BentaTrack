@@ -45,19 +45,19 @@ export default function Input({
           style={{
             borderWidth: error ? 2 : 1.5,
             borderColor: error || focused ? '#000000' : '#171717',
-            minHeight: 52,
+            minHeight: 46,
           }}
         >
           {Icon ? (
             <>
-              <Icon size={20} color="#000000" strokeWidth={2} />
+              <Icon size={18} color="#000000" strokeWidth={2} />
               <View className="mx-3 h-5 w-px bg-gray200" />
             </>
           ) : null}
           <TextInput
             placeholderTextColor="#737373"
-            className={`flex-1 bg-transparent text-[15px] text-ink ${className}`}
-            style={[{ paddingVertical: 12 }, style]}
+            className={`flex-1 bg-transparent text-sm text-ink ${className}`}
+            style={[{ paddingVertical: 9 }, style]}
             onFocus={handleFocus}
             onBlur={handleBlur}
             {...props}

@@ -30,9 +30,9 @@ function PasswordVisibilityToggle({ show, onToggle, label }) {
       className="items-center justify-center rounded-full p-1.5"
     >
       {show ? (
-        <EyeOff size={20} color="#000000" strokeWidth={1.8} />
+        <EyeOff size={18} color="#000000" strokeWidth={1.8} />
       ) : (
-        <Eye size={20} color="#000000" strokeWidth={1.8} />
+        <Eye size={18} color="#000000" strokeWidth={1.8} />
       )}
     </Pressable>
   );
@@ -100,7 +100,7 @@ export default function CreateAccountScreen({ navigation }) {
               className={`flex-1 items-center justify-center rounded-full border-2 px-3 ${
                 active ? 'border-black bg-black' : 'border-gray300 bg-white'
               }`}
-              style={{ minHeight: 52 }}
+              style={{ minHeight: 46 }}
             >
               <Text
                 className={`text-sm font-semibold ${active ? 'text-white' : 'text-black'}`}
