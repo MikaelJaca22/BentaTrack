@@ -87,7 +87,7 @@ function StorefrontPanel() {
  *
  * Recreates the reference mockup: the cropped store illustration fills
  * the left panel at full strength, and the form sits on the right panel
- * (a grey diagonal gradient covering the whole panel) with the project logo
+ * (a black-to-grey diagonal gradient covering the whole panel) with the project logo
  * (`public/logo.png`) centred above it. On narrow screens the panels
  * stack — the storefront becomes a banner on top and the form panel
  * fills the rest of the page (and scrolls with the page).
@@ -102,7 +102,7 @@ export default function AuthLayout({ children }) {
         className="flex min-w-0 flex-1 flex-col lg:overflow-y-auto"
         style={{
           backgroundImage:
-            'linear-gradient(135deg, #f7f7f7 0%, #e5e5e5 40%, #d6d6d6 75%, #c9c9c9 100%)',
+            'linear-gradient(135deg, #1a1a1a 0%, #404040 35%, #737373 70%, #a6a6a6 100%)',
         }}
       >
         <div className="m-auto w-full max-w-xl px-6 py-8 sm:px-10">

@@ -78,8 +78,8 @@ function AuthImagePanel({ panelWidth, panelHeight, focalY = CROP_FOCAL_Y }) {
 }
 
 /**
- * Grey diagonal gradient covering the whole form panel, matching the
- * web AuthLayout. Drawn with react-native-svg (already a
+ * Black-to-grey diagonal gradient covering the whole form panel,
+ * matching the web AuthLayout. Drawn with react-native-svg (already a
  * dependency for lucide icons) so no gradient package is needed.
  */
 function AuthGradientBackground() {
@@ -92,10 +92,10 @@ function AuthGradientBackground() {
     >
       <Defs>
         <LinearGradient id="authPanelGradient" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#F7F7F7" />
-          <Stop offset="0.4" stopColor="#E5E5E5" />
-          <Stop offset="0.75" stopColor="#D6D6D6" />
-          <Stop offset="1" stopColor="#C9C9C9" />
+          <Stop offset="0" stopColor="#1A1A1A" />
+          <Stop offset="0.35" stopColor="#404040" />
+          <Stop offset="0.7" stopColor="#737373" />
+          <Stop offset="1" stopColor="#A6A6A6" />
         </LinearGradient>
       </Defs>
       <Rect width="100%" height="100%" fill="url(#authPanelGradient)" />
@@ -217,7 +217,7 @@ export function AuthOrDivider() {
   return (
     <View className="my-4 flex-row items-center gap-4" accessibilityElementsHidden>
       <View className="h-px flex-1 bg-gray300" />
-      <Text className="text-xs font-medium tracking-widest text-gray600">OR</Text>
+      <Text className="text-xs font-medium tracking-widest text-gray200">OR</Text>
       <View className="h-px flex-1 bg-gray300" />
     </View>
   );

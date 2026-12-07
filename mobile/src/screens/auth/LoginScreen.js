@@ -129,12 +129,12 @@ export default function LoginScreen({ navigation }) {
         >
           <View
             className={`h-[20px] w-[20px] items-center justify-center rounded-[6px] border-[1.5px] ${
-              remember ? 'border-black bg-black' : 'border-gray900 bg-white'
+              remember ? 'border-white bg-white' : 'border-gray300 bg-white'
             }`}
           >
-            {remember ? <Check size={13} color="#FFFFFF" strokeWidth={3} /> : null}
+            {remember ? <Check size={13} color="#000000" strokeWidth={3} /> : null}
           </View>
-          <Text className="text-sm text-black">Remember me</Text>
+          <Text className="text-sm text-white">Remember me</Text>
         </Pressable>
         <Pressable
           onPress={() => setForgotInfo((v) => !v)}
@@ -143,7 +143,7 @@ export default function LoginScreen({ navigation }) {
           accessibilityState={{ expanded: forgotInfo }}
           hitSlop={6}
         >
-          <Text className="text-sm font-medium text-black">Forgot password?</Text>
+          <Text className="text-sm font-medium text-white">Forgot password?</Text>
         </Pressable>
       </View>
 
@@ -161,7 +161,7 @@ export default function LoginScreen({ navigation }) {
       {error ? (
         <View className="mb-3 flex-row items-center gap-1.5">
           <AlertCircle size={16} color="#000000" />
-          <Text className="flex-1 text-sm font-medium text-black">{error}</Text>
+          <Text className="flex-1 text-sm font-medium text-white">{error}</Text>
         </View>
       ) : null}
 

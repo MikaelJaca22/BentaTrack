@@ -83,7 +83,7 @@ export default function CreateAccountScreen({ navigation }) {
 
   return (
     <AuthLayout>
-      <Text className="mb-1.5 text-sm font-medium text-black">Account Type</Text>
+      <Text className="mb-1.5 text-sm font-medium text-white">Account Type</Text>
       <View className="mb-3 flex-row gap-2">
         {[
           { v: 'store_owner', l: 'Store Owner' },
@@ -173,7 +173,7 @@ export default function CreateAccountScreen({ navigation }) {
       {error ? (
         <View className="mb-3 flex-row items-center gap-1.5">
           <AlertCircle size={16} color="#000000" />
-          <Text className="flex-1 text-sm font-medium text-black">{error}</Text>
+          <Text className="flex-1 text-sm font-medium text-white">{error}</Text>
         </View>
       ) : null}
 
