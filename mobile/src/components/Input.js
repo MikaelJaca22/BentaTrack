@@ -5,10 +5,10 @@ import GlassSurface from './GlassSurface.js';
 import { GLASS } from '../theme.js';
 
 /**
- * Default rendering keeps the app-wide glass field used on every other
- * screen. Passing `icon` (a lucide component) and/or `trailing` (a node
- * such as an eye-toggle button) switches to the full pill field used by
- * the auth screens: leading icon, a thin divider, then the input.
+ * Default rendering is a flat solid field (no glass fill) on every screen.
+ * Passing `icon` (a lucide component) and/or `trailing` (a node such as an
+ * eye-toggle button) switches to the full pill field used by the auth
+ * screens: leading icon, a thin divider, then the input.
  */
 export default function Input({
   label,
@@ -69,7 +69,7 @@ export default function Input({
           className="w-full"
           variant="field"
           innerClassName={error ? 'border-2' : ''}
-          borderColor={error || focused ? '#000000' : solid ? '#D4D4D4' : GLASS.border}
+          borderColor={error || focused ? '#000000' : GLASS.border}
           intensity={35}
           shadow={false}
           solid={solid}

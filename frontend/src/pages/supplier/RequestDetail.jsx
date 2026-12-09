@@ -153,7 +153,7 @@ export default function RequestDetail() {
         </div>
       </div>
 
-      <div className="glass border rounded-xl overflow-hidden">
+      <div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] text-sm">
             <thead>

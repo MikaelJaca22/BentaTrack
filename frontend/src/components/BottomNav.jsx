@@ -4,7 +4,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 // Bottom navigation bar, shown on every screen size and on every route. It
 // appears and disappears as needed: scrolling down slides it away so content
 // gets the room, scrolling back up (or changing screen) brings it back. The
-// glass fill is slightly transparent so the backdrop tints through it.
+// bar itself is a flat solid surface (see .glass-nav in index.css).
 export default function BottomNav({ items }) {
   const { pathname } = useLocation();
   const [visible, setVisible] = useState(true);
@@ -40,7 +40,6 @@ export default function BottomNav({ items }) {
 
   return (
     <nav
-      style={{ backgroundColor: 'rgba(255, 255, 255, 0.45)' }}
       className={`glass-nav no-print fixed bottom-0 left-0 right-0 z-40 border-t flex justify-around px-1 py-1 transition-transform duration-300 ${
         visible ? 'translate-y-0' : 'translate-y-full pointer-events-none'
       }`}
@@ -53,7 +52,7 @@ export default function BottomNav({ items }) {
           className={({ isActive }) =>
             `nav-tab flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-lg flex-1 min-h-[56px] border ${
               isActive
-                ? 'nav-tab-active border-black bg-white/60 text-primary font-semibold'
+                ? 'nav-tab-active border-black bg-gray100 text-primary font-semibold'
                 : 'border-transparent text-black font-medium'
             }`
           }

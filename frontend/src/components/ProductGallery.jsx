@@ -23,7 +23,7 @@ export default function ProductGallery({
           {images.map((image) => (
             <figure
               key={image.id}
-              className="glass border rounded-xl p-2 min-w-0"
+              className="p-2 min-w-0"
             >
               <ProductImage
                 src={image.imageUrl}

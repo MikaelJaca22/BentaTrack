@@ -2,11 +2,10 @@ import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { GLASS } from '../theme.js';
 
-// Buttons use the same glass-field treatment as the web app instead of solid
-// black slabs, so the photo backdrop shows through. Primary actions get a
-// crisp black outline for hierarchy; secondary actions use the soft glass
-// border. Pass `solid` on the auth screens instead for an opaque white fill
-// (primary keeps its black outline; other variants get a gray-300 border).
+// Buttons are flat solid surfaces with no glass fill or shadow (matching the
+// web app). Primary actions get a crisp black outline for hierarchy;
+// secondary actions use a plain gray border. The `solid` prop keeps its
+// border treatment from the auth screens.
 export default function Button({
   variant = 'primary',
   icon: Icon,
@@ -73,11 +72,6 @@ const styles = StyleSheet.create({
   primary: {
     backgroundColor: GLASS.backgroundField,
     borderColor: '#000000',
-    shadowColor: 'rgba(15, 23, 42, 0.16)',
-    shadowOpacity: 1,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 2,
   },
   secondary: {
     backgroundColor: GLASS.backgroundField,

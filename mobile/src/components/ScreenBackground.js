@@ -1,21 +1,19 @@
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
-import { BlurView } from 'expo-blur';
 import { GLASS } from '../theme.js';
 
 const BACKGROUND = require('../../assets/login-bg.png');
 
 const VERTICAL_SHIFT = 72;
-const SOURCE_WIDTH = 1448;
-const SOURCE_HEIGHT = 1086;
+const SOURCE_WIDTH = 1446;
+const SOURCE_HEIGHT = 1088;
 
 // One shared backdrop for every screen. A 75% white wash over the store
-// photo (matching the web app's .screen-bg) leaves it only faintly visible —
-// sort of transparent — while a single low-intensity blur keeps what remains
-// of the artwork from fighting the content. Individual glass panels supply
-// the translucency and white borders on top. Pass `solid` on the auth
-// screens instead to show the photo at full strength with no wash or blur.
-export default function ScreenBackground({ children, solid = false }) {
+// photo (matching the web app's .screen-bg) leaves it only faintly visible
+// behind the solid surfaces, instead of competing with them. There is no
+// blur over it — the glass effect is removed. The `solid` prop is accepted
+// for compatibility with earlier call sites but has no effect.
+export default function ScreenBackground({ children }) {
   const [viewSize, setViewSize] = React.useState({ width: 0, height: 0 });
 
   const scale = Math.max(
@@ -51,15 +49,7 @@ export default function ScreenBackground({ children, solid = false }) {
           ]}
         />
       ) : null}
-      {solid ? null : (
-        <BlurView
-          intensity={20}
-          tint="light"
-          blurMethod="dimezisBlurView"
-          style={StyleSheet.absoluteFill}
-        />
-      )}
-      {solid ? null : <View style={styles.wash} pointerEvents="none" />}
+      <View style={styles.wash} pointerEvents="none" />
       <View style={styles.fill}>{children}</View>
     </View>
   );

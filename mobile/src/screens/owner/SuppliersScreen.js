@@ -10,6 +10,7 @@ import ScreenScroll from '../../components/ScreenScroll.js';
 import SearchField from '../../components/SearchField.js';
 import EmptyState from '../../components/EmptyState.js';
 import { SkeletonList } from '../../components/Skeleton.js';
+import { formatDateTime } from '../../config.js';
 
 export default function SuppliersScreen() {
   const toast = useToast();
@@ -122,7 +123,7 @@ export default function SuppliersScreen() {
                 @{s.username}
               </Text>
               <Text style={{ width: 92 }} className="text-[11px] leading-tight text-gray600" numberOfLines={2}>
-                {s.linkedAt || '—'}
+                {formatDateTime(s.linkedAt, { withSeconds: false })}
               </Text>
               <View style={{ width: 38 }} className="items-end">
                 <Pressable

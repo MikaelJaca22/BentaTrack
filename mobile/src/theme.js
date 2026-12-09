@@ -5,18 +5,22 @@ import { useWindowDimensions } from 'react-native';
 // shows the same centred column instead of stretching cards edge to edge.
 export const CONTENT_MAX_WIDTH = 1024;
 
+// The glass effect is removed system-wide: surfaces that used the former
+// translucent white fills/borders are now flat solid white with a plain gray
+// border and no shadow, mirroring the web app's .glass* rules in
+// frontend/src/index.css. The keys are kept so existing usages need no
+// changes; explicit colors passed by a caller (for example a black alert
+// border) still apply. The wash token keeps the store photo faint behind
+// the solid surfaces.
 export const GLASS = {
-  // Matches the web app's .screen-bg wash and --glass-bg / --glass-bg-strong /
-  // --glass-field / --glass-border tokens in frontend/src/index.css. The 75%
-  // wash leaves the store photo only faintly visible behind the glass.
   backgroundWash: 'rgba(255, 255, 255, 0.75)',
-  background: 'rgba(255, 255, 255, 0.54)',
-  backgroundStrong: 'rgba(255, 255, 255, 0.70)',
-  backgroundField: 'rgba(255, 255, 255, 0.68)',
-  backgroundNav: 'rgba(255, 255, 255, 0.60)',
-  border: 'rgba(255, 255, 255, 0.68)',
-  borderNav: 'rgba(255, 255, 255, 0.65)',
-  shadow: 'rgba(15, 23, 42, 0.16)',
+  background: '#FFFFFF',
+  backgroundStrong: '#FFFFFF',
+  backgroundField: '#FFFFFF',
+  backgroundNav: '#FFFFFF',
+  border: '#D4D4D4',
+  borderNav: '#D4D4D4',
+  shadow: 'transparent',
 };
 
 export function useResponsive() {

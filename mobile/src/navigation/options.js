@@ -1,11 +1,11 @@
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import { BlurView } from 'expo-blur';
 import { GLASS } from '../theme.js';
 
-// Shared tab-bar chrome for the owner and supplier navigators. The slightly
-// translucent layer matches the web app's bottom navigation bar; its
-// visibility follows scroll direction (see TabBarVisibilityContext).
+// Shared tab-bar chrome for the owner and supplier navigators. The bar is a
+// flat solid surface (no glass fill or blur), matching the web app's bottom
+// navigation bar; its visibility follows scroll direction (see
+// TabBarVisibilityContext).
 export function tabScreenOptions({ width, insets }) {
   const isTablet = width >= 600;
   const isNarrow = width < 380;
@@ -15,7 +15,7 @@ export function tabScreenOptions({ width, insets }) {
     headerShown: false,
     tabBarActiveTintColor: '#000000',
     tabBarInactiveTintColor: '#525252',
-    tabBarActiveBackgroundColor: 'rgba(255, 255, 255, 0.55)',
+    tabBarActiveBackgroundColor: '#F5F5F5',
     tabBarItemStyle: { borderRadius: 12, marginHorizontal: isNarrow ? 1 : 3, marginVertical: 2 },
     tabBarStyle: {
       backgroundColor: 'transparent',
@@ -26,17 +26,9 @@ export function tabScreenOptions({ width, insets }) {
       paddingBottom: Math.max(insets.bottom, 4),
     },
     tabBarBackground: () => (
-      <View style={StyleSheet.absoluteFill}>
-        <BlurView
-          intensity={55}
-          tint="light"
-          blurMethod="dimezisBlurView"
-          style={StyleSheet.absoluteFill}
-        />
-        <View
-          style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255, 255, 255, 0.45)' }]}
-        />
-      </View>
+      <View
+        style={[StyleSheet.absoluteFill, { backgroundColor: GLASS.backgroundNav }]}
+      />
     ),
     sceneStyle: { backgroundColor: 'transparent' },
     tabBarLabelStyle: { fontSize: isTablet ? 12 : isNarrow ? 10 : 11, fontWeight: '500' },
@@ -60,14 +52,8 @@ export function stackScreenOptions({ width }) {
     contentStyle: { backgroundColor: 'transparent' },
     headerBackground: () => (
       <View style={{ flex: 1 }}>
-        <BlurView
-          intensity={55}
-          tint="light"
-          blurMethod="dimezisBlurView"
-          style={StyleSheet.absoluteFill}
-        />
         <View
-          style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255, 255, 255, 0.70)' }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: GLASS.backgroundNav }]}
         />
         <View
           style={{

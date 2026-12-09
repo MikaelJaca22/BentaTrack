@@ -4,9 +4,10 @@ import { ImageOff } from 'lucide-react-native';
 import { assetUrl } from '../config.js';
 
 // Product photo with a neutral fallback. Photos are transparent-background
-// cutouts and the tile itself has no background fill, so the backdrop (glass
-// panel / store background image) shows through around the pack. Contain
-// keeps the whole pack visible at any thumbnail size.
+// cutouts and the tile itself has no background fill and no border/outline,
+// so the backdrop (glass panel / store background image) shows through
+// around the pack — the pack sits directly on the surface with no square
+// behind it. Contain keeps the whole pack visible at any thumbnail size.
 export default function ProductImage({
   src,
   alt = 'Product photo',
@@ -23,7 +24,7 @@ export default function ProductImage({
 
   return (
     <View
-      className={`bg-transparent border border-gray200 rounded-lg overflow-hidden items-center justify-center ${className}`}
+      className={`bg-transparent items-center justify-center ${className}`}
       style={{ width: size, height: size }}
     >
       {uri && !failed ? (

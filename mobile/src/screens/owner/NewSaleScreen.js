@@ -190,7 +190,7 @@ export default function NewSaleScreen() {
                     <AlertTriangle size={18} color="#000000" />
                     <Text className="text-sm font-semibold text-ink">Low-stock alert</Text>
                   </View>
-                  <View className="mt-3 overflow-hidden rounded-xl border border-white/50 bg-white/30">
+                  <View className="mt-3 overflow-hidden rounded-xl bg-white">
                     <View className="flex-row items-center border-b border-white/50 px-3 py-2">
                       <Text className="min-w-0 flex-1 text-xs font-semibold text-gray600">Product</Text>
                       <Text style={{ width: 64 }} className="text-right text-xs font-semibold text-gray600">
@@ -253,7 +253,7 @@ export default function NewSaleScreen() {
                     key={s}
                     accessibilityLabel={active ? `${label}, current step` : label}
                     className={`flex-1 items-center rounded-xl border px-2 py-2 ${
-                      active ? 'bg-black border-black' : 'bg-white/[0.68] border-white/[0.68]'
+                      active ? 'bg-black border-black' : 'bg-white border-transparent'
                     }`}
                   >
                     <Text
@@ -364,7 +364,7 @@ export default function NewSaleScreen() {
                                     disabled={atLimit}
                                     accessibilityRole="button"
                                     accessibilityLabel={`Add ${p.name} to cart`}
-                                    className={`rounded-lg border border-black bg-white/40 p-2 active:bg-white/70 ${
+                                    className={`rounded-lg border border-black bg-white p-2 ${
                                       atLimit ? 'opacity-40' : ''
                                     }`}
                                   >
@@ -510,7 +510,7 @@ function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
   const qtyW = editable ? (compact ? 84 : 100) : 44;
   const amountW = compact ? 64 : 76;
   const trashW = 34;
-  const stepBtn = `rounded-lg border border-black bg-white/40 active:bg-white/70 ${
+  const stepBtn = `rounded-lg border border-black bg-white ${
     compact ? 'p-1.5' : 'p-2'
   }`;
 

@@ -6,15 +6,19 @@
   font-family: Inter, system-ui, sans-serif;
 }
 
-/* ---- Glassmorphism ---- */
-/* Surfaces are semi-translucent so the store background shows through, and
-   backdrop-filter blurs whatever sits behind them. Used by the auth screens,
-   the app chrome and both dashboards. */
+/* ---- Surfaces (formerly glass) ---- */
+/* The glass effect is removed system-wide: every .glass* surface is a flat
+   solid white background with no translucency, backdrop blur, shadow or
+   inset highlight — just a plain filled surface over the washed store
+   backdrop. The class names are kept so existing markup needs no changes;
+   explicit border-*-color utilities on a surface still win over the
+   default border below. (Product panels/cards deliberately do not use
+   these classes, so they stay transparent.) */
 :root {
-  --glass-bg: rgba(255, 255, 255, 0.54);
-  --glass-bg-strong: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.68);
-  --glass-shadow: 0 12px 40px rgba(15, 23, 42, 0.16);
+  --glass-bg: #ffffff;
+  --glass-bg-strong: #ffffff;
+  --glass-border: #d4d4d4;
+  --glass-shadow: none;
 }
 
 /* Zero-specificity border colour so explicit border-* utilities on a glass
@@ -24,36 +28,18 @@
 }
 
 .glass,
-.glass-strong {
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-}
-
-.glass {
-  background-color: var(--glass-bg);
-}
-
-.glass-strong {
-  background-color: var(--glass-bg-strong);
-}
-
-.glass-field {
-  background-color: rgba(255, 255, 255, 0.68);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
-}
-
+.glass-strong,
+.glass-field,
 .glass-nav {
-  background-color: rgba(255, 255, 255, 0.6);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
-  backdrop-filter: blur(24px) saturate(170%);
-  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.12);
+  background-color: #ffffff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
 }
 
 /* Shared store-photo backdrop for the auth screens and both dashboards. A
-   75% white wash over the photo leaves it only faintly visible (sort of
-   transparent) behind the glass panels, instead of competing with them. */
+   75% white wash over the photo leaves it only faintly visible behind the
+   solid surfaces, instead of competing with them. */
 .screen-bg {
   background-color: #f5f5f5;
   background-image:
@@ -64,40 +50,12 @@
   background-repeat: no-repeat;
 }
 
-/* Login and Create Account pages only (see AuthLayout.jsx): no
-   transparency. The store photo fills its own left panel at full strength
-   instead of sitting behind a washed .screen-bg, and the pill fields on
-   the white form panel render as solid white rather than glass. */
-.auth-page .glass,
-.auth-page .glass-strong,
-.auth-page .glass-field {
-  background-color: #ffffff;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
 /* Labels that sit directly on the backdrop (for example the category
    headings on New Sale) use ink text with a soft white halo so they stay
    legible over the now-pale photo. */
 .text-on-bg {
   color: #0a0a0a;
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7), 0 0 10px rgba(255, 255, 255, 0.45);
-}
-
-/* Without backdrop blur, keep the panels readable instead of nearly clear. */
-@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .glass {
-    background-color: rgba(255, 255, 255, 0.88);
-  }
-  .glass-strong {
-    background-color: rgba(255, 255, 255, 0.94);
-  }
-  .glass-field {
-    background-color: rgba(255, 255, 255, 0.94);
-  }
-  .glass-nav {
-    background-color: rgba(255, 255, 255, 0.92);
-  }
 }
 
 /* Hover transitions for every button (elements without Tailwind transition-*

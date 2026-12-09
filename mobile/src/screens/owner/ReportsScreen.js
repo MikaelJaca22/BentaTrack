@@ -261,7 +261,7 @@ export default function ReportsScreen({ navigation }) {
               key={t.id}
               onPress={() => setTab(t.id)}
               className={`flex-row items-center gap-1.5 rounded-xl border px-3 py-2 ${
-                active ? 'bg-black border-black' : 'bg-white/[0.68] border-white/[0.68]'
+                active ? 'bg-black border-black' : 'bg-white border-transparent'
               }`}
             >
               <t.icon size={15} color={active ? '#FFFFFF' : '#525252'} />
@@ -288,7 +288,7 @@ export default function ReportsScreen({ navigation }) {
               key={v}
               onPress={() => applyPreset(v)}
               className={`rounded-lg border px-2.5 py-1.5 ${
-                preset === v ? 'bg-black border-black' : 'bg-white/[0.68] border-white/[0.68]'
+                preset === v ? 'bg-black border-black' : 'bg-white border-transparent'
               }`}
             >
               <Text className={`text-xs font-medium ${preset === v ? 'text-white' : 'text-gray600'}`}>
@@ -355,7 +355,7 @@ function ActionBtn({ icon: Icon, label, onPress, disabled }) {
       onPress={onPress}
       disabled={disabled}
       style={{ flexGrow: 1, flexBasis: 88 }}
-      className={`flex-row items-center justify-center gap-1.5 rounded-xl border border-white/[0.68] bg-white/[0.68] px-3 py-2 ${
+      className={`flex-row items-center justify-center gap-1.5 rounded-xl border border-transparent bg-white px-3 py-2 ${
         disabled ? 'opacity-50' : 'active:bg-white/[0.85]'
       }`}
     >

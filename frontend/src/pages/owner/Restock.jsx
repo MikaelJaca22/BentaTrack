@@ -245,7 +245,7 @@ function CreateRequestModal({ open, onClose, onCreated, preselect }) {
         {lines.length > 0 && (
           <div>
             <p className="text-xs font-medium text-black mb-2">Items</p>
-            <div className="overflow-hidden rounded-xl border border-gray200">
+            <div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[360px] text-sm">
                   <thead>
@@ -349,7 +349,7 @@ function ProductPicker({ products, lines, onAdd }) {
           className="glass-field w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm placeholder:text-black placeholder:opacity-100 focus:outline-none focus:ring-2 focus:ring-black"
         />
       </div>
-      <div className="mt-2 overflow-hidden rounded-xl border border-gray200">
+      <div className="mt-2">
         {q && shown.length === 0 ? (
           <p className="px-3 py-2 text-xs text-black">No matching products.</p>
         ) : shown.length === 0 ? null : (

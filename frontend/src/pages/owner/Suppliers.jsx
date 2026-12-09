@@ -8,6 +8,7 @@ import EmptyState from '../../components/EmptyState.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
 import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
+import { formatDateTime } from '../../config.js';
 
 export default function Suppliers() {
   const toast = useToast();
@@ -112,7 +113,7 @@ export default function Suppliers() {
                       <td className="px-4 py-3 font-medium text-black">{s.name}</td>
                       <td className="px-4 py-3 text-black">@{s.username}</td>
                       <td className="px-4 py-3 text-xs text-black whitespace-nowrap">
-                        {s.linkedAt || '—'}
+                        {formatDateTime(s.linkedAt, { withSeconds: false })}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <button

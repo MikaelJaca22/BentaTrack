@@ -48,6 +48,7 @@ export default function ProductGallery({
           {images.map((image) => (
             <GlassSurface
               key={String(image.id)}
+              variant="transparent"
               innerClassName="p-2"
               style={{ width: tileWidth }}
             >
@@ -55,7 +56,6 @@ export default function ProductGallery({
                 src={image.imageUrl}
                 alt={image.name}
                 size={imageSize}
-                className="rounded-lg"
                 iconSize={22}
               />
               <Text className="mt-2 text-[11px] leading-tight text-gray600" numberOfLines={2}>

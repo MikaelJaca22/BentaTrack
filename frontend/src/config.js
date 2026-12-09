@@ -15,7 +15,9 @@ export function formatMoney(amount) {
 
 // API timestamps are ISO 8601 UTC. Render them in the viewer's local time so a
 // supplier acceptance shows the actual local time it happened, not UTC.
-export function formatDateTime(value) {
+// Pass { withSeconds: false } to omit the seconds (used by the Linked
+// Suppliers column).
+export function formatDateTime(value, { withSeconds = true } = {}) {
   if (!value) return '—';
   let raw = String(value);
   // Older API responses used SQLite's zone-less UTC format; parse it as UTC
@@ -31,7 +33,7 @@ export function formatDateTime(value) {
     day: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
-    second: '2-digit',
+    ...(withSeconds ? { second: '2-digit' } : null),
     hour12: true,
   });
 }

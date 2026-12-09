@@ -56,7 +56,7 @@ export default function RequestsScreen() {
                 key={f.id || 'all'}
                 onPress={() => setFilter(f.id)}
                 className={`rounded-lg border px-3 py-1.5 ${
-                  active ? 'bg-black border-black' : 'bg-white/[0.68] border-white/[0.68]'
+                  active ? 'bg-black border-black' : 'bg-white border-transparent'
                 }`}
               >
                 <Text className={`text-xs font-medium ${active ? 'text-white' : 'text-gray600'}`}>

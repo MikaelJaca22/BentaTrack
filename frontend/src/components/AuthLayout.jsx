@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
-// login-bg.png is 1448x1086. The crop below shows only the left-hand
+// login-bg.png is 1446x1088. The crop below shows only the left-hand
 // storefront — the "CHE-CHE VARIETY STORE / VEGETABLE DEALER" sign —
 // and excludes the neighbouring "LA & CHE-CHE…" sign on the right.
-const SOURCE_WIDTH = 1448;
-const SOURCE_HEIGHT = 1086;
+const SOURCE_WIDTH = 1446;
+const SOURCE_HEIGHT = 1088;
 const CROP_LEFT = 16;
 const CROP_WIDTH = 600;
 // Where the crop sits vertically inside the artwork when the rendered

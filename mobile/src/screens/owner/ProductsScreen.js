@@ -288,7 +288,7 @@ export default function ProductsScreen() {
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                     className={`rounded-xl border px-3 py-1.5 ${
-                      active ? 'border-black bg-black' : 'border-white/[0.68] bg-white/[0.68]'
+                      active ? 'border-black bg-black' : 'border-transparent bg-white'
                     }`}
                   >
                     <Text className={`text-xs font-medium ${active ? 'text-white' : 'text-gray600'}`}>
@@ -301,7 +301,7 @@ export default function ProductsScreen() {
                 onPress={cycleSort}
                 accessibilityRole="button"
                 accessibilityLabel="Change sort order"
-                className="flex-row items-center gap-1 rounded-xl border border-white/[0.68] bg-white/[0.68] px-3 py-1.5"
+                className="flex-row items-center gap-1 rounded-xl border border-transparent bg-white px-3 py-1.5"
               >
                 <ArrowUpDown size={12} color="#525252" />
                 <Text className="text-xs font-medium text-gray600">
@@ -603,7 +603,7 @@ export default function ProductsScreen() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
                 className={`rounded-xl border px-3 py-1.5 ${
-                  active ? 'border-black bg-black' : 'border-white/[0.68] bg-white/[0.68]'
+                  active ? 'border-black bg-black' : 'border-transparent bg-white'
                 }`}
               >
                 <Text className={`text-xs font-medium ${active ? 'text-white' : 'text-gray600'}`}>

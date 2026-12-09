@@ -15,8 +15,8 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 const BACKGROUND = require('../../assets/login-bg.png');
 const LOGO = require('../../assets/logo.png');
 
-const SOURCE_WIDTH = 1448;
-const SOURCE_HEIGHT = 1086;
+const SOURCE_WIDTH = 1446;
+const SOURCE_HEIGHT = 1088;
 // login-bg.png crop showing only the left-hand storefront — the
 // "CHE-CHE VARIETY STORE / VEGETABLE DEALER" sign — and excluding the
 // neighbouring "LA & CHE-CHE…" sign on the right of the artwork.
