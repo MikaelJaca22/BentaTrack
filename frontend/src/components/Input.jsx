@@ -6,7 +6,7 @@ import { AlertCircle } from 'lucide-react';
  * such as an eye-toggle button) switches to the full pill field used by
  * the auth screens: leading icon, a thin divider, then the input.
  * `compact` (pill fields only) renders that pill a little shorter —
- * 40px instead of the 44px touch-target minimum, with a slightly
+ * 36px instead of the 44px touch-target minimum, with a slightly
  * smaller leading icon/divider. Used by the Login page only.
  */
 export default function Input({
@@ -51,7 +51,7 @@ export default function Input({
           className={
             pill
               ? `glass-field w-full rounded-full border border-gray900 bg-white ${
-                  compact ? 'h-10 py-1.5' : 'py-2 touch-target'
+                  compact ? 'h-9 py-1' : 'py-2 touch-target'
                 } text-sm text-black placeholder:text-gray500 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-0 ${
                   Icon ? 'pl-[4.25rem]' : 'px-5'
                 } ${trailing ? 'pr-12' : 'pr-5'} ${

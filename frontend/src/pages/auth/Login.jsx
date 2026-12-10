@@ -67,7 +67,7 @@ export default function Login() {
 
   return (
     <AuthLayout>
-      <div className={fadeClass}>
+      <div className={`${fadeClass} mx-auto w-full max-w-md`}>
         <h1 className="sr-only">Sign in to BentaTrack</h1>
         <form id="login-form" onSubmit={onSubmit} className="space-y-3">
           <Input
@@ -98,7 +98,7 @@ export default function Login() {
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 aria-pressed={showPassword}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {showPassword ? (
                   <EyeOff size={16} strokeWidth={1.8} />
@@ -153,7 +153,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={busy}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-black text-sm font-semibold text-white transition-colors hover:bg-gray900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-9 w-full items-center justify-center gap-2 rounded-full bg-black text-sm font-semibold text-white transition-colors hover:bg-gray900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <LogIn size={16} strokeWidth={2} />
             {busy ? 'Signing in…' : 'Sign In'}
@@ -171,7 +171,7 @@ export default function Login() {
         <Link
           to="/create-account"
           onClick={(e) => handleFadeLink(e, '/create-account')}
-          className="flex h-10 w-full items-center justify-center gap-2 rounded-full border-2 border-black bg-white text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="flex h-9 w-full items-center justify-center gap-2 rounded-full border-2 border-black bg-white text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <UserPlus size={16} strokeWidth={2} />
           Create Account
