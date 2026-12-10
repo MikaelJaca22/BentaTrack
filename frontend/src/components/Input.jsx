@@ -5,6 +5,9 @@ import { AlertCircle } from 'lucide-react';
  * screen. Passing `icon` (a lucide component) and/or `trailing` (a node
  * such as an eye-toggle button) switches to the full pill field used by
  * the auth screens: leading icon, a thin divider, then the input.
+ * `compact` (pill fields only) renders that pill a little shorter —
+ * 40px instead of the 44px touch-target minimum, with a slightly
+ * smaller leading icon/divider. Used by the Login page only.
  */
 export default function Input({
   label,
@@ -13,6 +16,7 @@ export default function Input({
   id,
   icon: Icon,
   trailing,
+  compact = false,
   ...props
 }) {
   const inputId = id || props.name;
@@ -32,11 +36,13 @@ export default function Input({
         {Icon ? (
           <>
             <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-black">
-              <Icon size={18} strokeWidth={2} />
+              <Icon size={compact ? 16 : 18} strokeWidth={2} />
             </span>
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute left-[3.25rem] top-1/2 h-5 w-px -translate-y-1/2 bg-gray200"
+              className={`pointer-events-none absolute left-[3.25rem] top-1/2 w-px -translate-y-1/2 bg-gray200 ${
+                compact ? 'h-4' : 'h-5'
+              }`}
             />
           </>
         ) : null}
@@ -44,7 +50,9 @@ export default function Input({
           id={inputId}
           className={
             pill
-              ? `glass-field w-full rounded-full border border-gray900 bg-white py-2 text-sm text-black placeholder:text-gray500 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-0 touch-target ${
+              ? `glass-field w-full rounded-full border border-gray900 bg-white ${
+                  compact ? 'h-10 py-1.5' : 'py-2 touch-target'
+                } text-sm text-black placeholder:text-gray500 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-0 ${
                   Icon ? 'pl-[4.25rem]' : 'px-5'
                 } ${trailing ? 'pr-12' : 'pr-5'} ${
                   error ? 'border-black border-2' : ''

@@ -74,6 +74,7 @@ export default function Login() {
             name="username"
             aria-label="Username"
             icon={User}
+            compact
             placeholder="Enter your username"
             autoComplete="username"
             value={username}
@@ -84,6 +85,7 @@ export default function Login() {
             name="password"
             aria-label="Password"
             icon={Lock}
+            compact
             type={showPassword ? 'text' : 'password'}
             placeholder="Enter your password"
             autoComplete="current-password"
@@ -96,12 +98,12 @@ export default function Login() {
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 aria-pressed={showPassword}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {showPassword ? (
-                  <EyeOff size={18} strokeWidth={1.8} />
+                  <EyeOff size={16} strokeWidth={1.8} />
                 ) : (
-                  <Eye size={18} strokeWidth={1.8} />
+                  <Eye size={16} strokeWidth={1.8} />
                 )}
               </button>
             }
@@ -151,9 +153,9 @@ export default function Login() {
           <button
             type="submit"
             disabled={busy}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-black text-sm font-semibold text-white transition-colors hover:bg-gray900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-black text-sm font-semibold text-white transition-colors hover:bg-gray900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <LogIn size={18} strokeWidth={2} />
+            <LogIn size={16} strokeWidth={2} />
             {busy ? 'Signing in…' : 'Sign In'}
           </button>
         </form>
@@ -169,9 +171,9 @@ export default function Login() {
         <Link
           to="/create-account"
           onClick={(e) => handleFadeLink(e, '/create-account')}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-black bg-white text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="flex h-10 w-full items-center justify-center gap-2 rounded-full border-2 border-black bg-white text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
-          <UserPlus size={18} strokeWidth={2} />
+          <UserPlus size={16} strokeWidth={2} />
           Create Account
         </Link>
       </div>
