@@ -160,18 +160,10 @@ export default function Login() {
           </button>
         </form>
 
-        <div className="my-4 flex items-center gap-4" aria-hidden="true">
-          <span className="h-px flex-1 bg-gray300" />
-          <span className="text-xs font-medium tracking-widest text-gray600">
-            OR
-          </span>
-          <span className="h-px flex-1 bg-gray300" />
-        </div>
-
         <Link
           to="/create-account"
           onClick={(e) => handleFadeLink(e, '/create-account')}
-          className="flex h-9 w-full items-center justify-center gap-2 rounded-full border-2 border-black bg-white text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-4 flex h-9 w-full items-center justify-center gap-2 rounded-full border-2 border-black bg-white text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <UserPlus size={16} strokeWidth={2} />
           Create Account
