@@ -91,9 +91,20 @@ function KeepAliveOutlet({ context, tabPaths }) {
 export default function AppLayout() {
   const { pathname } = useLocation();
   const [unread, setUnread] = useState(0);
-  // Both roles open their live notifications in a popup from the bell
-  // instead of a dedicated Alerts tab.
+  // Both roles open their live notifications in a popup anchored below
+  // the TopBar bell instead of a dedicated Alerts tab. The anchor is the
+  // bell's measured on-screen position at click time.
   const [notifOpen, setNotifOpen] = useState(false);
+  const [notifAnchor, setNotifAnchor] = useState(null);
+  const openNotifications = (e) => {
+    const rect = e?.currentTarget?.getBoundingClientRect?.();
+    setNotifAnchor(
+      rect
+        ? { top: rect.bottom + 8, right: Math.max(12, window.innerWidth - rect.right) }
+        : null,
+    );
+    setNotifOpen(true);
+  };
   const role = pathname.startsWith('/supplier') ? 'supplier' : 'store_owner';
   const navBase = role === 'supplier' ? '/supplier' : '/owner';
   const baseNav = role === 'supplier' ? SUPPLIER_NAV : OWNER_NAV;
@@ -125,13 +136,14 @@ export default function AppLayout() {
     <div className="screen-bg min-h-screen flex flex-col">
       <TopBar
         unread={unread}
-        onBellClick={() => setNotifOpen(true)}
+        onBellClick={openNotifications}
         showLogo={pathname === navBase}
       />
       <NotificationsPopup
         open={notifOpen}
         onClose={() => setNotifOpen(false)}
         refreshUnread={refreshUnread}
+        anchorStyle={notifAnchor || undefined}
       />
       <main className="flex-1 px-4 md:px-8 py-5 pb-28 max-w-5xl w-full mx-auto">
         <KeepAliveOutlet

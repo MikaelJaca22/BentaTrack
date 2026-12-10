@@ -524,7 +524,7 @@ export default function NewSale() {
                   </div>
                   {/* Whole-product cards: tapping a card opens a modal to set
                       the quantity and add it to the cart. */}
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
                     {items.map((p) => {
                       const inCart = cartQty(p.id);
                       const soldOut = p.stockQty <= 0;
@@ -534,26 +534,26 @@ export default function NewSale() {
                           type="button"
                           onClick={() => openProduct(p)}
                           aria-label={`View ${p.name} details`}
-                          className="glass border rounded-xl p-3 text-left transition-colors hover:border-black"
+                          className="glass border rounded-lg p-2 text-left transition-colors hover:border-black"
                         >
                           <ProductImage
                             src={p.imageUrl}
                             alt={p.name}
                             className={`aspect-[4/3] w-full ${soldOut ? 'opacity-50' : ''}`}
-                            iconSize={28}
+                            iconSize={20}
                           />
-                          <p className="mt-2 min-h-[2.5rem] text-sm font-medium text-black line-clamp-2">
+                          <p className="mt-1.5 min-h-8 text-xs font-medium leading-tight text-black line-clamp-2">
                             {p.name}
                           </p>
                           {p.productCode ? (
-                            <p className="text-xs text-black">{p.productCode}</p>
+                            <p className="text-[11px] leading-tight text-black">{p.productCode}</p>
                           ) : null}
-                          <p className="mt-1 font-bold text-black">{formatMoney(p.price)}</p>
-                          <p className="text-xs text-black">
+                          <p className="mt-0.5 text-sm font-bold leading-tight text-black">{formatMoney(p.price)}</p>
+                          <p className="text-[11px] leading-tight text-black">
                             {soldOut ? 'Out of stock' : `${p.stockQty} in stock`}
                           </p>
                           {inCart > 0 ? (
-                            <span className="mt-2 inline-block rounded-full bg-black px-2 py-0.5 text-[11px] font-medium text-white">
+                            <span className="mt-1.5 inline-block rounded-full bg-black px-1.5 py-0.5 text-[10px] font-medium text-white">
                               In cart: {inCart}
                             </span>
                           ) : null}

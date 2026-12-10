@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, Pressable, Modal, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, Pressable, Modal, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bell, CheckCheck, Package, Trash2, Truck, X } from 'lucide-react-native';
 import client, { extractError } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.js';
@@ -17,7 +18,8 @@ const TYPE_ICON = {
   restock_discrepancy: Truck,
 };
 
-// Live notifications popup opened from the TopHeader bell (both roles). It
+// Live notifications popup opened from the TopHeader bell (both roles),
+// anchored at the top-right below the header instead of a bottom sheet. It
 // fetches on open and silently refreshes every 15 seconds while visible, so
 // new alerts appear without reopening it; the bell badge itself is polled
 // by TopHeader every 5 seconds. Tapping a restock notification marks it
@@ -26,6 +28,8 @@ export default function NotificationsPopup({ visible, onClose }) {
   const toast = useToast();
   const navigation = useNavigation();
   const { user } = useAuth();
+  const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -97,7 +101,16 @@ export default function NotificationsPopup({ visible, onClose }) {
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' }}>
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: 'rgba(0,0,0,0.35)',
+          justifyContent: 'flex-start',
+          alignItems: 'flex-end',
+          paddingTop: insets.top + 70,
+          paddingRight: 12,
+        }}
+      >
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}
@@ -107,8 +120,10 @@ export default function NotificationsPopup({ visible, onClose }) {
         <View
           style={{
             backgroundColor: '#FFFFFF',
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: '#D4D4D4',
+            width: Math.min(360, windowWidth - 24),
             maxHeight: '82%',
             paddingHorizontal: 16,
             paddingTop: 14,

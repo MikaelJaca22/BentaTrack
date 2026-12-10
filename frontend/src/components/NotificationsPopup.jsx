@@ -1,10 +1,9 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BellDot, CheckCheck, Box, Trash, ArrowUpFromLine } from 'lucide-react';
+import { BellDot, CheckCheck, Box, Trash, ArrowUpFromLine, X } from 'lucide-react';
 import client, { extractError } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from './Toast.jsx';
-import Modal from './Modal.jsx';
 import { SkeletonList } from './Skeleton.jsx';
 
 const TYPE_ICON = {
@@ -17,12 +16,15 @@ const TYPE_ICON = {
   restock_discrepancy: ArrowUpFromLine,
 };
 
-// Live notifications popup opened from the TopBar bell (store owner). It
-// fetches on open and silently refreshes every 15 seconds while open, so
-// new alerts appear without reopening it; the bell badge itself is polled
-// by AppLayout every 5 seconds. Tapping a restock notification marks it
-// read, closes the popup, and deep-links to the request.
-export default function NotificationsPopup({ open, onClose, refreshUnread }) {
+// Live notifications popup opened from the TopBar bell (both roles),
+// anchored directly below the bell at the top of the screen instead of a
+// centred modal. `anchorStyle` carries the bell's measured { top, right }
+// offsets. It fetches on open and silently refreshes every 15 seconds
+// while open, so new alerts appear without reopening it; the bell badge
+// itself is polled by AppLayout every 5 seconds. Tapping a restock
+// notification marks it read, closes the popup, and deep-links to the
+// request.
+export default function NotificationsPopup({ open, onClose, refreshUnread, anchorStyle }) {
   const toast = useToast();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -92,14 +94,42 @@ export default function NotificationsPopup({ open, onClose, refreshUnread }) {
     }
   }
 
+  useEffect(() => {
+    if (!open) return undefined;
+    function onKey(e) {
+      if (e.key === 'Escape') onClose();
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   const unreadCount = items.filter((n) => !n.isRead).length;
 
+  if (!open) return null;
+
+  const title = unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications';
+
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
-    >
+    <>
+      <div className="fixed inset-0 z-40" onClick={onClose} aria-hidden="true" />
+      <div
+        role="dialog"
+        aria-modal="false"
+        aria-label={title}
+        className="glass-strong fixed z-50 max-h-[calc(100vh-6rem)] w-[min(380px,calc(100vw-24px))] overflow-y-auto rounded-xl border"
+        style={anchorStyle || { top: '4.5rem', right: '1rem' }}
+      >
+        <div className="glass-strong sticky top-0 flex items-center justify-between border-b px-4 py-3">
+          <h2 className="text-sm font-semibold text-black">{title}</h2>
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="inline-flex items-center justify-center rounded-lg p-1.5 text-black hover:bg-gray100"
+          >
+            <X size={16} strokeWidth={1.5} />
+          </button>
+        </div>
+        <div className="px-4 py-3">
       {loading ? (
         <SkeletonList rows={3} />
       ) : items.length === 0 ? (
@@ -170,6 +200,8 @@ export default function NotificationsPopup({ open, onClose, refreshUnread }) {
           </div>
         </div>
       )}
-    </Modal>
+        </div>
+      </div>
+    </>
   );
 }

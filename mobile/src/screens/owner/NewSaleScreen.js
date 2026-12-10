@@ -167,13 +167,14 @@ export default function NewSaleScreen() {
     [cart]
   );
 
-  // Product-card grid: 2 across on phones, more on wider screens, mirroring
-  // the web Sale cards (measured inside the centred content column).
-  const productColumns = width >= 900 ? 4 : width >= 600 ? 3 : 2;
-  const productGap = 12;
+  // Product-card grid: compact mini cards — 3 across on phones, more on
+  // wider screens, mirroring the web Sale cards (measured inside the
+  // centred content column).
+  const productColumns = width >= 900 ? 6 : width >= 600 ? 4 : 3;
+  const productGap = 8;
   const productCardWidth =
     (contentWidth - productGap * (productColumns - 1)) / productColumns;
-  const productImageSize = Math.max(80, productCardWidth - 24);
+  const productImageSize = Math.max(64, productCardWidth - 16);
 
   const cartQty = (id) => cart.find((c) => c.product.id === id)?.quantity || 0;
 
@@ -511,35 +512,35 @@ export default function NewSaleScreen() {
                                   onPress={() => openProduct(p)}
                                   accessibilityRole="button"
                                   accessibilityLabel={`View ${p.name} details`}
-                                  className="p-3 active:opacity-70"
+                                  className="p-2 active:opacity-70"
                                 >
                                   <ProductImage
                                     src={p.imageUrl}
                                     alt={p.name}
                                     size={productImageSize}
-                                    iconSize={28}
+                                    iconSize={20}
                                     className={soldOut ? 'opacity-50' : ''}
                                   />
                                   <Text
-                                    className="mt-2 text-sm font-medium text-ink"
+                                    className="mt-1.5 text-xs font-medium leading-tight text-ink"
                                     numberOfLines={2}
-                                    style={{ minHeight: 40 }}
+                                    style={{ minHeight: 32 }}
                                   >
                                     {p.name}
                                   </Text>
                                   {p.productCode ? (
-                                    <Text className="text-xs text-gray600" numberOfLines={1}>
+                                    <Text className="text-[11px] leading-tight text-gray600" numberOfLines={1}>
                                       {p.productCode}
                                     </Text>
                                   ) : null}
-                                  <Text className="mt-1 text-sm font-bold text-ink">
+                                  <Text className="mt-0.5 text-sm font-bold leading-tight text-ink">
                                     {formatMoney(p.price)}
                                   </Text>
-                                  <Text className="text-xs text-gray600">
+                                  <Text className="text-[11px] leading-tight text-gray600">
                                     {soldOut ? 'Out of stock' : `${p.stockQty} in stock`}
                                   </Text>
                                   {inCart > 0 ? (
-                                    <View className="mt-2 self-start rounded-full bg-black px-2 py-0.5">
+                                    <View className="mt-1.5 self-start rounded-full bg-black px-1.5 py-0.5">
                                       <Text className="text-[11px] font-medium text-white">
                                         In cart: {inCart}
                                       </Text>
