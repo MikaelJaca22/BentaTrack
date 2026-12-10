@@ -88,9 +88,6 @@ export default function CreateAccount() {
         <form id="create-account-form" onSubmit={onSubmit} className="space-y-3">
           {/* Account type toggle */}
           <div>
-            <span className="mb-1.5 block text-sm font-medium text-black">
-              Account Type
-            </span>
             <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Account type">
               {[
                 { v: 'store_owner', l: 'Store Owner' },
@@ -194,18 +191,10 @@ export default function CreateAccount() {
           </button>
         </form>
 
-        <div className="my-4 flex items-center gap-4" aria-hidden="true">
-          <span className="h-px flex-1 bg-gray300" />
-          <span className="text-xs font-medium tracking-widest text-gray600">
-            OR
-          </span>
-          <span className="h-px flex-1 bg-gray300" />
-        </div>
-
         <Link
           to="/login"
           onClick={(e) => handleFadeLink(e, '/login')}
-          className="flex h-9 w-full items-center justify-center gap-2 rounded-full border-2 border-black bg-white text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-4 flex h-9 w-full items-center justify-center gap-2 rounded-full border-2 border-black bg-white text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <LogIn size={16} strokeWidth={2} />
           Back to Sign In
