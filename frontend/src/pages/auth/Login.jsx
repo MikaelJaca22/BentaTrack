@@ -66,7 +66,7 @@ export default function Login() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout whitePanel>
       <div className={`${fadeClass} mx-auto w-full max-w-md`}>
         <h1 className="sr-only">Sign in to BentaTrack</h1>
         <form id="login-form" onSubmit={onSubmit} className="space-y-3">

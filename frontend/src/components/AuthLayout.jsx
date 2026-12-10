@@ -87,23 +87,30 @@ function StorefrontPanel() {
  *
  * Recreates the reference mockup: the cropped store illustration fills
  * the left panel at full strength, and the form sits on the right panel
- * (a grey diagonal gradient covering the whole panel) with the project logo
+ * (a grey diagonal gradient covering the whole panel, or a plain white
+ * panel when `whitePanel` is set) with the project logo
  * (`public/logo.png`) centred above it. On narrow screens the panels
  * stack — the storefront becomes a banner on top and the form panel
  * fills the rest of the page (and scrolls with the page).
  */
-export default function AuthLayout({ children }) {
+export default function AuthLayout({ children, whitePanel = false }) {
   return (
     <div className="auth-page flex min-h-screen flex-col bg-white lg:h-screen lg:flex-row lg:overflow-hidden">
       <StorefrontPanel />
 
       {/* Form panel */}
       <div
-        className="flex min-w-0 flex-1 flex-col lg:overflow-y-auto"
-        style={{
-          backgroundImage:
-            'linear-gradient(135deg, #f7f7f7 0%, #e5e5e5 40%, #d6d6d6 75%, #c9c9c9 100%)',
-        }}
+        className={`flex min-w-0 flex-1 flex-col lg:overflow-y-auto ${
+          whitePanel ? 'bg-white' : ''
+        }`}
+        style={
+          whitePanel
+            ? undefined
+            : {
+                backgroundImage:
+                  'linear-gradient(135deg, #f7f7f7 0%, #e5e5e5 40%, #d6d6d6 75%, #c9c9c9 100%)',
+              }
+        }
       >
         <div className="m-auto w-full max-w-xl px-6 py-8 sm:px-10">
           <div className="mb-6 flex justify-center">
