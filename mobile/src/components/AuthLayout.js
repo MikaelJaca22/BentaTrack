@@ -12,16 +12,18 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-const BACKGROUND = require('../../assets/login-bg.png');
+const BACKGROUND = require('../../assets/storefront-bg.png');
 const LOGO = require('../../assets/logo.png');
 
-const SOURCE_WIDTH = 1446;
-const SOURCE_HEIGHT = 1088;
-// login-bg.png crop showing only the left-hand storefront — the
+const SOURCE_WIDTH = 1448;
+const SOURCE_HEIGHT = 1086;
+// storefront-bg.png crop showing only the left-hand storefront — the
 // "CHE-CHE VARIETY STORE / VEGETABLE DEALER" sign — and excluding the
-// neighbouring "LA & CHE-CHE…" sign on the right of the artwork.
+// neighbouring "LA & CHE-CHE…" sign on the right of the artwork. It uses
+// the same fractional crop as the previous login-bg.png (left 16/1446,
+// width 600/1446), scaled to this artwork's dimensions.
 const CROP_LEFT = 16;
-const CROP_WIDTH = 600;
+const CROP_WIDTH = 601;
 // Where the crop sits vertically inside the artwork when the rendered
 // image is taller than the panel (0 = top of the artwork). The wide
 // (side-by-side) layout shifts the image up a little more so the
@@ -37,10 +39,11 @@ const WIDE_PANEL_FRACTION = 0.47;
 const BANNER_HEIGHT = 232;
 
 /**
- * Storefront panel using the project background (`assets/login-bg.png`).
- * The image is scaled so ~600px of its width (from CROP_LEFT) fills the
- * panel — tighter than a centre cover crop, which would pull in the
- * "LA & …" sign — while still covering the panel height on tall screens.
+ * Storefront panel using `assets/storefront-bg.png`. The image is scaled
+ * so ~600px of its width (from CROP_LEFT) fills the panel — tighter than
+ * a centre cover crop, which would pull in the "LA & …" sign — while
+ * still covering the panel height on tall screens. It is shown
+ * semi-transparent (50% opacity) so the panel background mutes its colours.
  */
 function AuthImagePanel({ panelWidth, panelHeight, focalY = CROP_FOCAL_Y }) {
   const scale = Math.max(
@@ -71,6 +74,7 @@ function AuthImagePanel({ panelWidth, panelHeight, focalY = CROP_FOCAL_Y }) {
           height: renderedHeight,
           left: renderedLeft,
           top: renderedTop,
+          opacity: 0.5,
         }}
       />
     </View>

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
-// login-bg.png is 1446x1088. The crop below shows only the left-hand
+// storefront-bg.png is 1448x1086. The crop below shows only the left-hand
 // storefront — the "CHE-CHE VARIETY STORE / VEGETABLE DEALER" sign —
-// and excludes the neighbouring "LA & CHE-CHE…" sign on the right.
-const SOURCE_WIDTH = 1446;
-const SOURCE_HEIGHT = 1088;
+// and excludes the neighbouring "LA & CHE-CHE…" sign on the right. It uses
+// the same fractional crop as the previous login-bg.png (left 16/1446,
+// width 600/1446), scaled to this artwork's dimensions.
+const SOURCE_WIDTH = 1448;
+const SOURCE_HEIGHT = 1086;
 const CROP_LEFT = 16;
-const CROP_WIDTH = 600;
+const CROP_WIDTH = 601;
 // Where the crop sits vertically inside the artwork when the rendered
 // image is taller than the panel (0 = top of the artwork). The wide
 // (side-by-side) layout shifts the image up a little more so the
@@ -16,10 +18,12 @@ const CROP_FOCAL_Y = 0.18;
 const CROP_FOCAL_Y_WIDE = 0.35;
 
 /**
- * Storefront panel: a measured crop of `public/login-bg.png`. The image
- * is scaled so ~600px of its width (from CROP_LEFT) fills the panel —
- * wider than a centre cover crop, which would pull in the "LA & …"
- * sign — while still covering the panel height on tall screens.
+ * Storefront panel: a measured crop of `public/storefront-bg.png`. The
+ * image is scaled so ~600px of its width (from CROP_LEFT) fills the panel
+ * — wider than a centre cover crop, which would pull in the "LA & …"
+ * sign — while still covering the panel height on tall screens. It is
+ * shown semi-transparent (50% opacity) so the panel background tints
+ * it a little.
  */
 function StorefrontPanel() {
   const panelRef = useRef(null);
@@ -65,7 +69,7 @@ function StorefrontPanel() {
           which would squish this manually sized crop to the panel width. */}
       {panelWidth > 0 && panelHeight > 0 ? (
         <img
-          src="/login-bg.png"
+          src="/storefront-bg.png"
           alt=""
           aria-hidden="true"
           draggable={false}
@@ -75,6 +79,7 @@ function StorefrontPanel() {
             height: renderedHeight,
             left: renderedLeft,
             top: renderedTop,
+            opacity: 0.5,
           }}
         />
       ) : null}
@@ -86,7 +91,7 @@ function StorefrontPanel() {
  * Shared split-screen shell for the Login and Create Account pages.
  *
  * Recreates the reference mockup: the cropped store illustration fills
- * the left panel at full strength, and the form sits on the right panel
+ * the left panel semi-transparent, and the form sits on the right panel
  * (a grey diagonal gradient covering the whole panel, or a plain white
  * panel when `whitePanel` is set) with the project logo
  * (`public/logo.png`) centred above it. On narrow screens the panels
