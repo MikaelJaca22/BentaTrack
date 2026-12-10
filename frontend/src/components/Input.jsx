@@ -7,7 +7,8 @@ import { AlertCircle } from 'lucide-react';
  * the auth screens: leading icon, a thin divider, then the input.
  * `compact` (pill fields only) renders that pill a little shorter —
  * 36px instead of the 44px touch-target minimum, with a slightly
- * smaller leading icon/divider. Used by the Login page only.
+ * smaller leading icon/divider. Used by the Login and Create Account
+ * pages only.
  */
 export default function Input({
   label,

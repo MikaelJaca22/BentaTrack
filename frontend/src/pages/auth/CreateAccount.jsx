@@ -23,12 +23,12 @@ function PasswordVisibilityToggle({ show, onToggle }) {
       onClick={onToggle}
       aria-label={show ? 'Hide password' : 'Show password'}
       aria-pressed={show}
-      className="flex h-9 w-9 items-center justify-center rounded-full text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="flex h-7 w-7 items-center justify-center rounded-full text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       {show ? (
-        <EyeOff size={18} strokeWidth={1.8} />
+        <EyeOff size={16} strokeWidth={1.8} />
       ) : (
-        <Eye size={18} strokeWidth={1.8} />
+        <Eye size={16} strokeWidth={1.8} />
       )}
     </button>
   );
@@ -83,7 +83,7 @@ export default function CreateAccount() {
 
   return (
     <AuthLayout>
-      <div className={fadeClass}>
+      <div className={`${fadeClass} mx-auto w-full max-w-md`}>
         <h1 className="sr-only">Create your BentaTrack account</h1>
         <form id="create-account-form" onSubmit={onSubmit} className="space-y-3">
           {/* Account type toggle */}
@@ -104,7 +104,7 @@ export default function CreateAccount() {
                     role="radio"
                     aria-checked={active}
                     onClick={() => setRole(opt.v)}
-                    className={`flex h-11 items-center justify-center rounded-full border-2 px-3 text-sm font-semibold transition-colors touch-target focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                    className={`flex h-9 items-center justify-center rounded-full border-2 px-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                       active
                         ? 'bg-black text-white border-black'
                         : 'bg-white text-black border-gray300 hover:border-black'
@@ -121,6 +121,7 @@ export default function CreateAccount() {
             name="name"
             aria-label={nameLabel}
             icon={User}
+            compact
             placeholder={namePlaceholder}
             autoComplete={role === 'store_owner' ? 'name' : 'organization'}
             value={name}
@@ -131,6 +132,7 @@ export default function CreateAccount() {
             name="username"
             aria-label="Username"
             icon={AtSign}
+            compact
             placeholder="Username (4-20 characters)"
             autoCapitalize="none"
             autoComplete="username"
@@ -142,6 +144,7 @@ export default function CreateAccount() {
             name="password"
             aria-label="Password"
             icon={Lock}
+            compact
             type={showPassword ? 'text' : 'password'}
             placeholder="Password (at least 8 characters)"
             autoComplete="new-password"
@@ -159,6 +162,7 @@ export default function CreateAccount() {
             name="confirm"
             aria-label="Confirm Password"
             icon={Lock}
+            compact
             type={showConfirm ? 'text' : 'password'}
             placeholder="Re-enter your password"
             autoComplete="new-password"
@@ -183,9 +187,9 @@ export default function CreateAccount() {
           <button
             type="submit"
             disabled={busy}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-black text-sm font-semibold text-white transition-colors hover:bg-gray900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-9 w-full items-center justify-center gap-2 rounded-full bg-black text-sm font-semibold text-white transition-colors hover:bg-gray900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <UserPlus size={18} strokeWidth={2} />
+            <UserPlus size={16} strokeWidth={2} />
             {busy ? 'Creating…' : 'Create Account'}
           </button>
         </form>
@@ -201,9 +205,9 @@ export default function CreateAccount() {
         <Link
           to="/login"
           onClick={(e) => handleFadeLink(e, '/login')}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-black bg-white text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="flex h-9 w-full items-center justify-center gap-2 rounded-full border-2 border-black bg-white text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
-          <LogIn size={18} strokeWidth={2} />
+          <LogIn size={16} strokeWidth={2} />
           Back to Sign In
         </Link>
       </div>
