@@ -288,7 +288,7 @@ export default function NewSaleScreen() {
 
   return (
     <View className="flex-1">
-      <TopHeader title="New Sale" notificationsPath="Notifications" />
+      <TopHeader title="New Sale" notificationsPopup />
       <ScreenScroll>
         {/* Result / low-stock panel */}
         {result ? (

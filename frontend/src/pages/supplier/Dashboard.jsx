@@ -11,6 +11,7 @@ import {
   SummaryCard,
   SummaryBarList,
   SummaryStackedBar,
+  SummaryColumnChart,
 } from '../../components/SummaryGraphs.jsx';
 import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
@@ -94,9 +95,9 @@ export default function SupplierDashboard() {
     );
   }
 
-  // Overall Summary graphs: requests by status as a stacked share bar plus
-  // individual bars (all counts out of the same total), and the remaining
-  // counts as a shared-scale bar chart.
+  // Overall Summary charts: requests by status as a stacked share bar plus
+  // a column bar chart (all counts out of the same total), and the remaining
+  // counts as shared-scale bars.
   const restockStatuses = [
     { label: 'Pending', value: counts.pending, sub: 'waiting for your response' },
     { label: 'Accepted', value: counts.accepted, sub: 'accepted, awaiting delivery' },
@@ -119,7 +120,7 @@ export default function SupplierDashboard() {
         <div className="grid items-start gap-3 md:grid-cols-2">
           <SummaryCard title="Restock Requests" note={`${counts.total} total requests from linked stores`}>
             <SummaryStackedBar segments={restockStatuses} />
-            <SummaryBarList bars={restockStatuses} />
+            <SummaryColumnChart data={restockStatuses} showLabels />
           </SummaryCard>
 
           <SummaryCard title="Activity" note="Counts">

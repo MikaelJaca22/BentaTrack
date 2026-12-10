@@ -46,7 +46,7 @@ export default function HistoryScreen() {
 
   return (
     <View className="flex-1">
-      <TopHeader title="History" notificationsPath="Alerts" />
+      <TopHeader title="History" notificationsPopup />
       <ScreenScroll>
         {loading ? (
           <SkeletonList rows={4} />

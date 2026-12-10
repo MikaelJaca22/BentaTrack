@@ -20,7 +20,6 @@ import ReceiptScreen from '../screens/owner/ReceiptScreen.js';
 import RestockDetailScreen from '../screens/owner/RestockDetailScreen.js';
 import SuppliersScreen from '../screens/owner/SuppliersScreen.js';
 import ReportsScreen from '../screens/owner/ReportsScreen.js';
-import NotificationsScreen from '../screens/owner/NotificationsScreen.js';
 import ScreenBackground from '../components/ScreenBackground.js';
 import {
   TabBarVisibilityProvider,
@@ -121,11 +120,6 @@ export default function OwnerNavigator() {
           options={{ title: 'Suppliers' }}
         />
         <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: 'Reports' }} />
-        <Stack.Screen
-          name="Notifications"
-          component={NotificationsScreen}
-          options={{ title: 'Notifications' }}
-        />
       </Stack.Navigator>
     </ScreenBackground>
   );

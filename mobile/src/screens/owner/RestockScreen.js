@@ -60,7 +60,7 @@ export default function RestockScreen({ route }) {
 
   return (
     <View className="flex-1">
-      <TopHeader title="Restock" notificationsPath="Notifications" />
+      <TopHeader title="Restock" notificationsPopup />
       <ScreenScroll>
         <Button icon={Plus} className={isTablet ? 'mb-4 self-start' : 'mb-4 w-full'} onPress={() => setCreating(true)}>
           New Request

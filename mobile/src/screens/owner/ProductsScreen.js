@@ -243,7 +243,7 @@ export default function ProductsScreen() {
 
   return (
     <View className="flex-1">
-      <TopHeader title="Products" notificationsPath="Notifications" />
+      <TopHeader title="Products" notificationsPopup />
       <ScreenScroll>
         <View className={isTablet ? 'mb-4 flex-row items-center gap-3' : 'mb-4 gap-3'}>
           <SearchField

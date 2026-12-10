@@ -15,13 +15,11 @@ import Restock from './pages/owner/Restock.jsx';
 import RestockDetail from './pages/owner/RestockDetail.jsx';
 import Suppliers from './pages/owner/Suppliers.jsx';
 import Reports from './pages/owner/Reports.jsx';
-import OwnerNotifications from './pages/owner/Notifications.jsx';
 
 import SupplierDashboard from './pages/supplier/Dashboard.jsx';
 import Requests from './pages/supplier/Requests.jsx';
 import RequestDetail from './pages/supplier/RequestDetail.jsx';
 import History from './pages/supplier/History.jsx';
-import SupplierNotifications from './pages/supplier/Notifications.jsx';
 
 // Redirect "/" to the right dashboard based on auth.
 function Home() {
@@ -58,7 +56,6 @@ export default function App() {
               <Route path="restock/:id" element={<RestockDetail />} />
               <Route path="suppliers" element={<Suppliers />} />
               <Route path="reports" element={<Reports />} />
-              <Route path="notifications" element={<OwnerNotifications />} />
             </Route>
 
             {/* Supplier */}
@@ -74,7 +71,6 @@ export default function App() {
               <Route path="requests" element={<Requests />} />
               <Route path="request/:id" element={<RequestDetail />} />
               <Route path="history" element={<History />} />
-              <Route path="notifications" element={<SupplierNotifications />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -20,7 +20,7 @@ export default function MoreScreen() {
 
   return (
     <View className="flex-1">
-      <TopHeader title="More" notificationsPath="Notifications" />
+      <TopHeader title="More" notificationsPopup />
       <ScreenScroll>
         <GlassSurface className="mb-4 w-full">
           {items.map((it, i) => (

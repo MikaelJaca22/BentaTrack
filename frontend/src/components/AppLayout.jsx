@@ -3,6 +3,7 @@ import { useLocation, useOutlet } from 'react-router-dom';
 import client from '../api/client.js';
 import BottomNav from './BottomNav.jsx';
 import TopBar from './TopBar.jsx';
+import NotificationsPopup from './NotificationsPopup.jsx';
 
 const OWNER_NAV = [
   { to: '/owner', label: 'Dashboard', short: 'Home', icon: 'House', end: true },
@@ -11,14 +12,12 @@ const OWNER_NAV = [
   { to: '/owner/restock', label: 'Restock', short: 'Restock', icon: 'ArrowUpFromLine' },
   { to: '/owner/suppliers', label: 'Suppliers', short: 'Suppliers', icon: 'UsersRound' },
   { to: '/owner/reports', label: 'Reports', short: 'Reports', icon: 'PieChart' },
-  { to: '/owner/notifications', label: 'Notifications', short: 'Alerts', icon: 'BellDot' },
 ];
 
 const SUPPLIER_NAV = [
   { to: '/supplier', label: 'Dashboard', short: 'Home', icon: 'House', end: true },
   { to: '/supplier/requests', label: 'Requests', short: 'Requests', icon: 'Mail' },
   { to: '/supplier/history', label: 'History', short: 'History', icon: 'FileClock' },
-  { to: '/supplier/notifications', label: 'Notifications', short: 'Alerts', icon: 'BellDot' },
 ];
 
 const ICONS = {};
@@ -31,7 +30,6 @@ import {
   ArrowUpFromLine,
   UsersRound,
   PieChart,
-  BellDot,
   Mail,
   FileClock,
 } from 'lucide-react';
@@ -42,7 +40,6 @@ Object.assign(ICONS, {
   ArrowUpFromLine,
   UsersRound,
   PieChart,
-  BellDot,
   Mail,
   FileClock,
 });
@@ -94,6 +91,9 @@ function KeepAliveOutlet({ context, tabPaths }) {
 export default function AppLayout() {
   const { pathname } = useLocation();
   const [unread, setUnread] = useState(0);
+  // Both roles open their live notifications in a popup from the bell
+  // instead of a dedicated Alerts tab.
+  const [notifOpen, setNotifOpen] = useState(false);
   const role = pathname.startsWith('/supplier') ? 'supplier' : 'store_owner';
   const navBase = role === 'supplier' ? '/supplier' : '/owner';
   const baseNav = role === 'supplier' ? SUPPLIER_NAV : OWNER_NAV;
@@ -101,7 +101,7 @@ export default function AppLayout() {
   const items = baseNav.map((n) => ({
     ...n,
     icon: ICONS[n.icon],
-    badge: n.icon === 'BellDot' ? unread : 0,
+    badge: 0,
   }));
   const tabPaths = baseNav.map((n) => n.to);
 
@@ -125,8 +125,13 @@ export default function AppLayout() {
     <div className="screen-bg min-h-screen flex flex-col">
       <TopBar
         unread={unread}
-        notificationsPath={`${navBase}/notifications`}
+        onBellClick={() => setNotifOpen(true)}
         showLogo={pathname === navBase}
+      />
+      <NotificationsPopup
+        open={notifOpen}
+        onClose={() => setNotifOpen(false)}
+        refreshUnread={refreshUnread}
       />
       <main className="flex-1 px-4 md:px-8 py-5 pb-28 max-w-5xl w-full mx-auto">
         <KeepAliveOutlet

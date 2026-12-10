@@ -14,11 +14,15 @@ import { useToast } from '../../components/Toast.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import Badge from '../../components/Badge.jsx';
-import ProductGallery from '../../components/ProductGallery.jsx';
 import {
   SummaryCard,
   SummaryBarList,
   SummaryStackedBar,
+  SummaryColumnChart,
+  SummaryTrendChart,
+  SummaryHorizontalChart,
+  SummaryDonutChart,
+  compactMoney,
 } from '../../components/SummaryGraphs.jsx';
 import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
@@ -27,11 +31,15 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState(null);
   const [receipts, setReceipts] = useState([]);
-  const [images, setImages] = useState([]);
 
   const load = useCallback(async () => {
     try {
       const today = new Date().toISOString().slice(0, 10);
+      // Sales-trend window: the last 14 calendar days including today,
+      // matching the `day` strings the report aggregates by.
+      const trendStart = new Date();
+      trendStart.setDate(trendStart.getDate() - 13);
+      const trendFrom = trendStart.toISOString().slice(0, 10);
       // The report endpoint aggregates over the whole date range in SQL, so
       // these figures are exact. Summing /sales here would only add up the
       // first page (50 rows) and silently under-report a busy day.
@@ -43,6 +51,7 @@ export default function Dashboard() {
       const [
         report,
         allReport,
+        trendReport,
         prod,
         inventory,
         linked,
@@ -53,10 +62,10 @@ export default function Dashboard() {
         discrepancy,
         completed,
         declined,
-        gallery,
       ] = await Promise.all([
         client.get(`/reports/sales?from=${today}&to=${today}`),
         client.get('/reports/sales'),
+        client.get(`/reports/sales?from=${trendFrom}&to=${today}`),
         client.get('/products?lowStock=true'),
         client.get('/reports/inventory'),
         client.get('/suppliers/linked'),
@@ -67,8 +76,24 @@ export default function Dashboard() {
         restockCount('discrepancy'),
         restockCount('completed'),
         restockCount('declined'),
-        client.get('/products/gallery'),
       ]);
+      // Fill any days with no sales as ₱0 so the trend graph is continuous.
+      const dailyByDay = new Map(
+        (trendReport.data.daily || []).map((d) => [d.day, d]),
+      );
+      const dailySales = [];
+      for (let i = 13; i >= 0; i -= 1) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const day = d.toISOString().slice(0, 10);
+        const row = dailyByDay.get(day);
+        dailySales.push({
+          day,
+          label: day.slice(5),
+          revenue: row?.revenue || 0,
+          txns: row?.txns || 0,
+        });
+      }
       const inventoryProducts = inventory.data.products || [];
       setStats({
         todaySales: report.data.summary.totalSales,
@@ -92,8 +117,8 @@ export default function Dashboard() {
         unread: notif.data.unreadCount || 0,
         restock: { accepted, delivered, discrepancy, completed, declined },
         topProducts: (allReport.data.topProductsByQuantity || []).slice(0, 5),
+        dailySales,
       });
-      setImages(gallery.data.images || []);
       // Recent receipts (any date) for the list.
       const recent = await client.get('/sales?limit=6');
       setReceipts(recent.data.sales);
@@ -130,10 +155,10 @@ export default function Dashboard() {
     stats.restock.discrepancy +
     stats.restock.completed +
     stats.restock.declined;
-  // Overall Summary graphs: each chart groups values that share a unit (₱,
+  // Overall Summary charts: each chart groups values that share a unit (₱,
   // counts) or a denominator (product/restock totals) so its bars are
-  // comparable. Restock statuses are shown both as a stacked share bar and
-  // as individual bars.
+  // comparable. Daily revenue for the trend graph comes from the 14-day
+  // sales report, with sale-free days filled as ₱0 in `load`.
   const restockStatuses = [
     { label: 'Pending', value: stats.pending },
     { label: 'Accepted', value: stats.restock.accepted },
@@ -176,19 +201,37 @@ export default function Dashboard() {
       <section>
         <h2 className="text-sm font-semibold text-on-bg mb-3">Overall Summary</h2>
         <div className="grid items-start gap-3 md:grid-cols-2">
-          <SummaryCard title="Sales" note="₱ amounts">
-            <SummaryBarList
-              bars={[
-                { label: "Today's sales", value: stats.todaySales, display: formatMoney(stats.todaySales) },
-                { label: 'Total sales (all time)', value: stats.totalSales, display: formatMoney(stats.totalSales) },
-                { label: 'Average sale', value: stats.averageSale, display: formatMoney(stats.averageSale) },
-                { label: 'Stock value', value: stats.stockValue, display: formatMoney(stats.stockValue) },
+          <SummaryCard title="Sales Trend" note="Daily revenue · last 14 days" className="md:col-span-2">
+            <SummaryTrendChart data={stats.dailySales} />
+          </SummaryCard>
+
+          <SummaryCard title="Sales" note="₱ amounts · total is all-time">
+            <SummaryColumnChart
+              formatY={compactMoney}
+              formatValue={(v) => formatMoney(v)}
+              showLabels
+              data={[
+                { label: "Today's sales", value: stats.todaySales },
+                { label: 'Total sales', value: stats.totalSales },
+                { label: 'Average sale', value: stats.averageSale },
+                { label: 'Stock value', value: stats.stockValue },
               ]}
             />
           </SummaryCard>
 
+          <SummaryCard title="Top-Selling Products" note="Units sold · all time">
+            <SummaryHorizontalChart
+              formatValue={(v, row) => (row ? `${v} sold · ${formatMoney(row.revenue)}` : v)}
+              data={stats.topProducts.map((p) => ({
+                label: p.name,
+                value: p.quantity,
+                revenue: p.revenue,
+              }))}
+            />
+          </SummaryCard>
+
           <SummaryCard title="Products" note={`${stats.productCount} products`}>
-            <SummaryStackedBar
+            <SummaryDonutChart
               segments={[
                 { label: 'Active', value: stats.activeProducts },
                 { label: 'Archived', value: stats.archivedProducts },
@@ -205,13 +248,14 @@ export default function Dashboard() {
 
           <SummaryCard title="Restock Requests" note={`${restockTotal} total`}>
             <SummaryStackedBar segments={restockStatuses} />
-            <SummaryBarList bars={restockStatuses} />
+            <SummaryColumnChart data={restockStatuses} showLabels />
           </SummaryCard>
 
-          <SummaryCard title="Store Activity" note="Counts">
-            <SummaryBarList
-              bars={[
-                { label: 'Transactions (all time)', value: stats.totalTransactions },
+          <SummaryCard title="Store Activity" note="Counts · all time" className="md:col-span-2">
+            <SummaryColumnChart
+              showLabels
+              data={[
+                { label: 'Transactions', value: stats.totalTransactions },
                 { label: 'Items sold', value: stats.itemsSold },
                 { label: 'Units in stock', value: stats.unitsInStock },
                 { label: 'Linked suppliers', value: stats.linkedSuppliers },
@@ -258,11 +302,6 @@ export default function Dashboard() {
           </div>
         )}
       </section>
-
-      <ProductGallery
-        images={images}
-        hint="Add products with images to see the generated catalogue photos here."
-      />
 
       <section>
         <div className="flex items-center justify-between mb-3">

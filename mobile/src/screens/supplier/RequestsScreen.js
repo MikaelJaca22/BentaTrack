@@ -46,7 +46,7 @@ export default function RequestsScreen() {
 
   return (
     <View className="flex-1">
-      <TopHeader title="Requests" notificationsPath="Alerts" />
+      <TopHeader title="Requests" notificationsPopup />
       <ScreenScroll>
         <View className="mb-4 flex-row flex-wrap gap-1.5">
           {FILTERS.map((f) => {

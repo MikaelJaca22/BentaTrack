@@ -4,7 +4,9 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { SYSTEM_TITLE } from '../config.js';
 import ProfileAvatar from './ProfileAvatar.jsx';
 
-export default function TopBar({ unread = 0, notificationsPath, showLogo = false }) {
+// The bell opens the live notifications popup via `onBellClick` for both
+// roles (there is no dedicated Alerts tab anymore).
+export default function TopBar({ unread = 0, onBellClick, showLogo = false }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -32,10 +34,11 @@ export default function TopBar({ unread = 0, notificationsPath, showLogo = false
           </p>
         </div>
         <div className="flex min-w-0 items-center justify-end gap-1.5">
-          {notificationsPath ? (
+          {onBellClick ? (
             <button
-              onClick={() => navigate(notificationsPath)}
+              onClick={onBellClick}
               aria-label="Notifications"
+              aria-haspopup="dialog"
               className="inline-flex shrink-0 items-center justify-center relative p-2.5 rounded-xl hover:bg-gray100 text-black touch-target"
             >
               <BellDot size={16} strokeWidth={1.5} />

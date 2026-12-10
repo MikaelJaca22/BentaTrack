@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, Image } from 'react-native';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 import { Bell, LogOut } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext.js';
 import client from '../api/client.js';
 import GlassSurface from './GlassSurface.js';
 import ProfileAvatar from './ProfileAvatar.js';
+import NotificationsPopup from './NotificationsPopup.js';
 import { GLASS, useResponsive } from '../theme.js';
 
 const LOGO = require('../../assets/logo.png');
@@ -15,13 +16,15 @@ const LOGO = require('../../assets/logo.png');
 // mirrors the web TopBar's frosted navigation surface and adds the role avatar.
 // The Home/dashboard screens pass `showLogo` to place the project logo small
 // in the top-left, sized to fit beside the title inside the header height.
-export default function TopHeader({ title, notificationsPath, showLogo = false }) {
-  const navigation = useNavigation();
+// The bell opens the live notifications popup when `notificationsPopup` is
+// set (both roles; there is no dedicated Alerts tab anymore).
+export default function TopHeader({ title, notificationsPopup = false, showLogo = false }) {
   const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
   const { contentPadding, contentMaxWidth, isTablet } = useResponsive();
   const [unread, setUnread] = useState(0);
+  const [popupOpen, setPopupOpen] = useState(false);
 
   useEffect(() => {
     if (!isFocused) return;
@@ -92,9 +95,9 @@ export default function TopHeader({ title, notificationsPath, showLogo = false }
           </View>
 
           <View className="flex-row items-center gap-1">
-            {notificationsPath ? (
+            {notificationsPopup ? (
               <Pressable
-                onPress={() => navigation.navigate(notificationsPath)}
+                onPress={() => setPopupOpen(true)}
                 accessibilityRole="button"
                 accessibilityLabel="Notifications"
                 hitSlop={6}
@@ -127,6 +130,7 @@ export default function TopHeader({ title, notificationsPath, showLogo = false }
           </View>
         </View>
       </View>
+      <NotificationsPopup visible={popupOpen} onClose={() => setPopupOpen(false)} />
     </GlassSurface>
   );
 }

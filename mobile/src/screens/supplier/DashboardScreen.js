@@ -15,6 +15,7 @@ import {
   SummaryCard,
   SummaryBarList,
   SummaryStackedBar,
+  SummaryColumnChart,
 } from '../../components/SummaryGraphs.js';
 import { useResponsive } from '../../theme.js';
 
@@ -91,9 +92,9 @@ export default function SupplierDashboardScreen() {
   const gap = 12;
   const cardWidth = (contentWidth - gap * (columns - 1)) / columns;
 
-  // Overall Summary graphs: requests by status as a stacked share bar plus
-  // individual bars (all counts out of the same total), and the remaining
-  // counts as a shared-scale bar chart.
+  // Overall Summary charts: requests by status as a stacked share bar plus
+  // a column bar chart (all counts out of the same total), and the remaining
+  // counts as shared-scale bars.
   const restockStatuses = [
     { label: 'Pending', value: counts.pending, sub: 'waiting for your response' },
     { label: 'Accepted', value: counts.accepted, sub: 'accepted, awaiting delivery' },
@@ -105,7 +106,7 @@ export default function SupplierDashboardScreen() {
 
   return (
     <View className="flex-1">
-      <TopHeader title="Dashboard" notificationsPath="Alerts" showLogo />
+      <TopHeader title="Dashboard" notificationsPopup showLogo />
       <ScreenScroll>
         {loading ? (
           <SkeletonList rows={4} />
@@ -134,7 +135,7 @@ export default function SupplierDashboardScreen() {
               <OnBgText className="text-sm font-semibold">Overall Summary</OnBgText>
               <SummaryCard title="Restock Requests" note={`${counts.total} total requests from linked stores`}>
                 <SummaryStackedBar segments={restockStatuses} />
-                <SummaryBarList bars={restockStatuses} />
+                <SummaryColumnChart data={restockStatuses} />
               </SummaryCard>
 
               <SummaryCard title="Activity" note="Counts">

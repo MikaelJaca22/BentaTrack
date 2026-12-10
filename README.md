@@ -44,8 +44,8 @@ BentaTrack/
 │   │   ├── context/AuthContext.jsx, components/*.jsx
 │   │   ├── routes/ProtectedRoute.jsx
 │   │   ├── pages/auth/                           # Login, CreateAccount
-│   │   ├── pages/owner/                          # Dashboard, NewSale, Receipt, Products, Restock, RestockDetail, Suppliers, Reports, Notifications
-│   │   ├── pages/supplier/                       # Dashboard, Requests, RequestDetail, History, Notifications
+│   │   ├── pages/owner/                          # Dashboard, NewSale, Receipt, Products, Restock, RestockDetail, Suppliers, Reports
+│   │   ├── pages/supplier/                       # Dashboard, Requests, RequestDetail, History
 │   │   ├── App.jsx, main.jsx, config.js, index.css
 │   ├── public/products/                          # generated product photos + manifest.json
 │   └── package.json                              # npm run dev / build / preview
@@ -54,10 +54,10 @@ BentaTrack/
     │   ├── api/client.js, tokenStore.js          # expo-secure-store + in-memory token
     │   ├── components/                           # Button, Input, Badge, EmptyState, Skeleton, Card, Toast, TopHeader, ProductImage, ProductGallery
     │   ├── context/AuthContext.js
-    │   ├── navigation/                           # Root, Owner (5 tabs), Supplier (4 tabs)
+    │   ├── navigation/                           # Root, Owner (5 tabs), Supplier (3 tabs)
     │   ├── screens/auth/                         # LoginScreen, CreateAccountScreen
-    │   ├── screens/owner/                        # Dashboard, NewSale, Products, Restock, RestockDetail, Suppliers, Receipt, Reports, Notifications, More
-    │   └── screens/supplier/                     # Dashboard, Requests, RequestDetail, History, Notifications
+    │   ├── screens/owner/                        # Dashboard, NewSale, Products, Restock, RestockDetail, Suppliers, Receipt, Reports, More
+    │   └── screens/supplier/                     # Dashboard, Requests, RequestDetail, History
     ├── App.js, app.json, babel.config.js, metro.config.js, tailwind.config.js
     ├── .env                                          # optional, gitignored — only for a custom API URL, see step 3
     └── package.json                              # npm run dev (Expo)
@@ -269,7 +269,7 @@ Run the backend, then exercise the flow on web and mobile. The flows are expecte
 16. For each report: on-screen view, Print/PDF, Share (summary/PDF), and CSV download all produce correct output.
 
 **Notifications**
-17. Tapping a restock notification deep-links to that request (owner → RestockDetail, supplier → RequestDetail). Mark-as-read, "Mark all read", and "Clear notifications" work; the unread badge clears.
+17. Both roles: tapping the bell beside the name opens the live notifications popup (there is no Alerts tab). Tapping a restock notification deep-links to that request (owner → RestockDetail, supplier → RequestDetail). Mark-as-read, "Mark all read", and "Clear" work; the unread badge clears.
 
 **Design & restrictions sweep**
 18. Any screen: only black/white/gray rendered, no emojis, thin 1px borders, rounded-xl cards, web top bar + bottom navigation at every width, mobile bottom tabs; primary buttons and list rows are comfortably tappable; skeletons appear while loading.
