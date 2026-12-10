@@ -82,7 +82,7 @@ export default function CreateAccount() {
     role === 'store_owner' ? 'Enter your full name' : 'Enter your supplier name';
 
   return (
-    <AuthLayout>
+    <AuthLayout whitePanel>
       <div className={`${fadeClass} mx-auto w-full max-w-md`}>
         <h1 className="sr-only">Create your BentaTrack account</h1>
         <form id="create-account-form" onSubmit={onSubmit} className="space-y-3">
