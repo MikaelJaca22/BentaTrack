@@ -15,6 +15,11 @@ import { SkeletonList } from '../../components/Skeleton.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import Badge from '../../components/Badge.jsx';
 import ProductGallery from '../../components/ProductGallery.jsx';
+import {
+  SummaryCard,
+  SummaryBarList,
+  SummaryStackedBar,
+} from '../../components/SummaryGraphs.jsx';
 import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
 export default function Dashboard() {
@@ -125,23 +130,17 @@ export default function Dashboard() {
     stats.restock.discrepancy +
     stats.restock.completed +
     stats.restock.declined;
-  const summaryRows = [
-    ['Total sales (all time)', formatMoney(stats.totalSales), `${stats.totalTransactions} transactions`],
-    ['Items sold', stats.itemsSold, `average sale ${formatMoney(stats.averageSale)}`],
-    [
-      'Products',
-      stats.productCount,
-      `${stats.activeProducts} active · ${stats.archivedProducts} archived · ${stats.outOfStock} out of stock`,
-    ],
-    ['Stock value', formatMoney(stats.stockValue), `${stats.unitsInStock} units in stock`],
-    ['Low-stock items', stats.lowStock, 'at or below reorder level'],
-    ['Linked suppliers', stats.linkedSuppliers, 'suppliers linked to this store'],
-    [
-      'Restock requests',
-      restockTotal,
-      `${stats.pending} pending · ${stats.restock.accepted} accepted · ${stats.restock.delivered} delivered · ${stats.restock.discrepancy} discrepancy · ${stats.restock.completed} completed${stats.restock.declined ? ` · ${stats.restock.declined} declined` : ''}`,
-    ],
-    ['Unread alerts', stats.unread, 'unread notifications'],
+  // Overall Summary graphs: each chart groups values that share a unit (₱,
+  // counts) or a denominator (product/restock totals) so its bars are
+  // comparable. Restock statuses are shown both as a stacked share bar and
+  // as individual bars.
+  const restockStatuses = [
+    { label: 'Pending', value: stats.pending },
+    { label: 'Accepted', value: stats.restock.accepted },
+    { label: 'Delivered', value: stats.restock.delivered },
+    { label: 'Discrepancy', value: stats.restock.discrepancy },
+    { label: 'Completed', value: stats.restock.completed },
+    { label: 'Declined', value: stats.restock.declined },
   ];
 
   return (
@@ -176,28 +175,50 @@ export default function Dashboard() {
 
       <section>
         <h2 className="text-sm font-semibold text-on-bg mb-3">Overall Summary</h2>
-        <div className="glass border rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[420px] text-sm">
-              <thead>
-                <tr className="border-b border-gray200 text-left text-xs text-black">
-                  <th className="px-4 py-2 font-semibold">Metric</th>
-                  <th className="px-4 py-2 font-semibold text-right">Value</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray200">
-                {summaryRows.map(([label, value, sub]) => (
-                  <tr key={label} className="hover:bg-white/40">
-                    <td className="px-4 py-2.5 font-medium text-black">{label}</td>
-                    <td className="px-4 py-2.5 text-right text-black">
-                      <span className="font-semibold">{value}</span>
-                      {sub ? <span className="block text-xs font-normal">{sub}</span> : null}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <div className="grid items-start gap-3 md:grid-cols-2">
+          <SummaryCard title="Sales" note="₱ amounts">
+            <SummaryBarList
+              bars={[
+                { label: "Today's sales", value: stats.todaySales, display: formatMoney(stats.todaySales) },
+                { label: 'Total sales (all time)', value: stats.totalSales, display: formatMoney(stats.totalSales) },
+                { label: 'Average sale', value: stats.averageSale, display: formatMoney(stats.averageSale) },
+                { label: 'Stock value', value: stats.stockValue, display: formatMoney(stats.stockValue) },
+              ]}
+            />
+          </SummaryCard>
+
+          <SummaryCard title="Products" note={`${stats.productCount} products`}>
+            <SummaryStackedBar
+              segments={[
+                { label: 'Active', value: stats.activeProducts },
+                { label: 'Archived', value: stats.archivedProducts },
+              ]}
+            />
+            <SummaryBarList
+              max={stats.productCount}
+              bars={[
+                { label: 'Out of stock', value: stats.outOfStock, sub: 'share of all products' },
+                { label: 'Low-stock items', value: stats.lowStock, sub: 'at or below reorder level' },
+              ]}
+            />
+          </SummaryCard>
+
+          <SummaryCard title="Restock Requests" note={`${restockTotal} total`}>
+            <SummaryStackedBar segments={restockStatuses} />
+            <SummaryBarList bars={restockStatuses} />
+          </SummaryCard>
+
+          <SummaryCard title="Store Activity" note="Counts">
+            <SummaryBarList
+              bars={[
+                { label: 'Transactions (all time)', value: stats.totalTransactions },
+                { label: 'Items sold', value: stats.itemsSold },
+                { label: 'Units in stock', value: stats.unitsInStock },
+                { label: 'Linked suppliers', value: stats.linkedSuppliers },
+                { label: 'Unread alerts', value: stats.unread },
+              ]}
+            />
+          </SummaryCard>
         </div>
       </section>
 

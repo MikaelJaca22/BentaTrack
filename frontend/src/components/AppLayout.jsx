@@ -126,6 +126,7 @@ export default function AppLayout() {
       <TopBar
         unread={unread}
         notificationsPath={`${navBase}/notifications`}
+        showLogo={pathname === navBase}
       />
       <main className="flex-1 px-4 md:px-8 py-5 pb-28 max-w-5xl w-full mx-auto">
         <KeepAliveOutlet

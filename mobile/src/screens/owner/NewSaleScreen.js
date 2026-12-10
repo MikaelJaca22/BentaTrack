@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, TextInput } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import {
   Search,
@@ -10,11 +10,13 @@ import {
   AlertTriangle,
   Truck,
   Check,
+  ChevronDown,
 } from 'lucide-react-native';
 import client, { extractError } from '../../api/client.js';
 import { formatMoney } from '../../config.js';
 import { useToast } from '../../components/Toast.js';
 import TopHeader from '../../components/TopHeader.js';
+import Sheet from '../../components/Sheet.js';
 import Button from '../../components/Button.js';
 import Input from '../../components/Input.js';
 import ProductImage from '../../components/ProductImage.js';
@@ -30,13 +32,25 @@ export default function NewSaleScreen() {
   const toast = useToast();
   const navigation = useNavigation();
   const isFocused = useIsFocused();
-  const { width } = useResponsive();
+  const { width, contentWidth } = useResponsive();
   const stackActions = width < 420;
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  // Linked dropdown filters: '' means "all". The Product dropdown only lists
+  // products in the selected category, and picking a product syncs the
+  // Category dropdown to that product's category. `picker` tracks which
+  // dropdown's option sheet is open ('category' | 'product' | null).
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [productFilter, setProductFilter] = useState('');
+  const [picker, setPicker] = useState(null);
   const [cart, setCart] = useState([]);
   const [step, setStep] = useState('search');
+  // Product quantity sheet: the product being viewed, the quantity typed in
+  // it, and (after adding) a confirmation shown in the same sheet.
+  const [selected, setSelected] = useState(null);
+  const [qtyText, setQtyText] = useState('1');
+  const [added, setAdded] = useState(null); // {product, quantity} once added
   const [tendered, setTendered] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
@@ -56,18 +70,88 @@ export default function NewSaleScreen() {
     if (isFocused) loadProducts();
   }, [isFocused]);
 
-  // Search matches the product name, its code, or its category name, so a
-  // search can both find a product and show which category it belongs to.
+  // Categories present in the catalogue (A→Z, Uncategorized last), and the
+  // products belonging to the selected category (for the Product dropdown).
+  const categories = useMemo(
+    () => groupByCategory(products, (p) => p).map(([category]) => category),
+    [products]
+  );
+  const categoryProducts = useMemo(() => {
+    const inCategory = categoryFilter
+      ? products.filter((p) => categoryOf(p) === categoryFilter)
+      : products;
+    return [...inCategory].sort((a, b) => a.name.localeCompare(b.name));
+  }, [products, categoryFilter]);
+
+  // The grid shows products matching the Category/Product dropdowns and the
+  // search text (which matches name, code, or category name).
   const filtered = useMemo(() => {
+    let result = products;
+    if (categoryFilter) {
+      result = result.filter((p) => categoryOf(p) === categoryFilter);
+    }
+    if (productFilter) {
+      result = result.filter((p) => String(p.id) === productFilter);
+    }
     const q = search.trim().toLowerCase();
-    if (!q) return products;
-    return products.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        (p.productCode || '').toLowerCase().includes(q) ||
-        categoryOf(p).toLowerCase().includes(q)
-    );
-  }, [products, search]);
+    if (q) {
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          (p.productCode || '').toLowerCase().includes(q) ||
+          categoryOf(p).toLowerCase().includes(q)
+      );
+    }
+    return result;
+  }, [products, search, categoryFilter, productFilter]);
+
+  // Drop filter selections that no longer exist after a product refresh.
+  useEffect(() => {
+    if (categoryFilter && !categories.includes(categoryFilter)) {
+      setCategoryFilter('');
+      setProductFilter('');
+    } else if (
+      productFilter &&
+      !products.some((p) => String(p.id) === productFilter)
+    ) {
+      setProductFilter('');
+    }
+  }, [products, categories, categoryFilter, productFilter]);
+
+  function handleCategoryChange(next) {
+    setCategoryFilter(next);
+    // The Product dropdown repopulates from this category; reset its pick so
+    // the grid shows all of the category's items.
+    setProductFilter('');
+  }
+
+  function handleProductChange(nextId) {
+    setProductFilter(nextId);
+    if (nextId) {
+      const product = products.find((p) => String(p.id) === nextId);
+      if (product) setCategoryFilter(categoryOf(product));
+    }
+  }
+
+  function clearProductFilters() {
+    setSearch('');
+    setCategoryFilter('');
+    setProductFilter('');
+  }
+
+  // Options/labels for the two dropdown fields and their picker sheet.
+  const categoryOptions = [
+    { value: '', label: 'All Categories' },
+    ...categories.map((category) => ({ value: category, label: category })),
+  ];
+  const productOptions = [
+    { value: '', label: 'All Products' },
+    ...categoryProducts.map((p) => ({ value: String(p.id), label: p.name })),
+  ];
+  const activePickerOptions = picker === 'category' ? categoryOptions : productOptions;
+  const activePickerValue = picker === 'category' ? categoryFilter : productFilter;
+  const selectedProductName =
+    products.find((p) => String(p.id) === productFilter)?.name || '';
 
   const groupedProducts = useMemo(() => groupByCategory(filtered, (p) => p), [filtered]);
 
@@ -83,28 +167,59 @@ export default function NewSaleScreen() {
     [cart]
   );
 
-  // Column widths for the product table (narrower on small phones).
-  const tableCategoryW = width < 360 ? 62 : 78;
-  const tablePriceW = width < 360 ? 56 : 64;
-  const tableThumb = width < 360 ? 30 : 36;
+  // Product-card grid: 2 across on phones, more on wider screens, mirroring
+  // the web Sale cards (measured inside the centred content column).
+  const productColumns = width >= 900 ? 4 : width >= 600 ? 3 : 2;
+  const productGap = 12;
+  const productCardWidth =
+    (contentWidth - productGap * (productColumns - 1)) / productColumns;
+  const productImageSize = Math.max(80, productCardWidth - 24);
 
   const cartQty = (id) => cart.find((c) => c.product.id === id)?.quantity || 0;
 
-  function addToCart(p) {
-    if (p.stockQty <= 0) return toast.error('Out of stock');
+  function openProduct(p) {
+    setSelected(p);
+    setQtyText('1');
+    setAdded(null);
+  }
+
+  function closeProduct() {
+    setSelected(null);
+    setAdded(null);
+    setQtyText('1');
+  }
+
+  // Adds `qty` of the sheet's product to the cart (merging with any quantity
+  // already in the cart) and switches the sheet to its confirmation state,
+  // from which the shopper can jump straight to reviewing the cart.
+  function confirmAddToCart() {
+    if (!selected) return;
+    const qty = Number.parseInt(qtyText, 10);
+    const inCart = cartQty(selected.id);
+    if (!Number.isInteger(qty) || qty < 1) {
+      return toast.error('Enter a quantity of at least 1');
+    }
+    if (inCart + qty > selected.stockQty) {
+      return toast.error(`Only ${selected.stockQty} in stock for "${selected.name}"`);
+    }
     setCart((prev) => {
-      const found = prev.find((c) => c.product.id === p.id);
+      const found = prev.find((c) => c.product.id === selected.id);
       if (found) {
-        if (found.quantity >= p.stockQty) {
-          toast.error(`Only ${p.stockQty} in stock`);
-          return prev;
-        }
         return prev.map((c) =>
-          c.product.id === p.id ? { ...c, quantity: c.quantity + 1 } : c
+          c.product.id === selected.id ? { ...c, quantity: c.quantity + qty } : c
         );
       }
-      return [...prev, { product: p, quantity: 1 }];
+      return [...prev, { product: selected, quantity: qty }];
     });
+    setAdded({ product: selected, quantity: qty });
+  }
+
+  function adjustQty(delta) {
+    const current = Number.parseInt(qtyText, 10);
+    const remaining = selected ? Math.max(0, selected.stockQty - cartQty(selected.id)) : 0;
+    const base = Number.isInteger(current) ? current : 1;
+    const next = Math.min(Math.max(1, remaining), Math.max(1, base + delta));
+    setQtyText(String(next));
   }
 
   function setQty(id, qty) {
@@ -123,7 +238,30 @@ export default function NewSaleScreen() {
   const grandTotal = useMemo(() => cart.reduce((s, c) => s + c.product.price * c.quantity, 0), [cart]);
   const changeDue = Number(tendered || 0) - grandTotal;
 
+  // Total units in the cart, shown as a popup count badge on every
+  // Review Cart button so the shopper can see what will be reviewed.
+  const totalCartQty = cart.reduce((sum, c) => sum + c.quantity, 0);
+
+  // Quantity-sheet state derived from the selected product and typed value.
+  const selectedQty = Number.parseInt(qtyText, 10);
+  const selectedInCart = selected ? cartQty(selected.id) : 0;
+  const selectedRemaining = selected ? Math.max(0, selected.stockQty - selectedInCart) : 0;
+  const qtyValid =
+    Number.isInteger(selectedQty) && selectedQty >= 1 && selectedQty <= selectedRemaining;
+  const qtyError = !selected
+    ? ''
+    : selected.stockQty <= 0
+      ? 'Out of stock'
+      : selectedRemaining <= 0
+        ? `All ${selected.stockQty} in stock are already in the cart`
+        : !Number.isInteger(selectedQty) || selectedQty < 1
+          ? 'Enter a quantity of at least 1'
+          : selectedQty > selectedRemaining
+            ? `Only ${selectedRemaining} more can be added (${selectedInCart} already in cart)`
+            : '';
+
   async function confirmSale() {
+    if (cart.length === 0) return toast.error('Cart is empty — add items before confirming the sale');
     if (changeDue < 0) return toast.error('Amount tendered is less than the total');
     setBusy(true);
     try {
@@ -241,18 +379,26 @@ export default function NewSaleScreen() {
           </View>
         ) : (
           <>
-            {/* Steps: label only (no numbering); the current step is
-                highlighted with a solid black fill. */}
+            {/* Steps: clickable at any time to jump straight to that step
+                (no numbering); the current step is highlighted with a solid
+                black fill. Steps with an empty cart say so instead of failing. */}
             <View className="mb-4 flex-row gap-2">
               {['search', 'review', 'payment'].map((s) => {
                 const active = step === s;
                 const label =
                   s === 'search' ? 'Add Items' : s === 'review' ? 'Review Cart' : 'Payment';
+                const pillLabel =
+                  s === 'review' && totalCartQty > 0
+                    ? `${label}, ${totalCartQty} item(s) in cart`
+                    : label;
                 return (
-                  <View
+                  <Pressable
                     key={s}
-                    accessibilityLabel={active ? `${label}, current step` : label}
-                    className={`flex-1 items-center rounded-xl border px-2 py-2 ${
+                    onPress={() => setStep(s)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    accessibilityLabel={active ? `${pillLabel}, current step` : pillLabel}
+                    className={`relative flex-1 items-center rounded-xl border px-2 py-2 active:opacity-70 ${
                       active ? 'bg-black border-black' : 'bg-white border-transparent'
                     }`}
                   >
@@ -262,7 +408,10 @@ export default function NewSaleScreen() {
                     >
                       {label}
                     </Text>
-                  </View>
+                    {s === 'review' ? (
+                      <CartCountBadge count={totalCartQty} invert={active} />
+                    ) : null}
+                  </Pressable>
                 );
               })}
             </View>
@@ -276,11 +425,50 @@ export default function NewSaleScreen() {
                   className="mb-3"
                 />
 
-                {search.trim() && !loading && filtered.length > 0 ? (
+                {/* Linked Category → Product dropdown filters. Choosing a
+                    category repopulates the Product dropdown with that
+                    category's items; choosing a product syncs the category
+                    back. Tapping a field opens its option sheet below. */}
+                <View className="mb-3 flex-row gap-2">
+                  <FilterDropdownField
+                    label="Category"
+                    valueLabel={categoryFilter || 'All Categories'}
+                    disabled={loading}
+                    onPress={() => setPicker('category')}
+                  />
+                  <FilterDropdownField
+                    label="Product"
+                    valueLabel={selectedProductName || 'All Products'}
+                    disabled={loading}
+                    onPress={() => setPicker('product')}
+                  />
+                </View>
+
+                {(search.trim() || categoryFilter || productFilter) &&
+                !loading &&
+                filtered.length > 0 ? (
                   <OnBgText className="mb-3 text-xs">
-                    {filtered.length} found for “{search.trim()}” in {groupedProducts.length}{' '}
-                    {groupedProducts.length === 1 ? 'category' : 'categories'} — see the Category
-                    column.
+                    {filtered.length} found
+                    {search.trim() ? (
+                      <>
+                        {' '}
+                        for “{search.trim()}”
+                      </>
+                    ) : null}
+                    {categoryFilter ? (
+                      <>
+                        {' '}
+                        in <OnBgText className="font-medium">{categoryFilter}</OnBgText>
+                      </>
+                    ) : null}
+                    {selectedProductName ? (
+                      <>
+                        {' '}
+                        — <OnBgText className="font-medium">{selectedProductName}</OnBgText>
+                      </>
+                    ) : null}{' '}
+                    in {groupedProducts.length}{' '}
+                    {groupedProducts.length === 1 ? 'category' : 'categories'}.
                   </OnBgText>
                 ) : null}
 
@@ -290,10 +478,16 @@ export default function NewSaleScreen() {
                   <EmptyState
                     icon={Search}
                     title="No products found"
-                    hint="Try a product name, code, or category. Add products from the Stock screen first."
-                  />
+                    hint="Try a different search, or clear the Category/Product filters. Add products from the Stock screen first."
+                  >
+                    {search.trim() || categoryFilter || productFilter ? (
+                      <Button variant="secondary" onPress={clearProductFilters}>
+                        Clear Search & Filters
+                      </Button>
+                    ) : null}
+                  </EmptyState>
                 ) : (
-                  <View className="gap-4">
+                  <View className="gap-5">
                     {groupedProducts.map(([category, items]) => (
                       <View key={category}>
                         <View className="mb-2 flex-row items-baseline justify-between">
@@ -302,79 +496,60 @@ export default function NewSaleScreen() {
                             {items.length} {items.length === 1 ? 'item' : 'items'}
                           </OnBgText>
                         </View>
-                        <GlassSurface className="w-full">
-                          <View className="flex-row items-center border-b border-white/50 px-3 py-2">
-                            <Text className="flex-1 text-xs font-semibold text-gray600">Product</Text>
-                            <Text
-                              style={{ width: tableCategoryW }}
-                              className="text-xs font-semibold text-gray600"
-                            >
-                              Category
-                            </Text>
-                            <Text
-                              style={{ width: tablePriceW }}
-                              className="text-right text-xs font-semibold text-gray600"
-                            >
-                              Price
-                            </Text>
-                            <View style={{ width: 38 }} />
-                          </View>
-                          {items.map((p, i) => {
-                            const atLimit = p.stockQty <= 0 || cartQty(p.id) >= p.stockQty;
+                        {/* Whole-product cards: tapping a card opens a sheet
+                            to set the quantity and add it to the cart. */}
+                        <View className="flex-row flex-wrap" style={{ gap: productGap }}>
+                          {items.map((p) => {
+                            const inCart = cartQty(p.id);
+                            const soldOut = p.stockQty <= 0;
                             return (
-                              <View
+                              <GlassSurface
                                 key={String(p.id)}
-                                className={`flex-row items-center px-3 py-2.5 ${
-                                  i > 0 ? 'border-t border-white/40' : ''
-                                }`}
+                                style={{ width: productCardWidth }}
                               >
-                                <View className="min-w-0 flex-1 flex-row items-center gap-2 pr-2">
+                                <Pressable
+                                  onPress={() => openProduct(p)}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`View ${p.name} details`}
+                                  className="p-3 active:opacity-70"
+                                >
                                   <ProductImage
                                     src={p.imageUrl}
                                     alt={p.name}
-                                    size={tableThumb}
-                                    iconSize={14}
+                                    size={productImageSize}
+                                    iconSize={28}
+                                    className={soldOut ? 'opacity-50' : ''}
                                   />
-                                  <View className="min-w-0 flex-1">
-                                    <Text className="text-sm font-medium text-ink" numberOfLines={2}>
-                                      {p.name}
-                                    </Text>
-                                    <Text className="text-xs text-gray600" numberOfLines={1}>
-                                      {p.stockQty > 0 ? `${p.stockQty} in stock` : 'Out of stock'}
-                                      {p.productCode ? ` · ${p.productCode}` : ''}
-                                    </Text>
-                                  </View>
-                                </View>
-                                <Text
-                                  style={{ width: tableCategoryW }}
-                                  className="pr-1 text-xs text-gray600"
-                                  numberOfLines={2}
-                                >
-                                  {category}
-                                </Text>
-                                <Text
-                                  style={{ width: tablePriceW }}
-                                  className="text-right text-xs text-ink"
-                                >
-                                  {formatMoney(p.price)}
-                                </Text>
-                                <View style={{ width: 38 }} className="items-end">
-                                  <Pressable
-                                    onPress={() => addToCart(p)}
-                                    disabled={atLimit}
-                                    accessibilityRole="button"
-                                    accessibilityLabel={`Add ${p.name} to cart`}
-                                    className={`rounded-lg border border-black bg-white p-2 ${
-                                      atLimit ? 'opacity-40' : ''
-                                    }`}
+                                  <Text
+                                    className="mt-2 text-sm font-medium text-ink"
+                                    numberOfLines={2}
+                                    style={{ minHeight: 40 }}
                                   >
-                                    <Plus size={16} color="#000000" />
-                                  </Pressable>
-                                </View>
-                              </View>
+                                    {p.name}
+                                  </Text>
+                                  {p.productCode ? (
+                                    <Text className="text-xs text-gray600" numberOfLines={1}>
+                                      {p.productCode}
+                                    </Text>
+                                  ) : null}
+                                  <Text className="mt-1 text-sm font-bold text-ink">
+                                    {formatMoney(p.price)}
+                                  </Text>
+                                  <Text className="text-xs text-gray600">
+                                    {soldOut ? 'Out of stock' : `${p.stockQty} in stock`}
+                                  </Text>
+                                  {inCart > 0 ? (
+                                    <View className="mt-2 self-start rounded-full bg-black px-2 py-0.5">
+                                      <Text className="text-[11px] font-medium text-white">
+                                        In cart: {inCart}
+                                      </Text>
+                                    </View>
+                                  ) : null}
+                                </Pressable>
+                              </GlassSurface>
                             );
                           })}
-                        </GlassSurface>
+                        </View>
                       </View>
                     ))}
                   </View>
@@ -384,9 +559,12 @@ export default function NewSaleScreen() {
                   <GlassSurface variant="strong" blurred className="mt-4 w-full">
                     <View className="flex-row items-center justify-between gap-2 p-3">
                       <Text className="min-w-0 flex-1 text-sm text-ink" numberOfLines={1}>
-                        {cart.length} · <Text className="font-bold">{formatMoney(grandTotal)}</Text>
+                        {totalCartQty} · <Text className="font-bold">{formatMoney(grandTotal)}</Text>
                       </Text>
-                      <Button onPress={() => setStep('review')}>Review Cart</Button>
+                      <View className="relative">
+                        <Button onPress={() => setStep('review')}>Review Cart</Button>
+                        <CartCountBadge count={totalCartQty} />
+                      </View>
                     </View>
                   </GlassSurface>
                 )}
@@ -425,7 +603,10 @@ export default function NewSaleScreen() {
               </>
             )}
 
-            {step === 'payment' && (
+            {step === 'payment' &&
+              (cart.length === 0 ? (
+                <EmptyCart onBack={() => setStep('search')} />
+              ) : (
               <>
                 <View className="mb-3">
                   <SalesTable groups={groupedCart} />
@@ -466,16 +647,218 @@ export default function NewSaleScreen() {
                   <Button
                     className={stackActions ? 'w-full' : 'flex-1'}
                     onPress={confirmSale}
-                    disabled={busy || changeDue < 0}
+                    disabled={busy || cart.length === 0 || changeDue < 0}
                   >
                     {busy ? 'Recording…' : 'Confirm Sale'}
                   </Button>
                 </View>
               </>
-            )}
+              ))}
           </>
         )}
       </ScreenScroll>
+
+      {/* Category/Product dropdown option sheets. */}
+      <Sheet
+        visible={picker !== null}
+        onClose={() => setPicker(null)}
+        title={picker === 'category' ? 'Category' : 'Product'}
+      >
+        {activePickerOptions.map((option, i) => {
+          const isPicked = option.value === activePickerValue;
+          return (
+            <Pressable
+              key={option.value || '__all'}
+              onPress={() => {
+                if (picker === 'category') handleCategoryChange(option.value);
+                else handleProductChange(option.value);
+                setPicker(null);
+              }}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isPicked }}
+              accessibilityLabel={option.label}
+              className={`flex-row items-center justify-between px-3 py-3 active:bg-white/60 ${
+                i > 0 ? 'border-t border-gray200' : ''
+              }`}
+            >
+              <Text
+                className={`min-w-0 flex-1 text-sm text-ink ${isPicked ? 'font-semibold' : ''}`}
+                numberOfLines={1}
+              >
+                {option.label}
+              </Text>
+              {isPicked ? <Check size={16} color="#000000" strokeWidth={2.5} /> : null}
+            </Pressable>
+          );
+        })}
+        {activePickerOptions.length <= 1 ? (
+          <Text className="px-3 py-3 text-sm text-gray600">No products available</Text>
+        ) : null}
+      </Sheet>
+
+      {/* Quantity sheet for the tapped product card. */}
+      <Sheet
+        visible={!!selected}
+        onClose={closeProduct}
+        title={selected ? selected.name : ''}
+        footer={
+          added ? (
+            <>
+              <Button variant="secondary" className="flex-1" onPress={closeProduct}>
+                Continue Adding
+              </Button>
+              <View className="relative flex-1">
+                <Button
+                  className="w-full"
+                  onPress={() => {
+                    closeProduct();
+                    setStep('review');
+                  }}
+                >
+                  Review Cart
+                </Button>
+                <CartCountBadge count={totalCartQty} />
+              </View>
+            </>
+          ) : selectedRemaining <= 0 && selectedInCart > 0 ? (
+            <>
+              <Button variant="secondary" className="flex-1" onPress={closeProduct}>
+                Close
+              </Button>
+              <View className="relative flex-1">
+                <Button
+                  className="w-full"
+                  onPress={() => {
+                    closeProduct();
+                    setStep('review');
+                  }}
+                >
+                  Review Cart
+                </Button>
+                <CartCountBadge count={totalCartQty} />
+              </View>
+            </>
+          ) : (
+            <>
+              <Button variant="secondary" className="flex-1" onPress={closeProduct}>
+                Cancel
+              </Button>
+              <Button className="flex-1" onPress={confirmAddToCart} disabled={!qtyValid}>
+                Add to Cart
+              </Button>
+            </>
+          )
+        }
+      >
+        {selected && added ? (
+          <View className="items-center gap-2 py-2">
+            <Check size={32} color="#000000" />
+            <Text className="font-semibold text-ink">Added to cart</Text>
+            <Text className="text-center text-sm text-gray600">
+              {added.quantity} × {added.product.name} ·{' '}
+              {formatMoney(added.product.price * added.quantity)}
+            </Text>
+            <Text className="text-center text-xs text-gray600">
+              Cart total {formatMoney(grandTotal)} · {totalCartQty}{' '}
+              {totalCartQty === 1 ? 'item' : 'items'}
+            </Text>
+          </View>
+        ) : selected ? (
+          <View className="gap-4">
+            <View className="flex-row items-start gap-4">
+              <ProductImage
+                src={selected.imageUrl}
+                alt={selected.name}
+                size={112}
+                iconSize={32}
+              />
+              <View className="min-w-0 flex-1 gap-1">
+                <Text className="font-medium text-ink">{selected.name}</Text>
+                <Text className="text-xs text-gray600">
+                  {categoryOf(selected)}
+                  {selected.productCode ? ` · ${selected.productCode}` : ''}
+                </Text>
+                <Text className="font-bold text-ink">{formatMoney(selected.price)}</Text>
+                <Text className="text-xs text-gray600">
+                  {selected.stockQty > 0 ? `${selected.stockQty} in stock` : 'Out of stock'}
+                </Text>
+                {selectedInCart > 0 ? (
+                  <Text className="text-xs text-gray600">In cart: {selectedInCart}</Text>
+                ) : null}
+              </View>
+            </View>
+
+            <View>
+              <Text className="mb-1.5 text-sm font-medium text-ink">Quantity</Text>
+              <View className="flex-row items-center gap-2">
+                <Pressable
+                  onPress={() => adjustQty(-1)}
+                  disabled={!Number.isInteger(selectedQty) || selectedQty <= 1}
+                  accessibilityRole="button"
+                  accessibilityLabel="Decrease quantity"
+                  className={`rounded-lg border border-black bg-white p-2.5 ${
+                    !Number.isInteger(selectedQty) || selectedQty <= 1 ? 'opacity-40' : ''
+                  }`}
+                >
+                  <Minus size={16} color="#000000" />
+                </Pressable>
+                <TextInput
+                  value={qtyText}
+                  onChangeText={(text) => setQtyText(text.replace(/[^0-9]/g, ''))}
+                  editable={selectedRemaining > 0}
+                  keyboardType="numeric"
+                  inputMode="numeric"
+                  accessibilityLabel="Quantity"
+                  style={{
+                    width: 96,
+                    borderWidth: 1,
+                    borderColor: '#D4D4D4',
+                    borderRadius: 12,
+                    paddingHorizontal: 12,
+                    paddingVertical: 11,
+                    textAlign: 'center',
+                    fontSize: 14,
+                    color: '#0A0A0A',
+                    opacity: selectedRemaining > 0 ? 1 : 0.5,
+                  }}
+                />
+                <Pressable
+                  onPress={() => adjustQty(1)}
+                  disabled={!Number.isInteger(selectedQty) || selectedQty >= selectedRemaining}
+                  accessibilityRole="button"
+                  accessibilityLabel="Increase quantity"
+                  className={`rounded-lg border border-black bg-white p-2.5 ${
+                    !Number.isInteger(selectedQty) || selectedQty >= selectedRemaining
+                      ? 'opacity-40'
+                      : ''
+                  }`}
+                >
+                  <Plus size={16} color="#000000" />
+                </Pressable>
+                {selectedRemaining > 0 ? (
+                  <Text className="text-xs text-gray600">Max {selectedRemaining} more</Text>
+                ) : null}
+              </View>
+              {qtyError ? (
+                <Text className="mt-1.5 text-xs font-medium text-ink">{qtyError}</Text>
+              ) : null}
+            </View>
+
+            <View className="flex-row items-center justify-between border-t border-gray200 pt-3">
+              <Text className="text-sm text-gray600">
+                {Number.isInteger(selectedQty) && selectedQty > 0
+                  ? `${selectedQty} × ${formatMoney(selected.price)}`
+                  : 'Subtotal'}
+              </Text>
+              <Text className="text-sm font-bold text-ink">
+                {formatMoney(
+                  selected.price * (Number.isInteger(selectedQty) && selectedQty > 0 ? selectedQty : 0),
+                )}
+              </Text>
+            </View>
+          </View>
+        ) : null}
+      </Sheet>
     </View>
   );
 }
@@ -618,6 +1001,54 @@ function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
           </GlassSurface>
         </View>
       ))}
+    </View>
+  );
+}
+
+// One of the linked Category/Product dropdown fields on the Sale tab.
+// Tapping it opens the option sheet for that dropdown.
+function FilterDropdownField({ label, valueLabel, onPress, disabled = false }) {
+  return (
+    <View className="min-w-0 flex-1">
+      <OnBgText className="mb-1.5 text-sm font-medium">{label}</OnBgText>
+      <Pressable
+        onPress={onPress}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={`${label}: ${valueLabel}`}
+        className="flex-row items-center justify-between gap-2 rounded-xl border border-gray300 bg-white px-3.5 active:opacity-70"
+        style={{ minHeight: 46, opacity: disabled ? 0.5 : 1 }}
+      >
+        <Text className="min-w-0 flex-1 text-sm text-ink" numberOfLines={1}>
+          {valueLabel}
+        </Text>
+        <ChevronDown size={16} color="#0A0A0A" />
+      </Pressable>
+    </View>
+  );
+}
+
+// Popup count badge shown on Review Cart buttons: the total number of units
+// in the cart (hidden when the cart is empty). `invert` keeps it readable on
+// the solid-black active step pill. Hidden from screen readers because the
+// button's own accessibility label already includes the count.
+function CartCountBadge({ count, invert = false }) {
+  if (!count) return null;
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      className={`absolute -top-2 -right-2 items-center justify-center rounded-full border ${
+        invert ? 'border-black bg-white' : 'border-white bg-black'
+      }`}
+      style={{ minWidth: 20, height: 20, paddingHorizontal: 4 }}
+    >
+      <Text
+        className={`text-[11px] leading-none font-bold ${invert ? 'text-black' : 'text-white'}`}
+      >
+        {count > 99 ? '99+' : count}
+      </Text>
     </View>
   );
 }

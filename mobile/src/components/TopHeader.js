@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, Image } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { Bell, LogOut } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,9 +9,13 @@ import GlassSurface from './GlassSurface.js';
 import ProfileAvatar from './ProfileAvatar.js';
 import { GLASS, useResponsive } from '../theme.js';
 
+const LOGO = require('../../assets/logo.png');
+
 // Header shown at the top of tab screens (title, notifications, logout). It
 // mirrors the web TopBar's frosted navigation surface and adds the role avatar.
-export default function TopHeader({ title, notificationsPath }) {
+// The Home/dashboard screens pass `showLogo` to place the project logo small
+// in the top-left, sized to fit beside the title inside the header height.
+export default function TopHeader({ title, notificationsPath, showLogo = false }) {
   const navigation = useNavigation();
   const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
@@ -58,19 +62,33 @@ export default function TopHeader({ title, notificationsPath }) {
           }}
           className="flex-row items-center justify-between pb-3"
         >
-          <View className="min-w-0 flex-1 pr-3">
-            <Text
-              className={`${isTablet ? 'text-lg' : 'text-base'} font-semibold text-ink`}
-              numberOfLines={1}
-            >
-              {title}
-            </Text>
-            <Text
-              className={`${isTablet ? 'text-xs' : 'text-[11px]'} text-gray600`}
-              numberOfLines={1}
-            >
-              BentaTrack · {user?.name}
-            </Text>
+          <View className="min-w-0 flex-1 flex-row items-center pr-3">
+            {showLogo ? (
+              <Image
+                source={LOGO}
+                resizeMode="contain"
+                accessibilityLabel="BentaTrack logo"
+                style={{
+                  width: isTablet ? 80 : 64,
+                  height: isTablet ? 40 : 32,
+                  marginRight: 10,
+                }}
+              />
+            ) : null}
+            <View className="min-w-0 flex-1">
+              <Text
+                className={`${isTablet ? 'text-lg' : 'text-base'} font-semibold text-ink`}
+                numberOfLines={1}
+              >
+                {title}
+              </Text>
+              <Text
+                className={`${isTablet ? 'text-xs' : 'text-[11px]'} text-gray600`}
+                numberOfLines={1}
+              >
+                BentaTrack · {user?.name}
+              </Text>
+            </View>
           </View>
 
           <View className="flex-row items-center gap-1">

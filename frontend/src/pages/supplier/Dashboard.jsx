@@ -7,6 +7,11 @@ import { SkeletonList } from '../../components/Skeleton.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import Badge from '../../components/Badge.jsx';
 import ProductGallery from '../../components/ProductGallery.jsx';
+import {
+  SummaryCard,
+  SummaryBarList,
+  SummaryStackedBar,
+} from '../../components/SummaryGraphs.jsx';
 import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
 export default function SupplierDashboard() {
@@ -89,16 +94,16 @@ export default function SupplierDashboard() {
     );
   }
 
-  const summaryRows = [
-    ['Total requests', counts.total, 'restock requests from linked stores'],
-    ['Pending', counts.pending, 'waiting for your response'],
-    ['Accepted', counts.accepted, 'accepted, awaiting delivery'],
-    ['Delivered', counts.delivered, 'awaiting store verification'],
-    ['Discrepancy', counts.discrepancy, 'reported by a store, needs re-delivery'],
-    ['Completed', counts.completed, 'verified by stores'],
-    ['Declined', counts.declined, 'declined with a reason'],
-    ['Unread alerts', counts.unread, 'unread notifications'],
-    ['Product photos', images.length, 'catalogue photos from linked stores'],
+  // Overall Summary graphs: requests by status as a stacked share bar plus
+  // individual bars (all counts out of the same total), and the remaining
+  // counts as a shared-scale bar chart.
+  const restockStatuses = [
+    { label: 'Pending', value: counts.pending, sub: 'waiting for your response' },
+    { label: 'Accepted', value: counts.accepted, sub: 'accepted, awaiting delivery' },
+    { label: 'Delivered', value: counts.delivered, sub: 'awaiting store verification' },
+    { label: 'Discrepancy', value: counts.discrepancy, sub: 'reported by a store, needs re-delivery' },
+    { label: 'Completed', value: counts.completed, sub: 'verified by stores' },
+    { label: 'Declined', value: counts.declined, sub: 'declined with a reason' },
   ];
 
   return (
@@ -111,28 +116,20 @@ export default function SupplierDashboard() {
 
       <section>
         <h2 className="text-sm font-semibold text-on-bg mb-3">Overall Summary</h2>
-        <div className="glass border rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[420px] text-sm">
-              <thead>
-                <tr className="border-b border-gray200 text-left text-xs text-black">
-                  <th className="px-4 py-2 font-semibold">Metric</th>
-                  <th className="px-4 py-2 font-semibold text-right">Value</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray200">
-                {summaryRows.map(([label, value, sub]) => (
-                  <tr key={label} className="hover:bg-white/40">
-                    <td className="px-4 py-2.5 font-medium text-black">{label}</td>
-                    <td className="px-4 py-2.5 text-right text-black">
-                      <span className="font-semibold">{value}</span>
-                      {sub ? <span className="block text-xs font-normal">{sub}</span> : null}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <div className="grid items-start gap-3 md:grid-cols-2">
+          <SummaryCard title="Restock Requests" note={`${counts.total} total requests from linked stores`}>
+            <SummaryStackedBar segments={restockStatuses} />
+            <SummaryBarList bars={restockStatuses} />
+          </SummaryCard>
+
+          <SummaryCard title="Activity" note="Counts">
+            <SummaryBarList
+              bars={[
+                { label: 'Unread alerts', value: counts.unread, sub: 'unread notifications' },
+                { label: 'Product photos', value: images.length, sub: 'catalogue photos from linked stores' },
+              ]}
+            />
+          </SummaryCard>
         </div>
       </section>
 

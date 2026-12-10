@@ -18,6 +18,7 @@ import { useToast } from '../../components/Toast.jsx';
 import Button from '../../components/Button.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ProductImage from '../../components/ProductImage.jsx';
+import Modal from '../../components/Modal.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
 import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
@@ -29,9 +30,19 @@ export default function NewSale() {
   const [products, setProducts] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [search, setSearch] = useState('');
+  // Linked dropdown filters: '' means "all". The Product dropdown only lists
+  // products in the selected category, and picking a product syncs the
+  // Category dropdown to that product's category.
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [productFilter, setProductFilter] = useState('');
 
   const [cart, setCart] = useState([]); // {product, quantity}
   const [step, setStep] = useState('search'); // search | review | payment
+  // Product quantity modal: the product being viewed, the quantity typed in
+  // it, and (after adding) a confirmation shown in the same modal.
+  const [selected, setSelected] = useState(null);
+  const [qtyText, setQtyText] = useState('1');
+  const [added, setAdded] = useState(null); // {product, quantity} once added
 
   const [tendered, setTendered] = useState('');
   const [busy, setBusy] = useState(false);
@@ -56,18 +67,74 @@ export default function NewSale() {
   // Refreshes stock levels in the background when returning to this tab.
   useRefreshOnTabActivate(loadProducts);
 
-  // Search matches the product name, its code, or its category name, so a
-  // search can both find a product and show which category it belongs to.
+  // Categories present in the catalogue (A→Z, Uncategorized last), and the
+  // products belonging to the selected category (for the Product dropdown).
+  const categories = useMemo(
+    () => groupByCategory(products, (p) => p).map(([category]) => category),
+    [products]
+  );
+  const categoryProducts = useMemo(() => {
+    const inCategory = categoryFilter
+      ? products.filter((p) => categoryOf(p) === categoryFilter)
+      : products;
+    return [...inCategory].sort((a, b) => a.name.localeCompare(b.name));
+  }, [products, categoryFilter]);
+
+  // The grid shows products matching the Category/Product dropdowns and the
+  // search text (which matches name, code, or category name).
   const filtered = useMemo(() => {
+    let result = products;
+    if (categoryFilter) {
+      result = result.filter((p) => categoryOf(p) === categoryFilter);
+    }
+    if (productFilter) {
+      result = result.filter((p) => String(p.id) === productFilter);
+    }
     const q = search.trim().toLowerCase();
-    if (!q) return products;
-    return products.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        (p.productCode || '').toLowerCase().includes(q) ||
-        categoryOf(p).toLowerCase().includes(q)
-    );
-  }, [products, search]);
+    if (q) {
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          (p.productCode || '').toLowerCase().includes(q) ||
+          categoryOf(p).toLowerCase().includes(q)
+      );
+    }
+    return result;
+  }, [products, search, categoryFilter, productFilter]);
+
+  // Drop filter selections that no longer exist after a product refresh.
+  useEffect(() => {
+    if (categoryFilter && !categories.includes(categoryFilter)) {
+      setCategoryFilter('');
+      setProductFilter('');
+    } else if (
+      productFilter &&
+      !products.some((p) => String(p.id) === productFilter)
+    ) {
+      setProductFilter('');
+    }
+  }, [products, categories, categoryFilter, productFilter]);
+
+  function handleCategoryChange(next) {
+    setCategoryFilter(next);
+    // The Product dropdown repopulates from this category; reset its pick so
+    // the grid shows all of the category's items.
+    setProductFilter('');
+  }
+
+  function handleProductChange(nextId) {
+    setProductFilter(nextId);
+    if (nextId) {
+      const product = products.find((p) => String(p.id) === nextId);
+      if (product) setCategoryFilter(categoryOf(product));
+    }
+  }
+
+  function clearProductFilters() {
+    setSearch('');
+    setCategoryFilter('');
+    setProductFilter('');
+  }
 
   const groupedProducts = useMemo(() => groupByCategory(filtered, (p) => p), [filtered]);
 
@@ -85,26 +152,51 @@ export default function NewSale() {
 
   const cartQty = (id) => cart.find((c) => c.product.id === id)?.quantity || 0;
 
-  function addToCart(p) {
-    if (p.stockQty <= 0) {
-      toast.error('Out of stock');
+  function openProduct(p) {
+    setSelected(p);
+    setQtyText('1');
+    setAdded(null);
+  }
+
+  function closeProduct() {
+    setSelected(null);
+    setAdded(null);
+    setQtyText('1');
+  }
+
+  // Adds `qty` of the modal's product to the cart (merging with any quantity
+  // already in the cart) and switches the modal to its confirmation state,
+  // from which the shopper can jump straight to reviewing the cart.
+  function confirmAddToCart() {
+    if (!selected) return;
+    const qty = Number.parseInt(qtyText, 10);
+    const inCart = cartQty(selected.id);
+    if (!Number.isInteger(qty) || qty < 1) {
+      toast.error('Enter a quantity of at least 1');
       return;
     }
-    const existing = cart.find((c) => c.product.id === p.id);
-    if (existing && existing.quantity >= p.stockQty) {
-      toast.error(`Only ${p.stockQty} in stock for "${p.name}"`);
+    if (inCart + qty > selected.stockQty) {
+      toast.error(`Only ${selected.stockQty} in stock for "${selected.name}"`);
       return;
     }
     setCart((prev) => {
-      const found = prev.find((c) => c.product.id === p.id);
+      const found = prev.find((c) => c.product.id === selected.id);
       if (found) {
         return prev.map((c) =>
-          c.product.id === p.id ? { ...c, quantity: c.quantity + 1 } : c
+          c.product.id === selected.id ? { ...c, quantity: c.quantity + qty } : c
         );
       }
-      return [...prev, { product: p, quantity: 1 }];
+      return [...prev, { product: selected, quantity: qty }];
     });
-    toast.info(`Added "${p.name}" to cart`);
+    setAdded({ product: selected, quantity: qty });
+  }
+
+  function adjustQty(delta) {
+    const current = Number.parseInt(qtyText, 10);
+    const remaining = selected ? Math.max(0, selected.stockQty - cartQty(selected.id)) : 0;
+    const base = Number.isInteger(current) ? current : 1;
+    const next = Math.min(Math.max(1, remaining), Math.max(1, base + delta));
+    setQtyText(String(next));
   }
 
   function setQty(id, qty) {
@@ -129,12 +221,38 @@ export default function NewSale() {
     [cart]
   );
 
+  // Total units in the cart, shown as a popup count badge on every
+  // Review Cart button so the shopper can see what will be reviewed.
+  const totalCartQty = cart.reduce((sum, c) => sum + c.quantity, 0);
+
   const changeDue = useMemo(() => {
     const t = Number(tendered || 0);
     return t - grandTotal;
   }, [tendered, grandTotal]);
 
+  // Quantity-modal state derived from the selected product and typed value.
+  const selectedQty = Number.parseInt(qtyText, 10);
+  const selectedInCart = selected ? cartQty(selected.id) : 0;
+  const selectedRemaining = selected ? Math.max(0, selected.stockQty - selectedInCart) : 0;
+  const qtyValid =
+    Number.isInteger(selectedQty) && selectedQty >= 1 && selectedQty <= selectedRemaining;
+  const qtyError = !selected
+    ? ''
+    : selected.stockQty <= 0
+      ? 'Out of stock'
+      : selectedRemaining <= 0
+        ? `All ${selected.stockQty} in stock are already in the cart`
+        : !Number.isInteger(selectedQty) || selectedQty < 1
+          ? 'Enter a quantity of at least 1'
+          : selectedQty > selectedRemaining
+            ? `Only ${selectedRemaining} more can be added (${selectedInCart} already in cart)`
+            : '';
+
   async function confirmSale() {
+    if (cart.length === 0) {
+      toast.error('Cart is empty — add items before confirming the sale');
+      return;
+    }
     if (changeDue < 0) {
       toast.error('Amount tendered is less than the total');
       return;
@@ -245,21 +363,32 @@ export default function NewSale() {
 
   return (
     <div className="space-y-4">
-      {/* Step tabs: label only (no numbering); the current step is
-          highlighted with a solid black fill. */}
+      {/* Step tabs: clickable at any time to jump straight to that step
+          (no numbering); the current step is highlighted with a solid
+          black fill. Steps with an empty cart say so instead of failing. */}
       <div className="flex gap-2 text-xs font-medium">
         {['search', 'review', 'payment'].map((s) => (
-          <span
+          <button
             key={s}
+            type="button"
+            onClick={() => setStep(s)}
             aria-current={step === s ? 'step' : undefined}
-            className={`px-3 py-1.5 rounded-xl border ${
+            aria-label={
+              s === 'review' && totalCartQty > 0
+                ? `Review Cart, ${totalCartQty} item(s) in cart`
+                : undefined
+            }
+            className={`relative cursor-pointer px-3 py-1.5 rounded-xl border ${
               step === s
                 ? 'bg-black text-white font-semibold border-black shadow-sm'
-                : 'glass-field text-black border-gray300'
+                : 'glass-field text-black border-gray300 hover:border-black'
             }`}
           >
             {s === 'search' ? 'Add Items' : s === 'review' ? 'Review Cart' : 'Payment'}
-          </span>
+            {s === 'review' ? (
+              <CartCountBadge count={totalCartQty} invert={step === s} />
+            ) : null}
+          </button>
         ))}
       </div>
 
@@ -279,13 +408,94 @@ export default function NewSale() {
             />
           </div>
 
-          {search.trim() && !loadingProducts && filtered.length > 0 && (
-            <p className="text-sm text-on-bg">
-              {filtered.length} {filtered.length === 1 ? 'product' : 'products'} found for "
-              {search.trim()}" in {groupedProducts.length}{' '}
-              {groupedProducts.length === 1 ? 'category' : 'categories'} — see the Category column.
-            </p>
-          )}
+          {/* Linked Category → Product dropdown filters. Choosing a category
+              repopulates the Product dropdown with that category's items;
+              choosing a product syncs the category back. */}
+          <div className="grid grid-cols-2 gap-2">
+            <div className="min-w-0">
+              <label
+                htmlFor="sale-category-filter"
+                className="mb-1.5 block text-sm font-medium text-on-bg"
+              >
+                Category
+              </label>
+              <select
+                id="sale-category-filter"
+                value={categories.includes(categoryFilter) ? categoryFilter : ''}
+                onChange={(e) => handleCategoryChange(e.target.value)}
+                disabled={loadingProducts}
+                className="glass-field w-full rounded-xl border px-3 py-2.5 text-sm text-black focus:outline-none focus:ring-2 focus:ring-black disabled:opacity-50"
+              >
+                <option value="">All Categories</option>
+                {categories.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="min-w-0">
+              <label
+                htmlFor="sale-product-filter"
+                className="mb-1.5 block text-sm font-medium text-on-bg"
+              >
+                Product
+              </label>
+              <select
+                id="sale-product-filter"
+                value={
+                  categoryProducts.some((p) => String(p.id) === productFilter)
+                    ? productFilter
+                    : ''
+                }
+                onChange={(e) => handleProductChange(e.target.value)}
+                disabled={loadingProducts}
+                className="glass-field w-full rounded-xl border px-3 py-2.5 text-sm text-black focus:outline-none focus:ring-2 focus:ring-black disabled:opacity-50"
+              >
+                <option value="">All Products</option>
+                {categoryProducts.map((p) => (
+                  <option key={p.id} value={String(p.id)}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {(search.trim() || categoryFilter || productFilter) &&
+            !loadingProducts &&
+            filtered.length > 0 && (
+              <p className="text-sm text-on-bg">
+                {filtered.length} {filtered.length === 1 ? 'product' : 'products'} found
+                {search.trim() ? (
+                  <>
+                    {' '}
+                    for “{search.trim()}”
+                  </>
+                ) : null}
+                {categoryFilter ? (
+                  <>
+                    {' '}
+                    in <span className="font-medium">{categoryFilter}</span>
+                  </>
+                ) : null}
+                {productFilter
+                  ? (() => {
+                      const product = products.find(
+                        (p) => String(p.id) === productFilter,
+                      );
+                      return product ? (
+                        <>
+                          {' '}
+                          — <span className="font-medium">{product.name}</span>
+                        </>
+                      ) : null;
+                    })()
+                  : null}{' '}
+                in {groupedProducts.length}{' '}
+                {groupedProducts.length === 1 ? 'category' : 'categories'}.
+              </p>
+            )}
 
           {loadingProducts ? (
             <SkeletonList rows={4} />
@@ -293,10 +503,17 @@ export default function NewSale() {
             <EmptyState
               icon={Search}
               title="No products found"
-              hint="Try a product name, code, or category. Add products from the Products screen first."
+              hint="Try a different search, or clear the Category/Product filters. Add products from the Products screen first."
+              action={
+                search.trim() || categoryFilter || productFilter ? (
+                  <Button variant="secondary" onClick={clearProductFilters}>
+                    Clear Search & Filters
+                  </Button>
+                ) : undefined
+              }
             />
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-5">
               {groupedProducts.map(([category, items]) => (
                 <section key={category}>
                   <div className="mb-2 flex items-baseline justify-between">
@@ -305,73 +522,44 @@ export default function NewSale() {
                       {items.length} {items.length === 1 ? 'item' : 'items'}
                     </span>
                   </div>
-                  <div className="glass border rounded-xl overflow-hidden">
-                    <div className="overflow-x-auto">
-                      <table className="w-full min-w-[560px] text-sm">
-                        <thead>
-                          <tr className="border-b border-gray200 text-left text-xs text-black">
-                            <th className="px-3 py-2 font-semibold">Product</th>
-                            <th className="px-3 py-2 font-semibold">Category</th>
-                            <th className="px-3 py-2 font-semibold text-right">Price</th>
-                            <th className="px-3 py-2 font-semibold text-right">Stock</th>
-                            <th className="px-3 py-2 font-semibold text-right">In cart</th>
-                            <th className="px-3 py-2">
-                              <span className="sr-only">Add</span>
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray200">
-                          {items.map((p) => (
-                            <tr key={p.id} className="hover:bg-white/40">
-                              <td className="px-3 py-2">
-                                <div className="flex items-center gap-3 min-w-0">
-                                  <ProductImage
-                                    src={p.imageUrl}
-                                    alt={p.name}
-                                    className="w-10 h-10 shrink-0"
-                                    iconSize={16}
-                                  />
-                                  <div className="min-w-0">
-                                    <p className="font-medium text-black break-words">
-                                      {p.name}
-                                    </p>
-                                    {p.productCode ? (
-                                      <p className="text-xs text-black">{p.productCode}</p>
-                                    ) : null}
-                                  </div>
-                                </div>
-                              </td>
-                              <td className="px-3 py-2 text-xs text-black whitespace-nowrap">
-                                {category}
-                              </td>
-                              <td className="px-3 py-2 text-right text-black whitespace-nowrap">
-                                {formatMoney(p.price)}
-                              </td>
-                              <td className="px-3 py-2 text-right text-black whitespace-nowrap">
-                                {p.stockQty > 0 ? p.stockQty : 'Out of stock'}
-                              </td>
-                              <td className="px-3 py-2 text-right text-black">
-                                {cartQty(p.id) || '—'}
-                              </td>
-                              <td className="px-3 py-2 text-right">
-                                <button
-                                  onClick={() => addToCart(p)}
-                                  disabled={p.stockQty <= 0 || cartQty(p.id) >= p.stockQty}
-                                  aria-label={`Add ${p.name}`}
-                                  className="group inline-flex items-center justify-center p-2.5 rounded-lg border border-black text-black disabled:opacity-40 touch-target"
-                                >
-                                  <SquarePlus
-                                    size={16}
-                                    strokeWidth={1.5}
-                                    className="group-hover:scale-110"
-                                  />
-                                </button>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                  {/* Whole-product cards: tapping a card opens a modal to set
+                      the quantity and add it to the cart. */}
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                    {items.map((p) => {
+                      const inCart = cartQty(p.id);
+                      const soldOut = p.stockQty <= 0;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => openProduct(p)}
+                          aria-label={`View ${p.name} details`}
+                          className="glass border rounded-xl p-3 text-left transition-colors hover:border-black"
+                        >
+                          <ProductImage
+                            src={p.imageUrl}
+                            alt={p.name}
+                            className={`aspect-[4/3] w-full ${soldOut ? 'opacity-50' : ''}`}
+                            iconSize={28}
+                          />
+                          <p className="mt-2 min-h-[2.5rem] text-sm font-medium text-black line-clamp-2">
+                            {p.name}
+                          </p>
+                          {p.productCode ? (
+                            <p className="text-xs text-black">{p.productCode}</p>
+                          ) : null}
+                          <p className="mt-1 font-bold text-black">{formatMoney(p.price)}</p>
+                          <p className="text-xs text-black">
+                            {soldOut ? 'Out of stock' : `${p.stockQty} in stock`}
+                          </p>
+                          {inCart > 0 ? (
+                            <span className="mt-2 inline-block rounded-full bg-black px-2 py-0.5 text-[11px] font-medium text-white">
+                              In cart: {inCart}
+                            </span>
+                          ) : null}
+                        </button>
+                      );
+                    })}
                   </div>
                 </section>
               ))}
@@ -421,6 +609,18 @@ export default function NewSale() {
       )}
 
       {step === 'payment' && (
+        cart.length === 0 ? (
+          <EmptyState
+            icon={CreditCard}
+            title="Cart is empty"
+            hint="Add items first — there is nothing to pay for yet."
+            action={
+              <Button variant="secondary" onClick={() => setStep('search')}>
+                Add Items
+              </Button>
+            }
+          />
+        ) : (
         <div className="space-y-4">
           <SalesTable groups={groupedCart} />
           <div className="glass border rounded-xl p-4 space-y-2">
@@ -459,13 +659,165 @@ export default function NewSale() {
             <Button
               className="flex-1"
               onClick={confirmSale}
-              disabled={busy || changeDue < 0}
+              disabled={busy || cart.length === 0 || changeDue < 0}
             >
               {busy ? 'Recording…' : 'Confirm Sale'}
             </Button>
           </div>
         </div>
+        )
       )}
+
+      {/* Quantity modal for the tapped product card. */}
+      <Modal
+        open={!!selected}
+        onClose={closeProduct}
+        title={selected ? selected.name : ''}
+        footer={
+          added ? (
+            <>
+              <Button variant="secondary" onClick={closeProduct}>
+                Continue Adding
+              </Button>
+              <span className="relative inline-flex">
+                <Button
+                  onClick={() => {
+                    closeProduct();
+                    setStep('review');
+                  }}
+                >
+                  Review Cart
+                </Button>
+                <CartCountBadge count={totalCartQty} />
+              </span>
+            </>
+          ) : selectedRemaining <= 0 && selectedInCart > 0 ? (
+            <>
+              <Button variant="secondary" onClick={closeProduct}>
+                Close
+              </Button>
+              <span className="relative inline-flex">
+                <Button
+                  onClick={() => {
+                    closeProduct();
+                    setStep('review');
+                  }}
+                >
+                  Review Cart
+                </Button>
+                <CartCountBadge count={totalCartQty} />
+              </span>
+            </>
+          ) : (
+            <>
+              <Button variant="secondary" onClick={closeProduct}>
+                Cancel
+              </Button>
+              <Button onClick={confirmAddToCart} disabled={!qtyValid}>
+                Add to Cart
+              </Button>
+            </>
+          )
+        }
+      >
+        {selected && added ? (
+          <div className="space-y-2 py-2 text-center">
+            <Check size={32} strokeWidth={1.5} className="mx-auto text-black" />
+            <p className="font-semibold text-black">Added to cart</p>
+            <p className="text-sm text-black">
+              {added.quantity} × {added.product.name} ·{' '}
+              {formatMoney(added.product.price * added.quantity)}
+            </p>
+            <p className="text-xs text-black">
+              Cart total {formatMoney(grandTotal)} · {totalCartQty}{' '}
+              {totalCartQty === 1 ? 'item' : 'items'}
+            </p>
+          </div>
+        ) : selected ? (
+          <div className="space-y-4">
+            <div className="flex items-start gap-4">
+              <ProductImage
+                src={selected.imageUrl}
+                alt={selected.name}
+                className="h-28 w-28 shrink-0"
+                iconSize={32}
+              />
+              <div className="min-w-0 space-y-1">
+                <p className="font-medium text-black">{selected.name}</p>
+                <p className="text-xs text-black">
+                  {categoryOf(selected)}
+                  {selected.productCode ? ` · ${selected.productCode}` : ''}
+                </p>
+                <p className="font-bold text-black">{formatMoney(selected.price)}</p>
+                <p className="text-xs text-black">
+                  {selected.stockQty > 0 ? `${selected.stockQty} in stock` : 'Out of stock'}
+                </p>
+                {selectedInCart > 0 ? (
+                  <p className="text-xs text-black">In cart: {selectedInCart}</p>
+                ) : null}
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="sale-qty" className="mb-1.5 block text-sm font-medium text-black">
+                Quantity
+              </label>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => adjustQty(-1)}
+                  disabled={!Number.isInteger(selectedQty) || selectedQty <= 1}
+                  aria-label="Decrease quantity"
+                  className="inline-flex items-center justify-center rounded-lg border border-black p-2.5 text-black disabled:opacity-40 touch-target"
+                >
+                  <Minus size={16} strokeWidth={1.5} />
+                </button>
+                <input
+                  id="sale-qty"
+                  type="number"
+                  min="1"
+                  step="1"
+                  inputMode="numeric"
+                  value={qtyText}
+                  disabled={selectedRemaining <= 0}
+                  onChange={(e) => setQtyText(e.target.value)}
+                  className="glass-field w-24 rounded-xl border px-3 py-2.5 text-center text-sm focus:outline-none focus:ring-2 focus:ring-black disabled:opacity-50"
+                />
+                <button
+                  type="button"
+                  onClick={() => adjustQty(1)}
+                  disabled={!Number.isInteger(selectedQty) || selectedQty >= selectedRemaining}
+                  aria-label="Increase quantity"
+                  className="inline-flex items-center justify-center rounded-lg border border-black p-2.5 text-black disabled:opacity-40 touch-target"
+                >
+                  <SquarePlus size={16} strokeWidth={1.5} />
+                </button>
+                {selectedRemaining > 0 ? (
+                  <span className="text-xs text-black">
+                    Max {selectedRemaining} more
+                  </span>
+                ) : null}
+              </div>
+              {qtyError ? (
+                <p className="mt-1.5 text-xs font-medium text-black">{qtyError}</p>
+              ) : null}
+            </div>
+
+            <div className="flex items-center justify-between border-t border-gray200 pt-3 text-sm">
+              <span className="text-black">
+                {Number.isInteger(selectedQty) && selectedQty > 0
+                  ? `${selectedQty} × ${formatMoney(selected.price)}`
+                  : 'Subtotal'}
+              </span>
+              <span className="font-bold text-black">
+                {formatMoney(
+                  selected.price * (Number.isInteger(selectedQty) && selectedQty > 0 ? selectedQty : 0),
+                )}
+              </span>
+            </div>
+          </div>
+        ) : null}
+      </Modal>
     </div>
   );
 }
@@ -603,17 +955,43 @@ function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
   );
 }
 
+// Popup count badge shown on Review Cart buttons: the total number of units
+// in the cart (hidden when the cart is empty). `invert` keeps it readable on
+// the solid-black active step pill.
+function CartCountBadge({ count, invert = false }) {
+  if (!count) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className={`pointer-events-none absolute -top-2 -right-2 flex h-5 min-w-[20px] items-center justify-center rounded-full border px-1 text-[11px] leading-none font-bold ${
+        invert ? 'border-black bg-white text-black' : 'border-white bg-black text-white'
+      }`}
+    >
+      {count > 99 ? '99+' : count}
+    </span>
+  );
+}
+
 function CartBar({ cart, total, onReview }) {
+  const itemCount = cart.reduce((sum, c) => sum + c.quantity, 0);
   return (
     <div className="glass-strong sticky bottom-20 md:bottom-4 border rounded-xl p-3 flex items-center justify-between gap-3">
       <div className="text-sm">
-        <span className="text-black">{cart.length} item(s) · </span>
+        <span className="text-black">{itemCount} item(s) · </span>
         <span className="font-bold text-black">{formatMoney(total)}</span>
       </div>
       <div className="flex gap-2">
-        <Button onClick={onReview} disabled={cart.length === 0}>
-          Review Cart
-        </Button>
+        <span className="relative inline-flex">
+          <Button
+            onClick={onReview}
+            aria-label={
+              itemCount > 0 ? `Review Cart, ${itemCount} item(s) in cart` : 'Review Cart'
+            }
+          >
+            Review Cart
+          </Button>
+          <CartCountBadge count={itemCount} />
+        </span>
       </div>
     </div>
   );

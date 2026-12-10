@@ -4,17 +4,27 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { SYSTEM_TITLE } from '../config.js';
 import ProfileAvatar from './ProfileAvatar.jsx';
 
-export default function TopBar({ unread = 0, notificationsPath }) {
+export default function TopBar({ unread = 0, notificationsPath, showLogo = false }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   return (
     <header className="glass-nav sticky top-0 z-30 border-b no-print">
-      {/* Phones get a two-column bar (short brand + controls). The full centred
+      {/* Phones get a compact bar (brand + controls). The full centred
           tagline returns on larger screens where there is room for it, and
-          truncation guarantees the text never spills over the controls. */}
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-2 px-4 md:px-8 min-h-16 py-2">
-        <div className="hidden md:block" />
+          truncation guarantees the text never spills over the controls.
+          The Home/dashboard tab shows the logo small in the top-left slot,
+          sized to sit comfortably inside the header height. */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-2 px-4 md:px-8 min-h-16 py-2">
+        <div className="flex min-w-0 items-center">
+          {showLogo ? (
+            <img
+              src="/logo.png"
+              alt="BentaTrack logo"
+              className="h-8 sm:h-10 w-auto shrink-0"
+            />
+          ) : null}
+        </div>
         <div className="min-w-0 md:text-center md:px-2">
           <p className="truncate text-base font-bold text-primary leading-snug">
             BentaTrack

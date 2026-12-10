@@ -11,6 +11,11 @@ import ProductGallery from '../../components/ProductGallery.js';
 import GlassSurface from '../../components/GlassSurface.js';
 import ScreenScroll from '../../components/ScreenScroll.js';
 import OnBgText from '../../components/OnBgText.js';
+import {
+  SummaryCard,
+  SummaryBarList,
+  SummaryStackedBar,
+} from '../../components/SummaryGraphs.js';
 import { useResponsive } from '../../theme.js';
 
 export default function SupplierDashboardScreen() {
@@ -86,21 +91,21 @@ export default function SupplierDashboardScreen() {
   const gap = 12;
   const cardWidth = (contentWidth - gap * (columns - 1)) / columns;
 
-  const summaryRows = [
-    ['Total requests', counts.total, 'restock requests from linked stores'],
-    ['Pending', counts.pending, 'waiting for your response'],
-    ['Accepted', counts.accepted, 'accepted, awaiting delivery'],
-    ['Delivered', counts.delivered, 'awaiting store verification'],
-    ['Discrepancy', counts.discrepancy, 'reported by a store, needs re-delivery'],
-    ['Completed', counts.completed, 'verified by stores'],
-    ['Declined', counts.declined, 'declined with a reason'],
-    ['Unread alerts', counts.unread, 'unread notifications'],
-    ['Product photos', images.length, 'catalogue photos from linked stores'],
+  // Overall Summary graphs: requests by status as a stacked share bar plus
+  // individual bars (all counts out of the same total), and the remaining
+  // counts as a shared-scale bar chart.
+  const restockStatuses = [
+    { label: 'Pending', value: counts.pending, sub: 'waiting for your response' },
+    { label: 'Accepted', value: counts.accepted, sub: 'accepted, awaiting delivery' },
+    { label: 'Delivered', value: counts.delivered, sub: 'awaiting store verification' },
+    { label: 'Discrepancy', value: counts.discrepancy, sub: 'reported by a store, needs re-delivery' },
+    { label: 'Completed', value: counts.completed, sub: 'verified by stores' },
+    { label: 'Declined', value: counts.declined, sub: 'declined with a reason' },
   ];
 
   return (
     <View className="flex-1">
-      <TopHeader title="Dashboard" notificationsPath="Alerts" />
+      <TopHeader title="Dashboard" notificationsPath="Alerts" showLogo />
       <ScreenScroll>
         {loading ? (
           <SkeletonList rows={4} />
@@ -125,28 +130,21 @@ export default function SupplierDashboardScreen() {
               ))}
             </View>
 
-            <View className="mb-5">
-              <OnBgText className="mb-2 text-sm font-semibold">Overall Summary</OnBgText>
-              <GlassSurface className="w-full">
-                <View className="flex-row items-center border-b border-white/50 px-4 py-2">
-                  <Text className="flex-1 text-xs font-semibold text-gray600">Metric</Text>
-                  <Text style={{ width: 150 }} className="text-right text-xs font-semibold text-gray600">
-                    Value
-                  </Text>
-                </View>
-                {summaryRows.map(([label, value, sub], i) => (
-                  <View
-                    key={label}
-                    className={`flex-row items-start px-4 py-2.5 ${i > 0 ? 'border-t border-white/40' : ''}`}
-                  >
-                    <Text className="min-w-0 flex-1 text-sm font-medium text-ink">{label}</Text>
-                    <View style={{ width: 150 }} className="items-end">
-                      <Text className="text-right text-sm font-semibold text-ink">{value}</Text>
-                      {sub ? <Text className="text-right text-xs text-gray600">{sub}</Text> : null}
-                    </View>
-                  </View>
-                ))}
-              </GlassSurface>
+            <View className="mb-5 gap-3">
+              <OnBgText className="text-sm font-semibold">Overall Summary</OnBgText>
+              <SummaryCard title="Restock Requests" note={`${counts.total} total requests from linked stores`}>
+                <SummaryStackedBar segments={restockStatuses} />
+                <SummaryBarList bars={restockStatuses} />
+              </SummaryCard>
+
+              <SummaryCard title="Activity" note="Counts">
+                <SummaryBarList
+                  bars={[
+                    { label: 'Unread alerts', value: counts.unread, sub: 'unread notifications' },
+                    { label: 'Product photos', value: images.length, sub: 'catalogue photos from linked stores' },
+                  ]}
+                />
+              </SummaryCard>
             </View>
 
             <View className="mb-5">

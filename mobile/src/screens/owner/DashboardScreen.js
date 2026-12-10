@@ -20,6 +20,11 @@ import ProductGallery from '../../components/ProductGallery.js';
 import GlassSurface from '../../components/GlassSurface.js';
 import ScreenScroll from '../../components/ScreenScroll.js';
 import OnBgText from '../../components/OnBgText.js';
+import {
+  SummaryCard,
+  SummaryBarList,
+  SummaryStackedBar,
+} from '../../components/SummaryGraphs.js';
 import { statColumns, useResponsive } from '../../theme.js';
 
 export default function DashboardScreen() {
@@ -143,28 +148,22 @@ export default function DashboardScreen() {
     stats.restock.discrepancy +
     stats.restock.completed +
     stats.restock.declined;
-  const summaryRows = [
-    ['Total sales (all time)', formatMoney(stats.totalSales), `${stats.totalTransactions} transactions`],
-    ['Items sold', stats.itemsSold, `average sale ${formatMoney(stats.averageSale)}`],
-    [
-      'Products',
-      stats.productCount,
-      `${stats.activeProducts} active · ${stats.archivedProducts} archived · ${stats.outOfStock} out of stock`,
-    ],
-    ['Stock value', formatMoney(stats.stockValue), `${stats.unitsInStock} units in stock`],
-    ['Low-stock items', stats.lowStock, 'at or below reorder level'],
-    ['Linked suppliers', stats.linkedSuppliers, 'suppliers linked to this store'],
-    [
-      'Restock requests',
-      restockTotal,
-      `${stats.pending} pending · ${stats.restock.accepted} accepted · ${stats.restock.delivered} delivered · ${stats.restock.discrepancy} discrepancy · ${stats.restock.completed} completed${stats.restock.declined ? ` · ${stats.restock.declined} declined` : ''}`,
-    ],
-    ['Unread alerts', stats.unread, 'unread notifications'],
+  // Overall Summary graphs: each chart groups values that share a unit (₱,
+  // counts) or a denominator (product/restock totals) so its bars are
+  // comparable. Restock statuses are shown both as a stacked share bar and
+  // as individual bars.
+  const restockStatuses = [
+    { label: 'Pending', value: stats.pending },
+    { label: 'Accepted', value: stats.restock.accepted },
+    { label: 'Delivered', value: stats.restock.delivered },
+    { label: 'Discrepancy', value: stats.restock.discrepancy },
+    { label: 'Completed', value: stats.restock.completed },
+    { label: 'Declined', value: stats.restock.declined },
   ];
 
   return (
     <View className="flex-1">
-      <TopHeader title="Dashboard" notificationsPath="Notifications" />
+      <TopHeader title="Dashboard" notificationsPath="Notifications" showLogo />
       <ScreenScroll>
         {loading ? (
           <SkeletonList rows={4} />
@@ -207,28 +206,51 @@ export default function DashboardScreen() {
               </GlassSurface>
             </View>
 
-            <View className="mb-5">
-              <OnBgText className="mb-2 text-sm font-semibold">Overall Summary</OnBgText>
-              <GlassSurface className="w-full">
-                <View className="flex-row items-center border-b border-white/50 px-4 py-2">
-                  <Text className="flex-1 text-xs font-semibold text-gray600">Metric</Text>
-                  <Text style={{ width: 150 }} className="text-right text-xs font-semibold text-gray600">
-                    Value
-                  </Text>
-                </View>
-                {summaryRows.map(([label, value, sub], i) => (
-                  <View
-                    key={label}
-                    className={`flex-row items-start px-4 py-2.5 ${i > 0 ? 'border-t border-white/40' : ''}`}
-                  >
-                    <Text className="min-w-0 flex-1 text-sm font-medium text-ink">{label}</Text>
-                    <View style={{ width: 150 }} className="items-end">
-                      <Text className="text-right text-sm font-semibold text-ink">{value}</Text>
-                      {sub ? <Text className="text-right text-xs text-gray600">{sub}</Text> : null}
-                    </View>
-                  </View>
-                ))}
-              </GlassSurface>
+            <View className="mb-5 gap-3">
+              <OnBgText className="text-sm font-semibold">Overall Summary</OnBgText>
+              <SummaryCard title="Sales" note="₱ amounts">
+                <SummaryBarList
+                  bars={[
+                    { label: "Today's sales", value: stats.todaySales, display: formatMoney(stats.todaySales) },
+                    { label: 'Total sales (all time)', value: stats.totalSales, display: formatMoney(stats.totalSales) },
+                    { label: 'Average sale', value: stats.averageSale, display: formatMoney(stats.averageSale) },
+                    { label: 'Stock value', value: stats.stockValue, display: formatMoney(stats.stockValue) },
+                  ]}
+                />
+              </SummaryCard>
+
+              <SummaryCard title="Products" note={`${stats.productCount} products`}>
+                <SummaryStackedBar
+                  segments={[
+                    { label: 'Active', value: stats.activeProducts },
+                    { label: 'Archived', value: stats.archivedProducts },
+                  ]}
+                />
+                <SummaryBarList
+                  max={stats.productCount}
+                  bars={[
+                    { label: 'Out of stock', value: stats.outOfStock, sub: 'share of all products' },
+                    { label: 'Low-stock items', value: stats.lowStock, sub: 'at or below reorder level' },
+                  ]}
+                />
+              </SummaryCard>
+
+              <SummaryCard title="Restock Requests" note={`${restockTotal} total`}>
+                <SummaryStackedBar segments={restockStatuses} />
+                <SummaryBarList bars={restockStatuses} />
+              </SummaryCard>
+
+              <SummaryCard title="Store Activity" note="Counts">
+                <SummaryBarList
+                  bars={[
+                    { label: 'Transactions (all time)', value: stats.totalTransactions },
+                    { label: 'Items sold', value: stats.itemsSold },
+                    { label: 'Units in stock', value: stats.unitsInStock },
+                    { label: 'Linked suppliers', value: stats.linkedSuppliers },
+                    { label: 'Unread alerts', value: stats.unread },
+                  ]}
+                />
+              </SummaryCard>
             </View>
 
             <View className="mb-5">
