@@ -67,23 +67,38 @@ app.use(
 );
 
 app.use(
-  cors({
-    origin(origin, cb) {
-      // Allow non-browser clients (mobile, curl), which send no Origin header.
-      if (!origin) return cb(null, true);
+  cors((req, cb) => {
+    const origin = req.headers.origin;
 
-      // An empty CORS_ORIGINS means "unset", never "allow everything".
-      // Reflecting an arbitrary origin with credentials would let any website
-      // on the internet make authenticated calls to this API.
-      if (env.corsOrigins.length === 0) return cb(null, false);
+    // Allow non-browser clients (mobile, curl), which send no Origin header.
+    if (!origin) return cb(null, { origin: true, credentials: true });
 
-      if (env.corsOrigins.includes(origin)) return cb(null, true);
+    // The built web client can be served from this same origin. Vite marks
+    // its module/CSS tags with `crossorigin`, so even same-origin asset
+    // requests carry an Origin header and must pass the CORS check; without
+    // this the backend-served frontend renders blank. Compare hosts rather
+    // than the full origin so a TLS-terminating proxy (where req.protocol may
+    // still read "http") does not reject the app's own assets.
+    let originHost = null;
+    try {
+      originHost = new URL(origin).host;
+    } catch {
+      originHost = null;
+    }
+    if (originHost && originHost === req.get('host')) {
+      return cb(null, { origin: true, credentials: true });
+    }
 
-      // 403, not 500: a disallowed origin is a client-side rejection, and
-      // errorHandler would otherwise log a stack trace on every attempt.
-      return cb(new ApiError(403, 'Not allowed by CORS'));
-    },
-    credentials: true,
+    // An empty CORS_ORIGINS means "unset", never "allow everything".
+    // Reflecting an arbitrary origin with credentials would let any website
+    // on the internet make authenticated calls to this API.
+    if (env.corsOrigins.includes(origin)) {
+      return cb(null, { origin: true, credentials: true });
+    }
+
+    // 403, not 500: a disallowed origin is a client-side rejection, and
+    // errorHandler would otherwise log a stack trace on every attempt.
+    return cb(new ApiError(403, 'Not allowed by CORS'));
   })
 );
 

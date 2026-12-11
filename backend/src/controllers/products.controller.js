@@ -4,7 +4,12 @@ import { ApiError } from '../middleware/errorHandler.js';
 import { parseBool, likePattern, LIKE_ESCAPE } from '../utils/query.js';
 import { toMinor, toMajor } from '../utils/money.js';
 import { raiseLowStockAlerts } from '../utils/stockAlerts.js';
-import { normalizeImageUrl, resolveProductImage, autoImageUrlAsync } from '../utils/productImages.js';
+import {
+  normalizeImageUrl,
+  resolveProductImage,
+  autoImageUrlAsync,
+  isMediaFileAvailable,
+} from '../utils/productImages.js';
 import { toIsoUtc } from '../utils/datetime.js';
 
 export const createProductSchema = z.object({
@@ -193,9 +198,13 @@ export async function update(req, res, next) {
       reorder_level: 'reorderLevel' in b ? b.reorderLevel : existing.reorder_level,
       image_url: 'imageUrl' in b ? normalizeImageUrl(b.imageUrl) : existing.image_url,
     };
-    // Products added before automatic images existed (or with no match at
-    // the time) pick up an image on their next save.
-    if (!('imageUrl' in b) && !nextValues.image_url) {
+    // Products added before automatic images existed, with no match at the
+    // time, or whose media file was removed pick up an image on their next
+    // save.
+    if (
+      !('imageUrl' in b) &&
+      (!nextValues.image_url || !isMediaFileAvailable(nextValues.image_url))
+    ) {
       nextValues.image_url = await autoImageUrlAsync({
         name: nextValues.name,
         category: nextValues.category,
