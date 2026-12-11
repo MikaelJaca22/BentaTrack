@@ -13,8 +13,7 @@
    shadow. Strong/nav variants are more opaque; fields are slightly lighter
    with a softer shadow. The class names are kept so existing markup needs
    no changes; explicit border-*-color utilities on a surface still win
-   over the default border below. (Product panels/cards deliberately do
-   not use these classes, so they stay transparent.) */
+   over the default border below. */
 :root {
   --glass-bg: rgba(255, 255, 255, 0.82);
   --glass-bg-strong: rgba(255, 255, 255, 0.92);

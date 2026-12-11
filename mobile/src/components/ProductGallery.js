@@ -48,7 +48,6 @@ export default function ProductGallery({
           {images.map((image) => (
             <GlassSurface
               key={String(image.id)}
-              variant="transparent"
               innerClassName="p-2"
               style={{ width: tileWidth }}
             >

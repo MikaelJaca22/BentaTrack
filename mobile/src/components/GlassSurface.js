@@ -9,10 +9,9 @@ import { GLASS } from '../theme.js';
 // The component name and props are kept so existing call sites need no
 // changes: `blurred`, `solid`, `shadow`, `intensity` and `tint` are accepted
 // but have no visual effect, and an explicit `borderColor` still applies
-// (for example the black border on alert panels). The one exception is
-// `variant="transparent"`, used for the panels that hold products: no fill
-// and no border, so the screen backdrop shows straight through and the
-// product photos sit directly on it.
+// (for example the black border on alert panels). `variant="transparent"`
+// is still available for surfaces that should show the screen backdrop
+// straight through: no fill and no border.
 export default function GlassSurface({
   children,
   className = '',
