@@ -4,12 +4,7 @@ import { ApiError } from '../middleware/errorHandler.js';
 import { parseBool, likePattern, LIKE_ESCAPE } from '../utils/query.js';
 import { toMinor, toMajor } from '../utils/money.js';
 import { raiseLowStockAlerts } from '../utils/stockAlerts.js';
-import {
-  normalizeImageUrl,
-  resolveProductImage,
-  autoImageUrlAsync,
-  isMediaFileAvailable,
-} from '../utils/productImages.js';
+import { normalizeImageUrl, resolveProductImage } from '../utils/productImages.js';
 import { toIsoUtc } from '../utils/datetime.js';
 
 export const createProductSchema = z.object({
@@ -131,17 +126,14 @@ export function gallery(req, res, next) {
   }
 }
 
-export async function create(req, res, next) {
+export function create(req, res, next) {
   try {
     const b = req.body;
     const code = b.productCode ? b.productCode : null;
-    // No image supplied: automatically assign an image right away — the
-    // best-matching catalogue photo, or one fetched into the media folder
-    // (see autoImageUrlAsync) — so the product has a photo in the system
-    // from the moment it is added.
-    const imageUrl =
-      normalizeImageUrl(b.imageUrl) ??
-      (await autoImageUrlAsync({ name: b.name, category: b.category }));
+    // Only an explicitly supplied imageUrl is stored. There is no automatic
+    // image lookup by product name, so a product added without one simply
+    // has no photo (clients show the fallback icon).
+    const imageUrl = normalizeImageUrl(b.imageUrl) ?? null;
     const info = db
       .prepare(
         `INSERT INTO products
@@ -183,7 +175,7 @@ function findOwned(req) {
   return row;
 }
 
-export async function update(req, res, next) {
+export function update(req, res, next) {
   try {
     const existing = findOwned(req);
     const b = req.body;
@@ -198,18 +190,6 @@ export async function update(req, res, next) {
       reorder_level: 'reorderLevel' in b ? b.reorderLevel : existing.reorder_level,
       image_url: 'imageUrl' in b ? normalizeImageUrl(b.imageUrl) : existing.image_url,
     };
-    // Products added before automatic images existed, with no match at the
-    // time, or whose media file was removed pick up an image on their next
-    // save.
-    if (
-      !('imageUrl' in b) &&
-      (!nextValues.image_url || !isMediaFileAvailable(nextValues.image_url))
-    ) {
-      nextValues.image_url = await autoImageUrlAsync({
-        name: nextValues.name,
-        category: nextValues.category,
-      });
-    }
     db.prepare(
       `UPDATE products SET
         product_code = :product_code, name = :name, category = :category,

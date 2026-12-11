@@ -34,7 +34,7 @@ BentaTrack/
 │   │   ├── routes/*.routes.js
 │   │   ├── app.js
 │   │   └── server.js
-│   ├── public/products/                          # generated product photos + manifest.json
+│   ├── public/products/                          # generated product photos
 │   ├── scripts/dev.js, scripts/smoke.mjs         # dev launcher (used by nodemon) + end-to-end smoke test
 │   ├── .env                                      # gitignored — create it yourself, see step 1
 │   └── package.json                              # npm run dev / start / seed / smoke
@@ -47,7 +47,7 @@ BentaTrack/
 │   │   ├── pages/owner/                          # Dashboard, NewSale, Receipt, Products, Restock, RestockDetail, Suppliers, Reports
 │   │   ├── pages/supplier/                       # Dashboard, Requests, RequestDetail, History
 │   │   ├── App.jsx, main.jsx, config.js, index.css
-│   ├── public/products/                          # generated product photos + manifest.json
+│   ├── public/products/                          # generated product photos
 │   └── package.json                              # npm run dev / build / preview
 └── mobile/
     ├── src/
@@ -142,7 +142,7 @@ It creates (or reuses) two accounts — store owner `kaeljaca` (password `kael12
 
 ### Product photos
 
-The 32 generated catalogue cutouts live in `backend/public/products/` and are served publicly at `/media/products/<file>` (the same files also remain under `frontend/public/products/`). They are 800×800 transparent-background PNGs — the white/scene backdrop behind each pack is removed — and the image tiles in both clients are transparent too, so the store background image shows through around every pack. `app.js` serves that folder before the API routes, so both the web client and Expo can load the images from the API origin. `src/utils/productImages.js` reads `manifest.json` and resolves an image by product name when a row has no stored `image_url`, which keeps older databases working without a reseed; it also maps the `.jpg` paths stored by databases seeded before the transparent PNGs existed onto the matching PNG files. Both dashboards show a **Products** gallery: owners see their full catalogue, suppliers see the catalogue of every store linked to them through `GET /api/products/gallery`.
+The 32 generated catalogue cutouts live in `backend/public/products/` and are served publicly at `/media/products/<file>` (the same files also remain under `frontend/public/products/`). They are 800×800 transparent-background PNGs — the white/scene backdrop behind each pack is removed — and the image tiles in both clients are transparent too, so the store background image shows through around every pack. `app.js` serves that folder before the API routes, so both the web client and Expo can load the images from the API origin. `src/utils/productImages.js` returns only the `image_url` stored on the product row (the seeded catalogue path, or an `imageUrl` explicitly supplied via the API) and maps legacy `.jpg` paths stored by databases seeded before the transparent PNGs existed onto the matching PNG files. Products are never matched to a photo automatically: adding or editing a product does not fetch anything from Wikipedia, Wikimedia Commons, Open Food Facts, or any other URL, so a product created without an explicit image simply shows the clients' fallback icon. Both dashboards show a **Products** gallery: owners see their full catalogue, suppliers see the catalogue of every store linked to them through `GET /api/products/gallery`.
 
 ### Optional: clearing activity data
 
@@ -226,7 +226,7 @@ Restart with `npx expo start --clear` after editing it.
 All routes are under `/api`, require `Authorization: Bearer <jwt>` (except register/login and the public `/api/health` check), are zod-validated where they accept input, role- and ownership-scoped, and return errors as `{ "error": { "message", "field?" } }`.
 
 - `POST /api/auth/register` · `POST /api/auth/login` · `GET /api/auth/me`
-- `GET|POST /api/products` · `PUT|DELETE /api/products/:id` (DELETE archives and requires a `reason` such as damage or expiration, stored as `archiveReason`/`archivedAt`) · `DELETE /api/products/:id/permanent` (irreversible; removes the product and its alerts, while sale/restock line items keep their name/price snapshots) · `POST /api/products/:id/restore` (move back from the archive) · `PATCH /api/products/:id/stock` (`quantity` + `reason`) · `GET /api/products/gallery` (both roles, active products only, returns `{ id, name, imageUrl }` rows) · query `?search=`, `?lowStock=true` · products accept an optional `imageUrl`
+- `GET|POST /api/products` · `PUT|DELETE /api/products/:id` (DELETE archives and requires a `reason` such as damage or expiration, stored as `archiveReason`/`archivedAt`) · `DELETE /api/products/:id/permanent` (irreversible; removes the product and its alerts, while sale/restock line items keep their name/price snapshots) · `POST /api/products/:id/restore` (move back from the archive) · `PATCH /api/products/:id/stock` (`quantity` + `reason`) · `GET /api/products/gallery` (both roles, active products only, returns `{ id, name, imageUrl }` rows) · query `?search=`, `?lowStock=true` · products accept an optional explicit `imageUrl` (never fetched automatically)
 - `GET /media/products/<file>` — public generated product photos (not under `/api`, no token required)
 - `POST /api/sales` (transactional: totals recomputed, stock deducted, receipt `BT-YYYYMMDD-0001` numbered per store/day, low-stock alerts raised) · `GET /api/sales` (paginated) · `GET /api/sales/:id`
 - `GET /api/suppliers/search?q=` · `GET /api/suppliers/linked` · `POST /api/suppliers/link` · `DELETE /api/suppliers/link/:id`

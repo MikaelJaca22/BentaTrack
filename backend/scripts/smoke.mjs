@@ -259,6 +259,29 @@ async function main() {
     'deleted product removed from catalogue'
   );
 
+  // No automatic image lookup on add/edit: a product created without an
+  // explicit imageUrl keeps a null image (no Wikipedia/URL fetch), even for
+  // a name that previously matched an online photo.
+  const onion = await request('POST', '/products', {
+    token: ownToken,
+    body: { name: 'Onion', price: 1, stockQty: 0 },
+  });
+  assert(
+    onion.status === 201 && onion.data.product.imageUrl === null,
+    'no automatic image on product create'
+  );
+  const onionId = onion.data.product.id;
+  const onionEdit = await request('PUT', `/products/${onionId}`, {
+    token: ownToken,
+    body: { price: 2 },
+  });
+  assert(
+    onionEdit.status === 200 && onionEdit.data.product.imageUrl === null,
+    'no automatic image on product update'
+  );
+  const onionDel = await request('DELETE', `/products/${onionId}/permanent`, { token: ownToken });
+  assert(onionDel.status === 200, 'delete no-image test product');
+
   // permanent deletion keeps sales/restock history through the name snapshots
   await request('DELETE', `/products/${productId}`, {
     token: ownToken,
