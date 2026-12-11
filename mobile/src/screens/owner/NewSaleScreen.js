@@ -26,6 +26,7 @@ import SearchField from '../../components/SearchField.js';
 import EmptyState from '../../components/EmptyState.js';
 import OnBgText from '../../components/OnBgText.js';
 import { SkeletonList } from '../../components/Skeleton.js';
+import { useTabBarVisibility } from '../../context/TabBarVisibilityContext.js';
 import { useResponsive } from '../../theme.js';
 
 export default function NewSaleScreen() {
@@ -33,6 +34,15 @@ export default function NewSaleScreen() {
   const navigation = useNavigation();
   const isFocused = useIsFocused();
   const { width, contentWidth } = useResponsive();
+  const [cartAtBottom, setCartAtBottom] = useState(false);
+  // The Review Cart bar below follows the bottom tab bar's visibility:
+  // ScreenScroll hides the tabs instantly on scroll-down (and brings them
+  // back on scroll-up / near the top), and the cart bar does the same —
+  // except at the end of the list, where it stays shown, stuck in its
+  // place after the final product. That stuck state latches with
+  // hysteresis (see handleSaleScroll) so scroll bounce at the end cannot
+  // make the bar flicker in and out.
+  const cartBarHidden = (useTabBarVisibility()?.hidden ?? false) && !cartAtBottom;
   const stackActions = width < 420;
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -139,6 +149,20 @@ export default function NewSaleScreen() {
     setProductFilter('');
   }
 
+  // Tracks whether the product list has been scrolled to its end (the
+  // final product reached), which keeps the Review Cart bar shown below.
+  // Hysteresis: engage within 24px of the bottom, release only once
+  // scrolled 240px away — between those distances the previous state is
+  // kept, so bounce/jitter at the end cannot flicker the bar.
+  function handleSaleScroll(event) {
+    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+    const distanceToBottom =
+      contentSize.height - layoutMeasurement.height - contentOffset.y;
+    setCartAtBottom((prev) =>
+      distanceToBottom <= 24 ? true : distanceToBottom > 240 ? false : prev,
+    );
+  }
+
   // Options/labels for the two dropdown fields and their picker sheet.
   const categoryOptions = [
     { value: '', label: 'All Categories' },
@@ -152,8 +176,6 @@ export default function NewSaleScreen() {
   const activePickerValue = picker === 'category' ? categoryFilter : productFilter;
   const selectedProductName =
     products.find((p) => String(p.id) === productFilter)?.name || '';
-
-  const groupedProducts = useMemo(() => groupByCategory(filtered, (p) => p), [filtered]);
 
   // Cart lines grouped by category (with per-category subtotals) for the
   // Review and Payment sales tables.
@@ -290,14 +312,14 @@ export default function NewSaleScreen() {
   return (
     <View className="flex-1">
       <TopHeader title="New Sale" notificationsPopup />
-      <ScreenScroll>
+      <ScreenScroll onScroll={handleSaleScroll}>
         {/* Result / low-stock panel */}
         {result ? (
           <View className="gap-4">
             <GlassSurface className="w-full">
               <View className="p-5">
                 <View className="flex-row items-center gap-2">
-                  <Check size={18} color="#000000" />
+                  <Check size={18} color="#16A34A"  />
                   <Text className="text-base font-semibold text-ink">Sale recorded</Text>
                 </View>
                 <Text className="mt-1 text-sm text-gray600">
@@ -326,7 +348,7 @@ export default function NewSaleScreen() {
               <GlassSurface className="w-full" borderColor="#000000" innerClassName="border-2">
                 <View className="p-5">
                   <View className="flex-row items-center gap-2">
-                    <AlertTriangle size={18} color="#000000" />
+                    <AlertTriangle size={18} color="#D97706"  />
                     <Text className="text-sm font-semibold text-ink">Low-stock alert</Text>
                   </View>
                   <View className="mt-3 overflow-hidden rounded-xl bg-white">
@@ -432,14 +454,14 @@ export default function NewSaleScreen() {
                     back. Tapping a field opens its option sheet below. */}
                 <View className="mb-3 flex-row gap-2">
                   <FilterDropdownField
-                    label="Category"
                     valueLabel={categoryFilter || 'All Categories'}
+                    accessibilityLabel="Category"
                     disabled={loading}
                     onPress={() => setPicker('category')}
                   />
                   <FilterDropdownField
-                    label="Product"
                     valueLabel={selectedProductName || 'All Products'}
+                    accessibilityLabel="Product"
                     disabled={loading}
                     onPress={() => setPicker('product')}
                   />
@@ -467,9 +489,7 @@ export default function NewSaleScreen() {
                         {' '}
                         — <OnBgText className="font-medium">{selectedProductName}</OnBgText>
                       </>
-                    ) : null}{' '}
-                    in {groupedProducts.length}{' '}
-                    {groupedProducts.length === 1 ? 'category' : 'categories'}.
+                    ) : null}.
                   </OnBgText>
                 ) : null}
 
@@ -488,86 +508,91 @@ export default function NewSaleScreen() {
                     ) : null}
                   </EmptyState>
                 ) : (
-                  <View className="gap-5">
-                    {groupedProducts.map(([category, items]) => (
-                      <View key={category}>
-                        <View className="mb-2 flex-row items-baseline justify-between">
-                          <OnBgText className="text-sm font-semibold">{category}</OnBgText>
-                          <OnBgText className="text-xs">
-                            {items.length} {items.length === 1 ? 'item' : 'items'}
-                          </OnBgText>
-                        </View>
-                        {/* Whole-product cards: tapping a card opens a sheet
-                            to set the quantity and add it to the cart. */}
-                        <View className="flex-row flex-wrap" style={{ gap: productGap }}>
-                          {items.map((p) => {
-                            const inCart = cartQty(p.id);
-                            const soldOut = p.stockQty <= 0;
-                            return (
-                              <GlassSurface
-                                key={String(p.id)}
-                                style={{ width: productCardWidth }}
-                              >
-                                <Pressable
-                                  onPress={() => openProduct(p)}
-                                  accessibilityRole="button"
-                                  accessibilityLabel={`View ${p.name} details`}
-                                  className="p-2 active:opacity-70"
-                                >
-                                  <ProductImage
-                                    src={p.imageUrl}
-                                    alt={p.name}
-                                    size={productImageSize}
-                                    iconSize={20}
-                                    className={soldOut ? 'opacity-50' : ''}
-                                  />
-                                  <Text
-                                    className="mt-1.5 text-xs font-medium leading-tight text-ink"
-                                    numberOfLines={2}
-                                    style={{ minHeight: 32 }}
-                                  >
-                                    {p.name}
-                                  </Text>
-                                  {p.productCode ? (
-                                    <Text className="text-[11px] leading-tight text-gray600" numberOfLines={1}>
-                                      {p.productCode}
-                                    </Text>
-                                  ) : null}
-                                  <Text className="mt-0.5 text-sm font-bold leading-tight text-ink">
-                                    {formatMoney(p.price)}
-                                  </Text>
-                                  <Text className="text-[11px] leading-tight text-gray600">
-                                    {soldOut ? 'Out of stock' : `${p.stockQty} in stock`}
-                                  </Text>
-                                  {inCart > 0 ? (
-                                    <View className="mt-1.5 self-start rounded-full bg-black px-1.5 py-0.5">
-                                      <Text className="text-[11px] font-medium text-white">
-                                        In cart: {inCart}
-                                      </Text>
-                                    </View>
-                                  ) : null}
-                                </Pressable>
-                              </GlassSurface>
-                            );
-                          })}
-                        </View>
-                      </View>
-                    ))}
+                  <View className="flex-row flex-wrap" style={{ gap: productGap }}>
+                    <OnBgText
+                      style={{ flexBasis: '100%' }}
+                      className="text-sm font-semibold"
+                    >
+                      Product on Sale (Total of {products.length})
+                    </OnBgText>
+                    {/* Whole-product cards in one flat list, not split into
+                        category sections and with no box background (fully
+                        transparent): tapping a card opens a sheet to set
+                        the quantity and add it to the cart. */}
+                    {filtered.map((p) => {
+                      const inCart = cartQty(p.id);
+                      const soldOut = p.stockQty <= 0;
+                      return (
+                        <GlassSurface
+                          key={String(p.id)}
+                          variant="transparent"
+                          style={{ width: productCardWidth }}
+                        >
+                          <Pressable
+                            onPress={() => openProduct(p)}
+                            accessibilityRole="button"
+                            accessibilityLabel={`View ${p.name} details`}
+                            className="p-2 active:opacity-70"
+                          >
+                            <ProductImage
+                              src={p.imageUrl}
+                              alt={p.name}
+                              size={productImageSize}
+                              iconSize={20}
+                              className={soldOut ? 'opacity-50' : ''}
+                            />
+                            <Text
+                              className="mt-1.5 text-xs font-medium leading-tight text-ink"
+                              numberOfLines={2}
+                              style={{ minHeight: 32 }}
+                            >
+                              {p.name}
+                            </Text>
+                            {p.productCode ? (
+                              <Text className="text-[11px] leading-tight text-gray600" numberOfLines={1}>
+                                {p.productCode}
+                              </Text>
+                            ) : null}
+                            <Text className="mt-0.5 text-sm font-bold leading-tight text-ink">
+                              {formatMoney(p.price)}
+                            </Text>
+                            <Text className="text-[11px] leading-tight text-gray600">
+                              {soldOut ? 'Out of stock' : `${p.stockQty} in stock`}
+                            </Text>
+                            {inCart > 0 ? (
+                              <View className="mt-1.5 self-start rounded-full bg-black px-1.5 py-0.5">
+                                <Text className="text-[11px] font-medium text-white">
+                                  In cart: {inCart}
+                                </Text>
+                              </View>
+                            ) : null}
+                          </Pressable>
+                        </GlassSurface>
+                      );
+                    })}
                   </View>
                 )}
 
                 {cart.length > 0 && (
-                  <GlassSurface variant="strong" blurred className="mt-4 w-full">
-                    <View className="flex-row items-center justify-between gap-2 p-3">
-                      <Text className="min-w-0 flex-1 text-sm text-ink" numberOfLines={1}>
-                        {totalCartQty} · <Text className="font-bold">{formatMoney(grandTotal)}</Text>
-                      </Text>
-                      <View className="relative">
-                        <Button onPress={() => setStep('review')}>Review Cart</Button>
-                        <CartCountBadge count={totalCartQty} />
+                  <View
+                    className="mt-4 w-full"
+                    style={{ opacity: cartBarHidden ? 0 : 1 }}
+                    pointerEvents={cartBarHidden ? 'none' : 'auto'}
+                    accessibilityElementsHidden={cartBarHidden}
+                    importantForAccessibility={cartBarHidden ? 'no-hide-descendants' : 'auto'}
+                  >
+                    <GlassSurface variant="strong" blurred className="w-full">
+                      <View className="flex-row items-center justify-between gap-2 p-3">
+                        <Text className="min-w-0 flex-1 text-sm text-ink" numberOfLines={1}>
+                          {totalCartQty} · <Text className="font-bold">{formatMoney(grandTotal)}</Text>
+                        </Text>
+                        <View className="relative">
+                          <Button onPress={() => setStep('review')}>Review Cart</Button>
+                          <CartCountBadge count={totalCartQty} />
+                        </View>
                       </View>
-                    </View>
-                  </GlassSurface>
+                    </GlassSurface>
+                  </View>
                 )}
               </>
             )}
@@ -688,7 +713,7 @@ export default function NewSaleScreen() {
               >
                 {option.label}
               </Text>
-              {isPicked ? <Check size={16} color="#000000" strokeWidth={2.5} /> : null}
+              {isPicked ? <Check size={16} color="#16A34A" strokeWidth={2.5}  /> : null}
             </Pressable>
           );
         })}
@@ -753,7 +778,7 @@ export default function NewSaleScreen() {
       >
         {selected && added ? (
           <View className="items-center gap-2 py-2">
-            <Check size={32} color="#000000" />
+            <Check size={32} color="#16A34A"  />
             <Text className="font-semibold text-ink">Added to cart</Text>
             <Text className="text-center text-sm text-gray600">
               {added.quantity} × {added.product.name} ·{' '}
@@ -801,7 +826,7 @@ export default function NewSaleScreen() {
                     !Number.isInteger(selectedQty) || selectedQty <= 1 ? 'opacity-40' : ''
                   }`}
                 >
-                  <Minus size={16} color="#000000" />
+                  <Minus size={16} color="#DC2626"  />
                 </Pressable>
                 <TextInput
                   value={qtyText}
@@ -834,7 +859,7 @@ export default function NewSaleScreen() {
                       : ''
                   }`}
                 >
-                  <Plus size={16} color="#000000" />
+                  <Plus size={16} color="#16A34A"  />
                 </Pressable>
                 {selectedRemaining > 0 ? (
                   <Text className="text-xs text-gray600">Max {selectedRemaining} more</Text>
@@ -956,7 +981,7 @@ function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
                       accessibilityLabel={`Decrease ${c.product.name}`}
                       className={stepBtn}
                     >
-                      <Minus size={14} color="#000000" />
+                      <Minus size={14} color="#DC2626"  />
                     </Pressable>
                     <Text className={`${compact ? 'w-6 text-xs' : 'w-7 text-sm'} text-center font-medium`}>
                       {c.quantity}
@@ -967,7 +992,7 @@ function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
                       accessibilityLabel={`Increase ${c.product.name}`}
                       className={stepBtn}
                     >
-                      <Plus size={14} color="#000000" />
+                      <Plus size={14} color="#16A34A"  />
                     </Pressable>
                   </View>
                 ) : (
@@ -989,7 +1014,7 @@ function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
                       accessibilityLabel={`Remove ${c.product.name}`}
                       className="p-1.5"
                     >
-                      <Trash2 size={16} color="#525252" />
+                      <Trash2 size={16} color="#DC2626"  />
                     </Pressable>
                   </View>
                 ) : null}
@@ -1006,24 +1031,24 @@ function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
   );
 }
 
-// One of the linked Category/Product dropdown fields on the Sale tab.
-// Tapping it opens the option sheet for that dropdown.
-function FilterDropdownField({ label, valueLabel, onPress, disabled = false }) {
+// One of the linked Category/Product dropdown fields on the Sale tab, with
+// no visible caption above it (accessibilityLabel still names the field for
+// screen readers). Tapping it opens the option sheet for that dropdown.
+function FilterDropdownField({ accessibilityLabel, valueLabel, onPress, disabled = false }) {
   return (
     <View className="min-w-0 flex-1">
-      <OnBgText className="mb-1.5 text-sm font-medium">{label}</OnBgText>
       <Pressable
         onPress={onPress}
         disabled={disabled}
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${valueLabel}`}
+        accessibilityLabel={accessibilityLabel ? `${accessibilityLabel}: ${valueLabel}` : valueLabel}
         className="flex-row items-center justify-between gap-2 rounded-xl border border-gray300 bg-white px-3.5 active:opacity-70"
         style={{ minHeight: 46, opacity: disabled ? 0.5 : 1 }}
       >
         <Text className="min-w-0 flex-1 text-sm text-ink" numberOfLines={1}>
           {valueLabel}
         </Text>
-        <ChevronDown size={16} color="#0A0A0A" />
+        <ChevronDown size={16} color="#475569"  />
       </Pressable>
     </View>
   );

@@ -6,13 +6,14 @@ import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system/legacy';
 import { BarChart3, Package, Truck, Printer, Share2, Download, ChevronRight, AlertTriangle } from 'lucide-react-native';
 import client, { extractError } from '../../api/client.js';
-import { formatMoney, SYSTEM_TITLE } from '../../config.js';
+import { formatMoney, formatDate, formatDateShort, SYSTEM_TITLE } from '../../config.js';
 import { useToast } from '../../components/Toast.js';
 import Badge from '../../components/Badge.js';
 import GlassSurface from '../../components/GlassSurface.js';
 import ScreenScroll from '../../components/ScreenScroll.js';
 import { SkeletonList } from '../../components/Skeleton.js';
 import { GLASS } from '../../theme.js';
+import { colorForIcon } from '../../utils/iconColors.js';
 
 const TABS = [
   { id: 'sales', label: 'Sales', icon: BarChart3 },
@@ -150,7 +151,7 @@ export default function ReportsScreen({ navigation }) {
       td,th{padding:6px 0;font-size:12px;border-bottom:1px solid #E5E5E5;text-align:left}
       .r{text-align:right}</style></head><body>
       <h1>BentaTrack</h1><div class="muted">${SYSTEM_TITLE}</div>
-      <h2>${tab} report ${tab !== 'inventory' ? `(${from} → ${to})` : ''}</h2>`;
+      <h2>${tab} report</h2>`;
     let body = '';
     if (tab === 'sales' && sales) {
       body = `<table>
@@ -160,7 +161,7 @@ export default function ReportsScreen({ navigation }) {
         <tr><td>Average Sale</td><td class="r">${formatMoney(sales.summary.averageSale)}</td></tr>
       </table>
       <h2>Daily Breakdown</h2><table><tr><th>Day</th><th class="r">Transactions</th><th class="r">Revenue</th></tr>
-        ${sales.daily.map((d) => `<tr><td>${d.day}</td><td class="r">${d.txns}</td><td class="r">${formatMoney(d.revenue)}</td></tr>`).join('')}
+        ${sales.daily.map((d) => `<tr><td>${formatDate(d.day)}</td><td class="r">${d.txns}</td><td class="r">${formatMoney(d.revenue)}</td></tr>`).join('')}
       </table>
       <h2>Top Products (quantity)</h2><table><tr><th>Product</th><th class="r">Quantity</th></tr>
         ${sales.topProductsByQuantity.map((p) => `<tr><td>${p.name}</td><td class="r">${p.quantity}</td></tr>`).join('')}
@@ -299,12 +300,6 @@ export default function ReportsScreen({ navigation }) {
         </View>
       ) : null}
 
-      {tab !== 'inventory' ? (
-        <Text className="mb-3 text-xs text-gray600">
-          {from} → {to}
-        </Text>
-      ) : null}
-
       {tab !== 'inventory' && preset === 'custom' ? (
         <View className="mb-3 flex-row items-center gap-2">
           <TextInput
@@ -359,7 +354,7 @@ function ActionBtn({ icon: Icon, label, onPress, disabled }) {
         disabled ? 'opacity-50' : 'active:bg-white/[0.85]'
       }`}
     >
-      <Icon size={15} color="#000000" />
+      <Icon size={15} color={colorForIcon(Icon, '#000000')} />
       <Text className="text-xs font-medium text-black">{label}</Text>
     </Pressable>
   );
@@ -416,7 +411,7 @@ function SalesReport({ sales, navigation }) {
                       style={{ height: Math.max(4, Math.round((d.revenue / maxDaily) * 96)) }}
                     />
                   </View>
-                  <Text className="text-[9px] text-gray500">{d.day.slice(5)}</Text>
+                  <Text className="text-[9px] text-gray500">{formatDateShort(d.day)}</Text>
                 </View>
               ))}
             </View>
@@ -434,7 +429,7 @@ function SalesReport({ sales, navigation }) {
                 key={d.day}
                 className={`flex-row items-center py-2 ${i > 0 ? 'border-t border-white/40' : ''}`}
               >
-                <Text className="min-w-0 flex-1 text-sm text-ink">{d.day}</Text>
+                <Text className="min-w-0 flex-1 text-sm text-ink">{formatDate(d.day)}</Text>
                 <Text style={{ width: 84 }} className="text-right text-sm text-ink">
                   {d.txns}
                 </Text>
@@ -539,7 +534,7 @@ function SalesReport({ sales, navigation }) {
                 </Text>
                 <View style={{ width: 98 }} className="flex-row items-center justify-end gap-1">
                   <Text className="text-sm text-ink">{formatMoney(r.total)}</Text>
-                  <ChevronRight size={14} color="#737373" />
+                  <ChevronRight size={14} color="#475569"  />
                 </View>
               </Pressable>
             ))}
@@ -579,7 +574,7 @@ function InventoryReport({ inventory }) {
       </Card>
       <Card>
         <View className="flex-row items-center gap-2">
-          <AlertTriangle size={16} color="#0A0A0A" />
+          <AlertTriangle size={16} color="#D97706"  />
           <Text className="text-sm font-semibold text-ink">Stock liquidation: {guidance.title}</Text>
         </View>
         <Text className="mt-1 text-sm text-ink">{guidance.text}</Text>

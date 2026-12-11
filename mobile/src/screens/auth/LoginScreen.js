@@ -110,9 +110,9 @@ export default function LoginScreen({ navigation }) {
             className="items-center justify-center rounded-full p-1.5"
           >
             {showPassword ? (
-              <EyeOff size={18} color="#000000" strokeWidth={1.8} />
+              <EyeOff size={18} color="#2563EB" strokeWidth={1.8} />
             ) : (
-              <Eye size={18} color="#000000" strokeWidth={1.8} />
+              <Eye size={18} color="#2563EB" strokeWidth={1.8} />
             )}
           </Pressable>
         }
@@ -160,7 +160,7 @@ export default function LoginScreen({ navigation }) {
 
       {error ? (
         <View className="mb-3 flex-row items-center gap-1.5">
-          <AlertCircle size={16} color="#000000" />
+          <AlertCircle size={16} color="#D97706" />
           <Text className="flex-1 text-sm font-medium text-black">{error}</Text>
         </View>
       ) : null}

@@ -5,6 +5,7 @@ import { nextReceiptNo } from '../utils/receipt.js';
 import { raiseLowStockAlerts } from '../utils/stockAlerts.js';
 import { parseDate, parsePagination } from '../utils/query.js';
 import { toMinor, toMajor } from '../utils/money.js';
+import { toIsoUtc } from '../utils/datetime.js';
 
 export const createSaleSchema = z.object({
   items: z
@@ -60,7 +61,7 @@ function buildReceipt(saleId, ownerId) {
       amountTendered: toMajor(sale.amount_tendered),
       changeDue: toMajor(sale.change_due),
       paymentMethod: sale.payment_method,
-      createdAt: sale.created_at,
+      createdAt: toIsoUtc(sale.created_at),
     },
     store: { name: owner.name },
     items: items.map((it) => ({
@@ -220,7 +221,7 @@ export function list(req, res, next) {
         amountTendered: toMajor(s.amount_tendered),
         changeDue: toMajor(s.change_due),
         paymentMethod: s.payment_method,
-        createdAt: s.created_at,
+        createdAt: toIsoUtc(s.created_at),
       })),
       pagination: {
         total,

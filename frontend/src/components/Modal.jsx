@@ -30,7 +30,7 @@ export default function Modal({ open, onClose, title, children, footer }) {
             aria-label="Close"
             className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
           >
-            <X size={18} strokeWidth={1.5} />
+            <X size={18} strokeWidth={1.5}  color="#475569" />
           </button>
         </div>
         <div className="px-5 py-4">{children}</div>

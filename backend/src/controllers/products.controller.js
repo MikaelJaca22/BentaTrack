@@ -5,6 +5,7 @@ import { parseBool, likePattern, LIKE_ESCAPE } from '../utils/query.js';
 import { toMinor, toMajor } from '../utils/money.js';
 import { raiseLowStockAlerts } from '../utils/stockAlerts.js';
 import { normalizeImageUrl, resolveProductImage } from '../utils/productImages.js';
+import { toIsoUtc } from '../utils/datetime.js';
 
 export const createProductSchema = z.object({
   productCode: z.string().trim().max(60).optional().nullable().or(z.literal('')),
@@ -49,10 +50,10 @@ function mapProduct(row) {
     imageUrl: resolveProductImage(row),
     isActive: !!row.is_active,
     archiveReason: row.archive_reason || null,
-    archivedAt: row.archived_at || null,
+    archivedAt: toIsoUtc(row.archived_at),
     isLow: row.reorder_level > 0 && row.stock_qty <= row.reorder_level,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
+    createdAt: toIsoUtc(row.created_at),
+    updatedAt: toIsoUtc(row.updated_at),
   };
 }
 

@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Search,
   SquarePlus,
@@ -135,8 +135,6 @@ export default function NewSale() {
     setCategoryFilter('');
     setProductFilter('');
   }
-
-  const groupedProducts = useMemo(() => groupByCategory(filtered, (p) => p), [filtered]);
 
   // Cart lines grouped by category (with per-category subtotals) for the
   // Review and Payment sales tables.
@@ -289,7 +287,7 @@ export default function NewSale() {
       <div className="space-y-5">
         <div className="glass border rounded-xl p-5">
           <div className="flex items-center gap-2 text-black">
-            <Check size={18} strokeWidth={1.5} />
+            <Check size={18} strokeWidth={1.5}  color="#16A34A" />
             <h2 className="text-base font-semibold">Sale recorded</h2>
           </div>
           <p className="mt-1 text-sm text-black">
@@ -312,7 +310,7 @@ export default function NewSale() {
         {low.length > 0 ? (
           <div className="glass border-2 border-primary rounded-xl p-5">
             <div className="flex items-center gap-2 text-black">
-              <AlertTriangle size={18} strokeWidth={1.5} />
+              <AlertTriangle size={18} strokeWidth={1.5}  color="#D97706" />
               <h3 className="text-sm font-semibold">Output: low-stock alert</h3>
             </div>
             <p className="mt-1 text-xs text-black">
@@ -398,7 +396,7 @@ export default function NewSale() {
             <Search
               size={16}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-black"
-            />
+             color="#2563EB" />
             <input
               autoFocus
               value={search}
@@ -413,14 +411,9 @@ export default function NewSale() {
               choosing a product syncs the category back. */}
           <div className="grid grid-cols-2 gap-2">
             <div className="min-w-0">
-              <label
-                htmlFor="sale-category-filter"
-                className="mb-1.5 block text-sm font-medium text-on-bg"
-              >
-                Category
-              </label>
               <select
                 id="sale-category-filter"
+                aria-label="Category"
                 value={categories.includes(categoryFilter) ? categoryFilter : ''}
                 onChange={(e) => handleCategoryChange(e.target.value)}
                 disabled={loadingProducts}
@@ -435,14 +428,9 @@ export default function NewSale() {
               </select>
             </div>
             <div className="min-w-0">
-              <label
-                htmlFor="sale-product-filter"
-                className="mb-1.5 block text-sm font-medium text-on-bg"
-              >
-                Product
-              </label>
               <select
                 id="sale-product-filter"
+                aria-label="Product"
                 value={
                   categoryProducts.some((p) => String(p.id) === productFilter)
                     ? productFilter
@@ -491,9 +479,7 @@ export default function NewSale() {
                         </>
                       ) : null;
                     })()
-                  : null}{' '}
-                in {groupedProducts.length}{' '}
-                {groupedProducts.length === 1 ? 'category' : 'categories'}.
+                  : null}.
               </p>
             )}
 
@@ -513,56 +499,49 @@ export default function NewSale() {
               }
             />
           ) : (
-            <div className="space-y-5">
-              {groupedProducts.map(([category, items]) => (
-                <section key={category}>
-                  <div className="mb-2 flex items-baseline justify-between">
-                    <h3 className="text-sm font-semibold text-on-bg">{category}</h3>
-                    <span className="text-xs text-on-bg opacity-80">
-                      {items.length} {items.length === 1 ? 'item' : 'items'}
-                    </span>
-                  </div>
-                  {/* Whole-product cards: tapping a card opens a modal to set
-                      the quantity and add it to the cart. */}
-                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-                    {items.map((p) => {
-                      const inCart = cartQty(p.id);
-                      const soldOut = p.stockQty <= 0;
-                      return (
-                        <button
-                          key={p.id}
-                          type="button"
-                          onClick={() => openProduct(p)}
-                          aria-label={`View ${p.name} details`}
-                          className="glass border rounded-lg p-2 text-left transition-colors hover:border-black"
-                        >
-                          <ProductImage
-                            src={p.imageUrl}
-                            alt={p.name}
-                            className={`aspect-[4/3] w-full ${soldOut ? 'opacity-50' : ''}`}
-                            iconSize={20}
-                          />
-                          <p className="mt-1.5 min-h-8 text-xs font-medium leading-tight text-black line-clamp-2">
-                            {p.name}
-                          </p>
-                          {p.productCode ? (
-                            <p className="text-[11px] leading-tight text-black">{p.productCode}</p>
-                          ) : null}
-                          <p className="mt-0.5 text-sm font-bold leading-tight text-black">{formatMoney(p.price)}</p>
-                          <p className="text-[11px] leading-tight text-black">
-                            {soldOut ? 'Out of stock' : `${p.stockQty} in stock`}
-                          </p>
-                          {inCart > 0 ? (
-                            <span className="mt-1.5 inline-block rounded-full bg-black px-1.5 py-0.5 text-[10px] font-medium text-white">
-                              In cart: {inCart}
-                            </span>
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-              ))}
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+              <h2 className="col-span-full text-sm font-semibold text-on-bg">
+                Product on Sale (Total of {products.length})
+              </h2>
+              {/* Whole-product cards in one flat list, not split into
+                  category sections and with no box background (fully
+                  transparent): tapping a card opens a modal to set the
+                  quantity and add it to the cart. */}
+              {filtered.map((p) => {
+                const inCart = cartQty(p.id);
+                const soldOut = p.stockQty <= 0;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => openProduct(p)}
+                    aria-label={`View ${p.name} details`}
+                    className="bg-transparent border border-transparent rounded-lg p-2 text-left transition-colors hover:border-black"
+                  >
+                    <ProductImage
+                      src={p.imageUrl}
+                      alt={p.name}
+                      className={`aspect-[4/3] w-full ${soldOut ? 'opacity-50' : ''}`}
+                      iconSize={20}
+                    />
+                    <p className="mt-1.5 min-h-8 text-xs font-medium leading-tight text-black line-clamp-2">
+                      {p.name}
+                    </p>
+                    {p.productCode ? (
+                      <p className="text-[11px] leading-tight text-black">{p.productCode}</p>
+                    ) : null}
+                    <p className="mt-0.5 text-sm font-bold leading-tight text-black">{formatMoney(p.price)}</p>
+                    <p className="text-[11px] leading-tight text-black">
+                      {soldOut ? 'Out of stock' : `${p.stockQty} in stock`}
+                    </p>
+                    {inCart > 0 ? (
+                      <span className="mt-1.5 inline-block rounded-full bg-black px-1.5 py-0.5 text-[10px] font-medium text-white">
+                        In cart: {inCart}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
             </div>
           )}
 
@@ -654,7 +633,7 @@ export default function NewSale() {
 
           <div className="flex gap-2">
             <Button variant="secondary" onClick={() => setStep('review')} disabled={busy}>
-              <X size={16} /> Back to Cart
+              <X size={16}  color="#475569" /> Back to Cart
             </Button>
             <Button
               className="flex-1"
@@ -722,7 +701,7 @@ export default function NewSale() {
       >
         {selected && added ? (
           <div className="space-y-2 py-2 text-center">
-            <Check size={32} strokeWidth={1.5} className="mx-auto text-black" />
+            <Check size={32} strokeWidth={1.5} className="mx-auto text-black"  color="#16A34A" />
             <p className="font-semibold text-black">Added to cart</p>
             <p className="text-sm text-black">
               {added.quantity} × {added.product.name} ·{' '}
@@ -770,7 +749,7 @@ export default function NewSale() {
                   aria-label="Decrease quantity"
                   className="inline-flex items-center justify-center rounded-lg border border-black p-2.5 text-black disabled:opacity-40 touch-target"
                 >
-                  <Minus size={16} strokeWidth={1.5} />
+                  <Minus size={16} strokeWidth={1.5}  color="#DC2626" />
                 </button>
                 <input
                   id="sale-qty"
@@ -790,7 +769,7 @@ export default function NewSale() {
                   aria-label="Increase quantity"
                   className="inline-flex items-center justify-center rounded-lg border border-black p-2.5 text-black disabled:opacity-40 touch-target"
                 >
-                  <SquarePlus size={16} strokeWidth={1.5} />
+                  <SquarePlus size={16} strokeWidth={1.5}  color="#16A34A" />
                 </button>
                 {selectedRemaining > 0 ? (
                   <span className="text-xs text-black">
@@ -909,7 +888,7 @@ function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
                               className="inline-flex items-center justify-center p-2 rounded-lg border border-black touch-target"
                               aria-label={`Decrease ${c.product.name}`}
                             >
-                              <Minus size={14} strokeWidth={1.5} />
+                              <Minus size={14} strokeWidth={1.5}  color="#DC2626" />
                             </button>
                             <span className="w-8 text-center font-medium">{c.quantity}</span>
                             <button
@@ -918,7 +897,7 @@ function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
                               className="inline-flex items-center justify-center p-2 rounded-lg border border-black disabled:opacity-40 touch-target"
                               aria-label={`Increase ${c.product.name}`}
                             >
-                              <SquarePlus size={14} strokeWidth={1.5} />
+                              <SquarePlus size={14} strokeWidth={1.5}  color="#16A34A" />
                             </button>
                           </div>
                         ) : (
@@ -935,7 +914,7 @@ function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
                             aria-label={`Remove ${c.product.name}`}
                             className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
                           >
-                            <Trash size={16} strokeWidth={1.5} />
+                            <Trash size={16} strokeWidth={1.5}  color="#DC2626" />
                           </button>
                         </td>
                       )}
@@ -974,8 +953,57 @@ function CartCountBadge({ count, invert = false }) {
 
 function CartBar({ cart, total, onReview }) {
   const itemCount = cart.reduce((sum, c) => sum + c.quantity, 0);
+  const { pathname } = useLocation();
+  const [visible, setVisible] = useState(true);
+  const [atBottom, setAtBottom] = useState(false);
+  const lastY = useRef(0);
+
+  // Same hide-on-scroll behaviour as the bottom tab bar (see BottomNav):
+  // scrolling down hides the bar straight away, scrolling back up (or
+  // nearing the top, or changing screen) brings it back. Decisions are
+  // made a few px from the last one so slow scrolls still toggle it. The
+  // exception is the end of the list: once the final product is reached
+  // the bar stays shown, stuck in its place at the end of the list. That
+  // stuck state latches with hysteresis — it engages within 24px of the
+  // bottom and only releases once scrolled 240px away — so scroll bounce
+  // at the end cannot make the bar flicker in and out.
+  useEffect(() => {
+    setVisible(true);
+    setAtBottom(false);
+    lastY.current = window.scrollY;
+  }, [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      const maxY = document.documentElement.scrollHeight - window.innerHeight;
+      const distanceToBottom = maxY - y;
+      setAtBottom((prev) =>
+        distanceToBottom <= 24 ? true : distanceToBottom > 240 ? false : prev,
+      );
+      if (y < 80) {
+        setVisible(true);
+        lastY.current = y;
+        return;
+      }
+      if (y - lastY.current > 6) {
+        setVisible(false);
+        lastY.current = y;
+      } else if (lastY.current - y > 6) {
+        setVisible(true);
+        lastY.current = y;
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
-    <div className="glass-strong sticky bottom-20 md:bottom-4 border rounded-xl p-3 flex items-center justify-between gap-3">
+    <div
+      className={`glass-strong sticky bottom-20 md:bottom-4 border rounded-xl p-3 flex items-center justify-between gap-3 ${
+        visible || atBottom ? '' : 'invisible pointer-events-none'
+      }`}
+    >
       <div className="text-sm">
         <span className="text-black">{itemCount} item(s) · </span>
         <span className="font-bold text-black">{formatMoney(total)}</span>

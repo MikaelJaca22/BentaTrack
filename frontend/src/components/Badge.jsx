@@ -27,9 +27,9 @@ export default function Badge({ status = 'default', children }) {
     <span
       className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-medium ${cls}`}
     >
-      {status === 'declined' ? <X size={12} strokeWidth={2.5} /> : null}
+      {status === 'declined' ? <X size={12} strokeWidth={2.5}  color="#475569" /> : null}
       {status === 'discrepancy' ? (
-        <AlertTriangle size={12} strokeWidth={2.5} />
+        <AlertTriangle size={12} strokeWidth={2.5}  color="#D97706" />
       ) : null}
       {children || labels[status] || status}
     </span>

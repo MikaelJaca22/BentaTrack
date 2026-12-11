@@ -78,7 +78,7 @@ export default function Sheet({
                     accessibilityLabel="Close"
                     className="items-center justify-center rounded-lg p-2 active:bg-white/40"
                   >
-                    <X size={18} color="#0A0A0A" />
+                    <X size={18} color="#475569"  />
                   </Pressable>
                 </View>
               ) : null}

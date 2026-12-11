@@ -5,6 +5,7 @@ import { Users, BarChart3, ChevronRight } from 'lucide-react-native';
 import TopHeader from '../../components/TopHeader.js';
 import GlassSurface from '../../components/GlassSurface.js';
 import ScreenScroll from '../../components/ScreenScroll.js';
+import { colorForIcon } from '../../utils/iconColors.js';
 
 // Owner "More" menu. It only lists destinations that are not already in the
 // tab bar or header: the user's name/role, notifications, and log out are
@@ -33,9 +34,9 @@ export default function MoreScreen() {
                 i > 0 ? 'border-t border-white/40' : ''
               }`}
             >
-              <it.icon size={18} color="#0A0A0A" />
+              <it.icon size={18} color={colorForIcon(it.icon, '#0A0A0A')} />
               <Text className="flex-1 text-sm font-medium text-ink">{it.label}</Text>
-              <ChevronRight size={18} color="#737373" />
+              <ChevronRight size={18} color="#475569"  />
             </Pressable>
           ))}
         </GlassSurface>

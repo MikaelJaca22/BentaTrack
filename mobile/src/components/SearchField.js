@@ -20,7 +20,7 @@ export default function SearchField({
       shadow={false}
       contentClassName="flex-row items-center px-3"
     >
-      <Search size={16} color="#525252" />
+      <Search size={16} color="#2563EB"  />
       <TextInput
         value={value}
         onChangeText={onChangeText}

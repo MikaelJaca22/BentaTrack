@@ -10,7 +10,7 @@ import {
   ArrowRight,
 } from 'lucide-react-native';
 import client from '../../api/client.js';
-import { formatMoney } from '../../config.js';
+import { formatMoney, formatDateShort, formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.js';
 import { SkeletonList } from '../../components/Skeleton.js';
 import TopHeader from '../../components/TopHeader.js';
@@ -118,7 +118,7 @@ export default function DashboardScreen() {
           const row = dailyByDay.get(day);
           dailySales.push({
             day,
-            label: day.slice(5),
+            label: formatDateShort(day),
             revenue: row?.revenue || 0,
             txns: row?.txns || 0,
           });
@@ -188,7 +188,7 @@ export default function DashboardScreen() {
 
   return (
     <View className="flex-1">
-      <TopHeader title="Dashboard" notificationsPopup showLogo />
+      <TopHeader title="Dashboard" notificationsPopup />
       <ScreenScroll>
         {loading ? (
           <SkeletonList rows={4} />
@@ -197,6 +197,8 @@ export default function DashboardScreen() {
             <View className="mb-5 flex-row flex-wrap" style={{ gap }}>
               <Stat
                 icon={ShoppingCart}
+                iconColor="#16A34A"
+                iconFill="#DCFCE7"
                 label="Today's Sales"
                 value={formatMoney(stats.todaySales)}
                 sub={`${stats.todayCount} transactions`}
@@ -204,6 +206,8 @@ export default function DashboardScreen() {
               />
               <Stat
                 icon={AlertTriangle}
+                iconColor="#D97706"
+                iconFill="#FEF3C7"
                 label="Low Stock"
                 value={String(stats.lowStock)}
                 sub="items to reorder"
@@ -211,6 +215,8 @@ export default function DashboardScreen() {
               />
               <Stat
                 icon={Truck}
+                iconColor="#7C3AED"
+                iconFill="#EDE9FE"
                 label="Pending Requests"
                 value={String(stats.pending)}
                 sub="restock in flight"
@@ -222,7 +228,7 @@ export default function DashboardScreen() {
                   className="justify-center p-4 active:opacity-70"
                 >
                   <View className="flex-row items-center gap-2">
-                    <Tag size={16} color="#525252" strokeWidth={1.5} />
+                    <Tag size={16} color="#2563EB" fill="#DBEAFE" strokeWidth={1.5}  />
                     <Text className="text-xs font-medium text-gray600">Quick Action</Text>
                   </View>
                   <Text className="mt-2 text-xl font-bold text-ink">New Sale</Text>
@@ -345,14 +351,14 @@ export default function DashboardScreen() {
                 className="flex-row items-center gap-1 active:opacity-70"
               >
                 <OnBgText className="text-xs font-medium">View reports</OnBgText>
-                <ArrowRight size={14} color="#0A0A0A" strokeWidth={1.5} />
+                <ArrowRight size={14} color="#475569" strokeWidth={1.5}  />
               </Pressable>
             </View>
 
             {receipts.length === 0 ? (
               <GlassSurface className="w-full" innerClassName="border-dashed">
                 <View className="items-center justify-center px-6 py-12">
-                  <ReceiptIcon size={30} color="#525252" />
+                  <ReceiptIcon size={30} color="#16A34A"  />
                   <Text className="mt-3 text-sm font-semibold text-ink">
                     No sales recorded yet
                   </Text>
@@ -386,7 +392,7 @@ export default function DashboardScreen() {
                         {r.receiptNo}
                       </Text>
                       <Text className="text-[11px] leading-tight text-gray600" numberOfLines={2}>
-                        {r.createdAt}
+                        {formatDateTime(r.createdAt)}
                       </Text>
                     </View>
                     <Text style={{ width: 80 }} className="text-right text-sm font-semibold text-ink">
@@ -406,13 +412,13 @@ export default function DashboardScreen() {
   );
 }
 
-function Stat({ icon: Icon, label, value, sub, width }) {
+function Stat({ icon: Icon, label, value, sub, width, iconColor, iconFill }) {
   const { isCompact } = useResponsive();
   return (
     <GlassSurface style={{ width }}>
       <View className="p-4">
         <View className="flex-row items-center gap-2">
-          <Icon size={16} color="#525252" strokeWidth={1.5} />
+          <Icon size={16} color={iconColor ?? '#525252'} fill={iconFill ?? 'none'} strokeWidth={1.5} />
           <Text
             className={`font-medium text-gray600 ${isCompact ? 'text-[11px]' : 'text-xs'}`}
             numberOfLines={isCompact ? 2 : 1}

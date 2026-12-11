@@ -9,7 +9,7 @@ import {
   Receipt as ReceiptIcon,
 } from 'lucide-react';
 import client from '../../api/client.js';
-import { formatMoney } from '../../config.js';
+import { formatMoney, formatDateShort, formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
@@ -89,7 +89,7 @@ export default function Dashboard() {
         const row = dailyByDay.get(day);
         dailySales.push({
           day,
-          label: day.slice(5),
+          label: formatDateShort(day),
           revenue: row?.revenue || 0,
           txns: row?.txns || 0,
         });
@@ -173,24 +173,32 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard
           icon={CreditCard}
+          iconColor="#16A34A"
+          iconFill="#DCFCE7"
           label="Today's Sales"
           value={formatMoney(stats.todaySales)}
           sub={`${stats.todayCount} transactions`}
         />
         <StatCard
           icon={AlertTriangle}
+          iconColor="#D97706"
+          iconFill="#FEF3C7"
           label="Low Stock"
           value={stats.lowStock}
           sub="items to reorder"
         />
         <StatCard
           icon={ArrowUpFromLine}
+          iconColor="#7C3AED"
+          iconFill="#EDE9FE"
           label="Pending Requests"
           value={stats.pending}
           sub="restock in flight"
         />
         <StatCard
           icon={Tag}
+          iconColor="#2563EB"
+          iconFill="#DBEAFE"
           label="Quick Action"
           value="New Sale"
           sub="record a cash sale"
@@ -310,7 +318,7 @@ export default function Dashboard() {
             to="/owner/reports"
             className="text-xs font-medium text-black hover:text-primary inline-flex items-center gap-1"
           >
-            View reports <ArrowRight size={14} strokeWidth={1.5} />
+            View reports <ArrowRight size={14} strokeWidth={1.5}  color="#475569" />
           </Link>
         </div>
 
@@ -350,7 +358,7 @@ export default function Dashboard() {
                           {r.receiptNo}
                         </Link>
                       </td>
-                      <td className="hidden px-4 py-3 text-xs text-black whitespace-nowrap md:table-cell">{r.createdAt}</td>
+                      <td className="hidden px-4 py-3 text-xs text-black whitespace-nowrap md:table-cell">{formatDateTime(r.createdAt)}</td>
                       <td className="px-4 py-3 text-right font-semibold text-black whitespace-nowrap">
                         {formatMoney(r.total)}
                       </td>
@@ -369,11 +377,11 @@ export default function Dashboard() {
   );
 }
 
-function StatCard({ icon: Icon, label, value, sub, to }) {
+function StatCard({ icon: Icon, label, value, sub, to, iconColor, iconFill }) {
   const inner = (
     <div className="glass border rounded-xl p-4 h-full hover:border-primary transition-colors">
       <div className="flex items-center gap-2 text-black">
-        <Icon size={16} />
+        <Icon size={16} color={iconColor} fill={iconFill ?? 'none'} />
         <span className="text-xs font-medium">{label}</span>
       </div>
       <p className="mt-2 text-xl font-bold text-black break-words">{value}</p>

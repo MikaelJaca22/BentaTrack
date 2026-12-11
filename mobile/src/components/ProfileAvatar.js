@@ -15,7 +15,7 @@ export default function ProfileAvatar({ user, size = 28 }) {
         style={{ width: size, height: size }}
         accessibilityLabel="Store owner"
       >
-        <Store size={Math.round(size * 0.54)} color="#FFFFFF" strokeWidth={1.5} />
+        <Store size={Math.round(size * 0.54)} color="#0F766E" strokeWidth={1.5}  />
       </View>
     );
   }
@@ -26,7 +26,7 @@ export default function ProfileAvatar({ user, size = 28 }) {
       style={{ width: size, height: size }}
       accessibilityLabel="Supplier"
     >
-      <UsersRound size={Math.round(size * 0.54)} color="#000000" strokeWidth={1.5} />
+      <UsersRound size={Math.round(size * 0.54)} color="#0F766E" strokeWidth={1.5}  />
     </View>
   );
 }

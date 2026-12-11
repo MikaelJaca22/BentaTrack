@@ -14,7 +14,7 @@ export default function ProductGallery({
 
       {images.length === 0 ? (
         <div className="glass border border-dashed rounded-xl py-10 px-6 text-center">
-          <Images size={30} strokeWidth={1.5} className="text-black mx-auto mb-3" />
+          <Images size={30} strokeWidth={1.5} className="text-black mx-auto mb-3"  color="#0F766E" />
           <p className="text-sm font-semibold text-black">No product images yet</p>
           <p className="mt-1 text-xs text-black max-w-sm mx-auto">{hint}</p>
         </div>

@@ -34,7 +34,7 @@ export default function ProductImage({
           className="w-full h-full object-contain"
         />
       ) : (
-        <ImageOff size={iconSize} className="text-black" aria-hidden="true" />
+        <ImageOff size={iconSize} className="text-black" aria-hidden="true"  color="#475569" />
       )}
     </div>
   );

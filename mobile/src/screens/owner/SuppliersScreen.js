@@ -123,7 +123,7 @@ export default function SuppliersScreen() {
                 @{s.username}
               </Text>
               <Text style={{ width: 92 }} className="text-[11px] leading-tight text-gray600" numberOfLines={2}>
-                {formatDateTime(s.linkedAt, { withSeconds: false })}
+                {formatDateTime(s.linkedAt)}
               </Text>
               <View style={{ width: 38 }} className="items-end">
                 <Pressable
@@ -132,7 +132,7 @@ export default function SuppliersScreen() {
                   accessibilityLabel={`Unlink ${s.name}`}
                   className="rounded-lg p-2 active:bg-white/40"
                 >
-                  <Trash2 size={16} color="#525252" />
+                  <Trash2 size={16} color="#DC2626"  />
                 </Pressable>
               </View>
             </View>

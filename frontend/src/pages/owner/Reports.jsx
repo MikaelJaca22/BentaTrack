@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { MonitorDown, Share, FileDown, PieChart, Box, ArrowUpFromLine, AlertTriangle } from 'lucide-react';
 import client, { extractError } from '../../api/client.js';
-import { formatMoney, SYSTEM_TITLE } from '../../config.js';
+import { formatMoney, formatDate, formatDateShort, formatDateTime, SYSTEM_TITLE } from '../../config.js';
 import { toXlsxBlob } from '../../utils/xlsx.js';
 import { useToast } from '../../components/Toast.jsx';
 import Button from '../../components/Button.jsx';
@@ -153,7 +153,7 @@ export default function Reports() {
           name: 'Daily Sales',
           rows: [
             ['Day', 'Transactions', 'Revenue'],
-            ...sales.daily.map((d) => [d.day, d.txns, formatMoney(d.revenue)]),
+            ...sales.daily.map((d) => [formatDate(d.day), d.txns, formatMoney(d.revenue)]),
           ],
         },
         {
@@ -163,7 +163,7 @@ export default function Reports() {
             ...sales.receipts.map((r) => [
               r.receiptNo,
               formatMoney(r.total),
-              r.createdAt,
+              formatDateTime(r.createdAt),
             ]),
           ],
         },
@@ -300,11 +300,6 @@ export default function Reports() {
             ))}
           </div>
         )}
-        {tab !== 'inventory' && (
-          <span className="text-xs text-on-bg">
-            {from} → {to}
-          </span>
-        )}
         {tab !== 'inventory' && preset === 'custom' && (
           <div className="flex gap-2 items-center">
             <input
@@ -397,12 +392,12 @@ function SalesReport({ sales, maxDaily }) {
           <>
             <div className="flex items-end gap-2 h-32 mb-3">
               {sales.daily.slice(-14).map((d) => (
-                <div key={d.day} className="flex-1 flex flex-col items-center gap-1" title={formatMoney(d.revenue)}>
+                <div key={d.day} className="flex-1 flex flex-col items-center gap-1" title={`${formatDate(d.day)}: ${formatMoney(d.revenue)}`}>
                   <div
                     className="w-full bg-gray800 rounded-t"
                     style={{ height: `${(d.revenue / maxDaily) * 100}%`, minHeight: 4 }}
                   />
-                  <span className="text-[9px] text-black">{d.day.slice(5)}</span>
+                  <span className="text-[9px] text-black">{formatDateShort(d.day)}</span>
                 </div>
               ))}
             </div>
@@ -418,7 +413,7 @@ function SalesReport({ sales, maxDaily }) {
                 <tbody className="divide-y divide-gray200">
                   {sales.daily.map((d) => (
                     <tr key={d.day} className="hover:bg-white/40">
-                      <td className="py-2 pr-3 text-black">{d.day}</td>
+                      <td className="py-2 pr-3 text-black">{formatDate(d.day)}</td>
                       <td className="py-2 pr-3 text-right text-black">{d.txns}</td>
                       <td className="py-2 text-right text-black">{formatMoney(d.revenue)}</td>
                     </tr>
@@ -466,7 +461,7 @@ function SalesReport({ sales, maxDaily }) {
                         {r.receiptNo}
                       </Link>
                     </td>
-                    <td className="hidden py-2 pr-3 text-xs text-black whitespace-nowrap sm:table-cell">{r.createdAt}</td>
+                    <td className="hidden py-2 pr-3 text-xs text-black whitespace-nowrap sm:table-cell">{formatDateTime(r.createdAt)}</td>
                     <td className="py-2 text-right text-black">{formatMoney(r.total)}</td>
                   </tr>
                 ))}
@@ -539,7 +534,7 @@ function InventoryReport({ inventory }) {
       </Card>
       <Card>
         <div className="flex items-center gap-2 text-black">
-          <AlertTriangle size={16} strokeWidth={1.5} />
+          <AlertTriangle size={16} strokeWidth={1.5}  color="#D97706" />
           <p className="text-sm font-semibold">Stock liquidation: {guidance.title}</p>
         </div>
         <p className="mt-1 text-sm text-black">{guidance.text}</p>

@@ -147,10 +147,10 @@ The 32 generated catalogue cutouts live in `backend/public/products/` and are se
 ### Optional: clearing activity data
 
 ```bash
-npm run clear-activity           # wipe restock history, restock notifications and sales receipts, and reset all product stock to 50
+npm run clear-activity           # wipe restock history, all notifications and sales receipts, and reset active product stock to 50
 ```
 
-It deletes restock requests, their line items and event log, restock-related notifications from both inboxes, and sales receipts (sales + line items), while keeping accounts, linked suppliers, and products. Before deleting, it resets every product's `stock_qty` to 50 (the seeded baseline), whatever sales, restocks or manual adjustments did to it. Use it before a demo when you want a fresh activity feed without reseeding.
+It deletes restock requests, their line items and event log, all notifications from both inboxes (restock updates and low-stock alerts), and sales receipts (sales + line items), while keeping accounts, linked suppliers, and products. Before deleting, it resets every active product's `stock_qty` to 50 (the seeded baseline), whatever sales, restocks or manual adjustments did to it; archived products are left untouched with their preserved stock. Use it before a demo when you want a fresh activity feed without reseeding.
 
 To get back to a truly empty database, stop the backend and delete `backend/data/`.
 
@@ -251,7 +251,7 @@ Run the backend, then exercise the flow on web and mobile. The flows are expecte
 
 **Sales flow (owner)**
 4. Products tab → stock is a table (Product / Category / Price / Cost / Stock / Reorder / Stock value / Status) with filter options (All / Low stock / Out of stock / Inactive counts) and sort options (name, stock low/high, category, stock value); the Inventory report shows the same stock columns. Add 2 products (one with no code; one with code). Stock adjustment +/- works (a reason is required). Duplicate product code for the same owner → rejected.
-5. New Sale → products are shown as whole-product cards (image, name, code, price, stock, in-cart count) grouped by category; search by product name, code, or category name (no scanning exists anywhere — the result line and the category headings show which category each match belongs to) and/or filter with the linked Category → Product dropdowns (choosing a category repopulates the Product dropdown with that category's items; choosing a product syncs the category) → tap a card → quantity modal/sheet → set quantity (beyond available stock → blocked) → Add to Cart → Review Cart from the modal or cart bar. Review Cart and Payment show the sale as per-category tables with subtotals. Checkout → enter tendered cash below total → change due shows "Insufficient" and Confirm Sale stays disabled; enter exact change → allowed.
+5. New Sale → products are shown as whole-product cards (image, name, code, price, stock, in-cart count) in one flat list rather than separate category sections; search by product name, code, or category name (no scanning exists anywhere) and/or filter with the linked Category → Product dropdowns (choosing a category repopulates the Product dropdown with that category's items; choosing a product syncs the category) → tap a card → quantity modal/sheet → set quantity (beyond available stock → blocked) → Add to Cart → Review Cart from the modal or cart bar. Review Cart and Payment show the sale as per-category tables with subtotals. Checkout → enter tendered cash below total → change due shows "Insufficient" and Confirm Sale stays disabled; enter exact change → allowed.
 6. Confirm sale → receipt appears numbered `BT-<today>-0001`, second sale that day is `-0002`. Product stock decreased. Print / Save-as-PDF / Share all work (web: print dialog; mobile: expo-print PDF + share sheet).
 7. Sell a product down to/below its reorder level → a low-stock notification is created (bell badge updates), and the sale result screen offers a "Create Restock Request" shortcut.
 

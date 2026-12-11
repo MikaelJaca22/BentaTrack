@@ -41,7 +41,7 @@ const empty = { productCode: '', name: '', category: '', unit: 'pc', price: '', 
 export default function ProductsScreen() {
   const toast = useToast();
   const isFocused = useIsFocused();
-  const { width, isTablet } = useResponsive();
+  const { width } = useResponsive();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -245,15 +245,15 @@ export default function ProductsScreen() {
     <View className="flex-1">
       <TopHeader title="Products" notificationsPopup />
       <ScreenScroll>
-        <View className={isTablet ? 'mb-4 flex-row items-center gap-3' : 'mb-4 gap-3'}>
+        <View className="mb-4 flex-row items-center gap-3">
           <SearchField
             value={search}
             onChangeText={setSearch}
             placeholder="Search products"
-            className={isTablet ? 'flex-1' : ''}
+            className="flex-1"
           />
-          <Button icon={Plus} onPress={openNew} className={isTablet ? '' : 'w-full'}>
-            Add Product
+          <Button icon={Plus} onPress={openNew} style={{ flexShrink: 0 }}>
+            Add New Product
           </Button>
         </View>
 
@@ -303,7 +303,7 @@ export default function ProductsScreen() {
                 accessibilityLabel="Change sort order"
                 className="flex-row items-center gap-1 rounded-xl border border-transparent bg-white px-3 py-1.5"
               >
-                <ArrowUpDown size={12} color="#525252" />
+                <ArrowUpDown size={12} color="#475569"  />
                 <Text className="text-xs font-medium text-gray600">
                   Sort: {SORT_OPTIONS.find((o) => o.id === sortMode)?.label}
                 </Text>
@@ -407,7 +407,7 @@ export default function ProductsScreen() {
                           hitSlop={4}
                           className="rounded-lg p-2.5 active:bg-white/50"
                         >
-                          <SlidersHorizontal size={16} color="#525252" />
+                          <SlidersHorizontal size={16} color="#0F766E"  />
                         </Pressable>
                       ) : (
                         <Pressable
@@ -417,7 +417,7 @@ export default function ProductsScreen() {
                           hitSlop={4}
                           className="rounded-lg p-2.5 active:bg-white/50"
                         >
-                          <RotateCcw size={16} color="#525252" />
+                          <RotateCcw size={16} color="#16A34A"  />
                         </Pressable>
                       )}
                       <Pressable
@@ -427,7 +427,7 @@ export default function ProductsScreen() {
                         hitSlop={4}
                         className="rounded-lg p-2.5 active:bg-white/50"
                       >
-                        <Pencil size={16} color="#525252" />
+                        <Pencil size={16} color="#2563EB"  />
                       </Pressable>
                       {p.isActive ? (
                         <Pressable
@@ -437,7 +437,7 @@ export default function ProductsScreen() {
                           hitSlop={4}
                           className="rounded-lg p-2.5 active:bg-white/50"
                         >
-                          <Trash2 size={16} color="#525252" />
+                          <Trash2 size={16} color="#DC2626"  />
                         </Pressable>
                       ) : null}
                     </View>

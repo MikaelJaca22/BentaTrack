@@ -48,8 +48,8 @@ function OwnerTabsInner() {
         name="Home"
         component={DashboardScreen}
         options={{
-          tabBarIcon: ({ color }) => (
-            <LayoutDashboard size={iconSize} color={color} strokeWidth={1.5} />
+          tabBarIcon: () => (
+            <LayoutDashboard size={iconSize} color="#0F766E" strokeWidth={1.5} />
           ),
         }}
       />
@@ -57,8 +57,8 @@ function OwnerTabsInner() {
         name="Sale"
         component={NewSaleScreen}
         options={{
-          tabBarIcon: ({ color }) => (
-            <ShoppingCart size={iconSize} color={color} strokeWidth={1.5} />
+          tabBarIcon: () => (
+            <ShoppingCart size={iconSize} color="#16A34A" strokeWidth={1.5} />
           ),
         }}
       />
@@ -66,8 +66,8 @@ function OwnerTabsInner() {
         name="Stock"
         component={ProductsScreen}
         options={{
-          tabBarIcon: ({ color }) => (
-            <Package size={iconSize} color={color} strokeWidth={1.5} />
+          tabBarIcon: () => (
+            <Package size={iconSize} color="#0F766E" strokeWidth={1.5} />
           ),
         }}
       />
@@ -75,8 +75,8 @@ function OwnerTabsInner() {
         name="Restock"
         component={RestockScreen}
         options={{
-          tabBarIcon: ({ color }) => (
-            <Truck size={iconSize} color={color} strokeWidth={1.5} />
+          tabBarIcon: () => (
+            <Truck size={iconSize} color="#7C3AED" strokeWidth={1.5} />
           ),
         }}
       />
@@ -84,8 +84,8 @@ function OwnerTabsInner() {
         name="More"
         component={MoreScreen}
         options={{
-          tabBarIcon: ({ color }) => (
-            <MoreHorizontal size={iconSize} color={color} strokeWidth={1.5} />
+          tabBarIcon: () => (
+            <MoreHorizontal size={iconSize} color="#475569" strokeWidth={1.5} />
           ),
         }}
       />
@@ -108,7 +108,21 @@ export default function OwnerNavigator() {
     <ScreenBackground>
       <Stack.Navigator screenOptions={stackScreenOptions({ width })}>
         <Stack.Screen name="Tabs" component={OwnerTabs} options={{ headerShown: false }} />
-        <Stack.Screen name="Receipt" component={ReceiptScreen} options={{ title: 'Receipt' }} />
+        <Stack.Screen
+          name="Receipt"
+          component={ReceiptScreen}
+          options={{
+            title: 'Receipt',
+            headerTitleStyle: {
+              fontWeight: '600',
+              color: '#0A0A0A',
+              fontSize: width >= 600 ? 18 : 16,
+              textShadowColor: 'rgba(107, 114, 128, 0.55)',
+              textShadowOffset: { width: 2, height: 2 },
+              textShadowRadius: 4,
+            },
+          }}
+        />
         <Stack.Screen
           name="RestockDetail"
           component={RestockDetailScreen}

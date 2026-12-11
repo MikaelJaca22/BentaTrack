@@ -13,7 +13,7 @@ export default function ProfileAvatar({ user }) {
         title={label}
         aria-label={label}
       >
-        <Store size={15} strokeWidth={1.5} className="text-white" />
+        <Store size={15} strokeWidth={1.5} className="text-white"  color="#0F766E" />
       </span>
     );
   }
@@ -23,7 +23,7 @@ export default function ProfileAvatar({ user }) {
       title={label}
       aria-label={label}
     >
-      <UsersRound size={15} strokeWidth={1.5} className="text-black" />
+      <UsersRound size={15} strokeWidth={1.5} className="text-black"  color="#0F766E" />
     </span>
   );
 }

@@ -38,7 +38,7 @@ export default function ProductGallery({
       {images.length === 0 ? (
         <GlassSurface className="w-full" innerClassName="border-dashed">
           <View className="items-center justify-center px-6 py-10">
-            <Images size={30} color="#525252" />
+            <Images size={30} color="#0F766E"  />
             <Text className="mt-3 text-sm font-semibold text-ink">No product images yet</Text>
             <Text className="mt-1 text-center text-xs text-gray600">{hint}</Text>
           </View>

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { colorForIcon } from '../utils/iconColors.js';
 
 const BACKGROUND = require('../../assets/storefront-bg.png');
 const LOGO = require('../../assets/logo.png');
@@ -20,10 +21,10 @@ const SOURCE_HEIGHT = 1086;
 // storefront-bg.png crop showing only the left-hand storefront — the
 // "CHE-CHE VARIETY STORE / VEGETABLE DEALER" sign — and excluding the
 // neighbouring "LA & CHE-CHE…" sign on the right of the artwork. It uses
-// the same fractional crop as the previous login-bg.png (left 16/1446,
-// width 600/1446), scaled to this artwork's dimensions.
+// a slightly tighter crop than the previous login-bg.png fractional crop
+// (left 16/1446, width 600/1446), scaled to this artwork's dimensions.
 const CROP_LEFT = 16;
-const CROP_WIDTH = 601;
+const CROP_WIDTH = 560;
 // Where the crop sits vertically inside the artwork when the rendered
 // image is taller than the panel (0 = top of the artwork). The wide
 // (side-by-side) layout shifts the image up a little more so the
@@ -31,6 +32,11 @@ const CROP_WIDTH = 601;
 // banner keeps the sign centred in its shallower strip.
 const CROP_FOCAL_Y = 0.18;
 const CROP_FOCAL_Y_WIDE = 0.35;
+// The panel image is blurred (it was previously shown semi-transparent).
+const IMAGE_BLUR_RADIUS = 4;
+// Overscan so the blur does not reveal the image's transparent edges
+// against the panel background.
+const IMAGE_OVERSCAN = 1.06;
 // At/above this width the auth screens use the reference's landscape
 // split layout (storefront left, gradient form panel right). Below it —
 // phones in portrait — the panels stack with the storefront as a banner.
@@ -40,16 +46,16 @@ const BANNER_HEIGHT = 232;
 
 /**
  * Storefront panel using `assets/storefront-bg.png`. The image is scaled
- * so ~600px of its width (from CROP_LEFT) fills the panel — tighter than
+ * so ~560px of its width (from CROP_LEFT) fills the panel — tighter than
  * a centre cover crop, which would pull in the "LA & …" sign — while
  * still covering the panel height on tall screens. It is shown
- * semi-transparent (50% opacity) so the panel background mutes its colours.
+ * blurred at full opacity instead of semi-transparent, and overscanned
+ * slightly so the blur doesn't leak the panel background in at the edges.
  */
 function AuthImagePanel({ panelWidth, panelHeight, focalY = CROP_FOCAL_Y }) {
-  const scale = Math.max(
-    panelWidth / CROP_WIDTH,
-    panelHeight / SOURCE_HEIGHT,
-  );
+  const scale =
+    Math.max(panelWidth / CROP_WIDTH, panelHeight / SOURCE_HEIGHT) *
+    IMAGE_OVERSCAN;
   const renderedWidth = SOURCE_WIDTH * scale;
   const renderedHeight = SOURCE_HEIGHT * scale;
   const renderedLeft = -CROP_LEFT * scale;
@@ -67,6 +73,7 @@ function AuthImagePanel({ panelWidth, panelHeight, focalY = CROP_FOCAL_Y }) {
       <Image
         source={BACKGROUND}
         resizeMode="cover"
+        blurRadius={IMAGE_BLUR_RADIUS}
         accessibilityIgnoresInvertColors
         style={{
           position: 'absolute',
@@ -74,7 +81,6 @@ function AuthImagePanel({ panelWidth, panelHeight, focalY = CROP_FOCAL_Y }) {
           height: renderedHeight,
           left: renderedLeft,
           top: renderedTop,
-          opacity: 0.5,
         }}
       />
     </View>
@@ -122,16 +128,17 @@ export default function AuthLayout({ children }) {
   const panelHeight = isWide ? height : bannerHeight;
 
   return (
-    <View
-      className="flex-1 bg-white"
-      style={{ flexDirection: isWide ? 'row' : 'column' }}
-    >
-      <AuthImagePanel
-        panelWidth={panelWidth}
-        panelHeight={panelHeight}
-        focalY={isWide ? CROP_FOCAL_Y_WIDE : CROP_FOCAL_Y}
-      />
-      <View className="min-w-0 flex-1">
+    <View className="flex-1 bg-white">
+      <View
+        className="flex-1"
+        style={{ flexDirection: isWide ? 'row' : 'column' }}
+      >
+        <AuthImagePanel
+          panelWidth={panelWidth}
+          panelHeight={panelHeight}
+          focalY={isWide ? CROP_FOCAL_Y_WIDE : CROP_FOCAL_Y}
+        />
+        <View className="min-w-0 flex-1">
         <AuthGradientBackground />
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -163,6 +170,7 @@ export default function AuthLayout({ children }) {
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
+        </View>
       </View>
     </View>
   );
@@ -210,7 +218,7 @@ export function AuthSecondaryButton({
       className="flex-row items-center justify-center gap-2 rounded-full border-2 border-black bg-white px-5"
       style={{ minHeight: 46, opacity: disabled ? 0.5 : 1 }}
     >
-      {Icon ? <Icon size={18} color="#000000" strokeWidth={2} /> : null}
+      {Icon ? <Icon size={18} color={colorForIcon(Icon, '#000000')} strokeWidth={2} /> : null}
       <Text className="text-sm font-semibold text-black">{children}</Text>
     </Pressable>
   );

@@ -157,7 +157,7 @@ export default function RestockDetail() {
           className="p-2 rounded-lg hover:bg-gray100 touch-target"
           aria-label="Back"
         >
-          <ArrowLeft size={18} strokeWidth={1.5} />
+          <ArrowLeft size={18} strokeWidth={1.5}  color="#475569" />
         </button>
         <h2 className="text-base font-semibold text-black">Request #{data.id}</h2>
         <Badge status={data.status} />

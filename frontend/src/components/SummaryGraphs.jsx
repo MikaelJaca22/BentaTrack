@@ -20,7 +20,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { formatMoney } from '../config.js';
+import { formatMoney, formatDate } from '../config.js';
 
 const SEGMENT_COLORS = ['#000000', '#262626', '#525252', '#737373', '#A3A3A3', '#D4D4D4'];
 const TICK = { fontSize: 11, fill: '#525252' };
@@ -216,7 +216,7 @@ export function SummaryTrendChart({ data }) {
           <Tooltip
             contentStyle={TOOLTIP_STYLE}
             formatter={(value) => [formatMoney(value), 'Revenue']}
-            labelFormatter={(label, payload) => payload?.[0]?.payload?.day || label}
+            labelFormatter={(label, payload) => formatDate(payload?.[0]?.payload?.day || label)}
           />
           <Area
             type="monotone"

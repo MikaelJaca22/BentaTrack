@@ -37,8 +37,8 @@ function SupplierTabsInner() {
         name="Home"
         component={SupplierDashboardScreen}
         options={{
-          tabBarIcon: ({ color }) => (
-            <LayoutDashboard size={iconSize} color={color} strokeWidth={1.5} />
+          tabBarIcon: () => (
+            <LayoutDashboard size={iconSize} color="#0F766E" strokeWidth={1.5} />
           ),
         }}
       />
@@ -46,8 +46,8 @@ function SupplierTabsInner() {
         name="Requests"
         component={RequestsScreen}
         options={{
-          tabBarIcon: ({ color }) => (
-            <Inbox size={iconSize} color={color} strokeWidth={1.5} />
+          tabBarIcon: () => (
+            <Inbox size={iconSize} color="#2563EB" strokeWidth={1.5} />
           ),
         }}
       />
@@ -55,8 +55,8 @@ function SupplierTabsInner() {
         name="History"
         component={HistoryScreen}
         options={{
-          tabBarIcon: ({ color }) => (
-            <History size={iconSize} color={color} strokeWidth={1.5} />
+          tabBarIcon: () => (
+            <History size={iconSize} color="#475569" strokeWidth={1.5} />
           ),
         }}
       />

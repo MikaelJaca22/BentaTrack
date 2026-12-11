@@ -278,7 +278,7 @@ function CreateRequestModal({ open, onClose, onCreated, preselect }) {
                               className="p-2 rounded-lg border border-gray300 touch-target"
                               aria-label={`Decrease ${l.name}`}
                             >
-                              <Minus size={14} strokeWidth={1.5} />
+                              <Minus size={14} strokeWidth={1.5}  color="#DC2626" />
                             </button>
                             <input
                               type="number"
@@ -293,7 +293,7 @@ function CreateRequestModal({ open, onClose, onCreated, preselect }) {
                               className="p-2 rounded-lg border border-gray300 touch-target"
                               aria-label={`Increase ${l.name}`}
                             >
-                              <SquarePlus size={14} strokeWidth={1.5} />
+                              <SquarePlus size={14} strokeWidth={1.5}  color="#16A34A" />
                             </button>
                           </div>
                         </td>
@@ -303,7 +303,7 @@ function CreateRequestModal({ open, onClose, onCreated, preselect }) {
                             className="p-2 rounded-lg hover:bg-gray100 text-black touch-target"
                             aria-label={`Remove ${l.name}`}
                           >
-                            <X size={16} strokeWidth={1.5} />
+                            <X size={16} strokeWidth={1.5}  color="#475569" />
                           </button>
                         </td>
                       </tr>
@@ -341,7 +341,7 @@ function ProductPicker({ products, lines, onAdd }) {
     <div>
       <label className="block mb-1.5 text-sm font-medium text-black">Add products</label>
       <div className="relative">
-        <Search size={16} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-black" />
+        <Search size={16} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-black"  color="#2563EB" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}

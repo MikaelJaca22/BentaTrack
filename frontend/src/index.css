@@ -7,13 +7,13 @@
 }
 
 /* ---- Surfaces (formerly glass) ---- */
-/* The glass effect is removed system-wide: every .glass* surface is a flat
-   solid white background with no translucency, backdrop blur, shadow or
-   inset highlight — just a plain filled surface over the washed store
-   backdrop. The class names are kept so existing markup needs no changes;
-   explicit border-*-color utilities on a surface still win over the
-   default border below. (Product panels/cards deliberately do not use
-   these classes, so they stay transparent.) */
+/* No glass effect system-wide: every .glass* surface is a plain solid white
+   background with no translucency, backdrop blur, shadow or inset
+   highlight — just a plain filled surface over the washed store backdrop.
+   The class names are kept so existing markup needs no changes; explicit
+   border-*-color utilities on a surface still win over the default border
+   below. (Product panels/cards deliberately do not use these classes, so
+   they stay transparent.) */
 :root {
   --glass-bg: #ffffff;
   --glass-bg-strong: #ffffff;
@@ -37,17 +37,32 @@
   box-shadow: none;
 }
 
-/* Shared store-photo backdrop for the auth screens and both dashboards. A
-   75% white wash over the photo leaves it only faintly visible behind the
-   solid surfaces, instead of competing with them. */
+/* Shared store-photo backdrop for both dashboards. The photo is blurred
+   (4px, the same as the login page's left panel in AuthLayout) and overscanned
+   by 8px so the blur doesn't leak transparent edges, with a 75% white wash
+   over it leaving it only faintly visible behind the solid surfaces instead
+   of competing with them. The blur lives on a ::before layer so the content
+   itself stays sharp. */
 .screen-bg {
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+  overflow-x: clip;
   background-color: #f5f5f5;
+}
+
+.screen-bg::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  z-index: -1;
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)),
     url('/login-bg.png');
   background-size: cover;
   background-position: center bottom;
   background-repeat: no-repeat;
+  filter: blur(4px);
 }
 
 /* Labels that sit directly on the backdrop (for example the category
@@ -135,9 +150,23 @@ body {
   .print-area {
     position: absolute;
     left: 0;
+    right: 0;
     top: 0;
     width: 100%;
+    margin: 0 auto;
     color: black;
+  }
+  /* Receipts only (Reports print areas stay at the top so multi-page
+     reports paginate normally): center vertically on the page too. */
+  .print-area.print-center {
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+  }
+  /* Real-receipt look: no ruled lines under every table row in print. */
+  .print-area.print-center table th,
+  .print-area.print-center table td {
+    border-bottom: none;
   }
   @page {
     size: A4;

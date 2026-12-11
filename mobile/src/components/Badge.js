@@ -1,6 +1,7 @@
 import { View, Text } from 'react-native';
 import { X, AlertTriangle } from 'lucide-react-native';
 import { GLASS } from '../theme.js';
+import { colorForIcon } from '../utils/iconColors.js';
 
 // Monochrome glass badges matching the web app: a translucent white field with
 // a black / grey outline, never a solid fill.
@@ -37,7 +38,7 @@ export default function Badge({ status = 'pending', children }) {
         borderWidth: s.width,
       }}
     >
-      {Icon ? <Icon size={12} color={s.fg} strokeWidth={2.2} /> : null}
+      {Icon ? <Icon size={12} color={colorForIcon(Icon, s.fg)} strokeWidth={2.2} /> : null}
       <Text className={`text-xs font-medium ${s.text}`}>
         {children || labels[status] || status}
       </Text>

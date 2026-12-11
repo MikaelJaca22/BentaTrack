@@ -257,8 +257,8 @@ export default function Products() {
   return (
     <div className="space-y-4 stock-page">
       <div className="flex gap-2">
-        <div className="relative flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-black" />
+        <div className="relative min-w-0 flex-1">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-black"  color="#2563EB" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -266,8 +266,8 @@ export default function Products() {
             className="glass-field w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm placeholder:text-black placeholder:opacity-100 focus:outline-none focus:ring-2 focus:ring-black"
           />
         </div>
-        <Button icon={SquarePlus} onClick={openNew}>
-          Add
+        <Button icon={SquarePlus} onClick={openNew} className="shrink-0 whitespace-nowrap">
+          Add New Product
         </Button>
       </div>
 
@@ -371,7 +371,7 @@ export default function Products() {
                                 <p className="font-medium text-black break-words">{p.name}</p>
                                 {p.isLow && p.isActive ? (
                                   <Badge status="low">
-                                    <AlertTriangle size={12} strokeWidth={1.5} /> Low
+                                    <AlertTriangle size={12} strokeWidth={1.5}  color="#D97706" /> Low
                                   </Badge>
                                 ) : null}
                                 {!p.isActive ? <Badge status="declined">Archived</Badge> : null}
@@ -416,7 +416,7 @@ export default function Products() {
                                 aria-label={`Adjust stock for ${p.name}`}
                                 className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
                               >
-                                <SlidersHorizontal size={16} strokeWidth={1.5} />
+                                <SlidersHorizontal size={16} strokeWidth={1.5}  color="#0F766E" />
                               </button>
                             ) : (
                               <button
@@ -425,7 +425,7 @@ export default function Products() {
                                 title="Restore from archive"
                                 className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
                               >
-                                <ArchiveRestore size={16} strokeWidth={1.5} />
+                                <ArchiveRestore size={16} strokeWidth={1.5}  color="#16A34A" />
                               </button>
                             )}
                             <button
@@ -433,7 +433,7 @@ export default function Products() {
                               aria-label={`Edit ${p.name}`}
                               className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
                             >
-                              <SquarePen size={16} strokeWidth={1.5} />
+                              <SquarePen size={16} strokeWidth={1.5}  color="#2563EB" />
                             </button>
                             {p.isActive ? (
                               <button
@@ -442,7 +442,7 @@ export default function Products() {
                                 title="Move to archive"
                                 className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
                               >
-                                <Trash size={16} strokeWidth={1.5} />
+                                <Trash size={16} strokeWidth={1.5}  color="#DC2626" />
                               </button>
                             ) : null}
                           </div>

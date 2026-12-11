@@ -7,6 +7,8 @@ import client, { extractError } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.js';
 import { useToast } from './Toast.js';
 import { SkeletonList } from './Skeleton.js';
+import { colorForIcon } from '../utils/iconColors.js';
+import { formatDateTime } from '../config.js';
 
 const TYPE_ICON = {
   low_stock: Package,
@@ -141,7 +143,7 @@ export default function NotificationsPopup({ visible, onClose }) {
               hitSlop={6}
               className="rounded-lg p-2 active:bg-white/50"
             >
-              <X size={18} color="#0A0A0A" strokeWidth={1.5} />
+              <X size={18} color="#475569" strokeWidth={1.5}  />
             </Pressable>
           </View>
 
@@ -149,7 +151,7 @@ export default function NotificationsPopup({ visible, onClose }) {
             <SkeletonList rows={3} />
           ) : items.length === 0 ? (
             <View className="items-center justify-center px-6 py-10">
-              <Bell size={28} color="#525252" strokeWidth={1.5} />
+              <Bell size={28} color="#7C3AED" strokeWidth={1.5}  />
               <Text className="mt-3 text-sm font-semibold text-ink">No notifications</Text>
               <Text className="mt-1 text-center text-xs text-gray600">
                 Low-stock alerts and restock updates will appear here.
@@ -165,7 +167,7 @@ export default function NotificationsPopup({ visible, onClose }) {
                     className="flex-row items-center gap-1.5 rounded-lg px-2.5 py-1.5 active:opacity-70"
                     style={{ borderWidth: 1, borderColor: '#000000' }}
                   >
-                    <CheckCheck size={13} color="#0A0A0A" strokeWidth={1.5} />
+                    <CheckCheck size={13} color="#16A34A" strokeWidth={1.5}  />
                     <Text className="text-xs font-medium text-ink">Mark all read</Text>
                   </Pressable>
                 ) : null}
@@ -175,7 +177,7 @@ export default function NotificationsPopup({ visible, onClose }) {
                   className="flex-row items-center gap-1.5 rounded-lg px-2.5 py-1.5 active:opacity-70"
                   style={{ borderWidth: 1, borderColor: '#000000' }}
                 >
-                  <Trash2 size={13} color="#0A0A0A" strokeWidth={1.5} />
+                  <Trash2 size={13} color="#DC2626" strokeWidth={1.5}  />
                   <Text className="text-xs font-medium text-ink">Clear</Text>
                 </Pressable>
               </View>
@@ -194,7 +196,7 @@ export default function NotificationsPopup({ visible, onClose }) {
                         i > 0 ? 'border-t border-gray200' : ''
                       } ${n.isRead ? 'opacity-60' : 'active:bg-gray100'}`}
                     >
-                      <Icon size={18} color="#525252" style={{ marginTop: 2 }} />
+                      <Icon size={18} color={colorForIcon(Icon, '#525252')} style={{ marginTop: 2 }} />
                       <View className="min-w-0 flex-1 pr-1">
                         <View className="flex-row items-center gap-2">
                           <Text className="text-sm font-medium text-ink" numberOfLines={1}>
@@ -205,7 +207,7 @@ export default function NotificationsPopup({ visible, onClose }) {
                         <Text className="mt-0.5 text-xs text-gray600" numberOfLines={2}>
                           {n.body}
                         </Text>
-                        <Text className="mt-1 text-[11px] text-gray600">{n.createdAt}</Text>
+                        <Text className="mt-1 text-[11px] text-gray600">{formatDateTime(n.createdAt)}</Text>
                       </View>
                       <Text className="text-[11px] font-medium text-ink">
                         {n.isRead ? 'Read' : 'Unread'}

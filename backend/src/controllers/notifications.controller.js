@@ -1,6 +1,7 @@
 import db from '../db/connection.js';
 import { parseBool, parsePagination } from '../utils/query.js';
 import { raiseLowStockAlerts } from '../utils/stockAlerts.js';
+import { toIsoUtc } from '../utils/datetime.js';
 
 function mapRow(n) {
   return {
@@ -11,7 +12,7 @@ function mapRow(n) {
     referenceType: n.reference_type,
     referenceId: n.reference_id,
     isRead: !!n.is_read,
-    createdAt: n.created_at,
+    createdAt: toIsoUtc(n.created_at),
   };
 }
 

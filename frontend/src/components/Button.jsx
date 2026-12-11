@@ -1,3 +1,5 @@
+import { colorForIcon } from '../utils/iconColors.js';
+
 export default function Button({
   variant = 'primary',
   icon: Icon,
@@ -20,7 +22,7 @@ export default function Button({
       disabled={disabled}
       {...props}
     >
-      {Icon ? <Icon size={16} strokeWidth={1.5} /> : null}
+      {Icon ? <Icon size={16} strokeWidth={1.5} color={colorForIcon(Icon)} /> : null}
       {children}
     </button>
   );

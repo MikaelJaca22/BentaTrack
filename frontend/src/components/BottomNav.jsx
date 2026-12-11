@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { colorForIcon } from '../utils/iconColors.js';
 
 // Bottom navigation bar, shown on every screen size and on every route. It
 // appears and disappears as needed: scrolling down slides it away so content
 // gets the room, scrolling back up (or changing screen) brings it back. The
-// bar itself is a flat solid surface (see .glass-nav in index.css).
+// bar itself is a plain solid-white surface (see .glass-nav in index.css).
 export default function BottomNav({ items }) {
   const { pathname } = useLocation();
   const [visible, setVisible] = useState(true);
@@ -58,7 +59,7 @@ export default function BottomNav({ items }) {
           }
         >
           <div className="relative">
-            <it.icon size={20} strokeWidth={1.5} />
+            <it.icon size={20} strokeWidth={1.5} color={colorForIcon(it.icon)} />
             {it.badge ? (
               <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-white text-black text-[9px] flex items-center justify-center">
                 {it.badge > 9 ? '9+' : it.badge}

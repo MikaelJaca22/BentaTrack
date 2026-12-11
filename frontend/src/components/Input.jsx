@@ -1,4 +1,5 @@
 import { AlertCircle } from 'lucide-react';
+import { colorForIcon } from '../utils/iconColors.js';
 
 /**
  * Default rendering keeps the app-wide glass field used on every other
@@ -37,7 +38,7 @@ export default function Input({
         {Icon ? (
           <>
             <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-black">
-              <Icon size={compact ? 16 : 18} strokeWidth={2} />
+              <Icon size={compact ? 16 : 18} strokeWidth={2} color={colorForIcon(Icon)} />
             </span>
             <span
               aria-hidden="true"
@@ -72,7 +73,7 @@ export default function Input({
       </div>
       {error ? (
         <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-black">
-          <AlertCircle size={14} strokeWidth={1.5} />
+          <AlertCircle size={14} strokeWidth={1.5}  color="#D97706" />
           {error}
         </p>
       ) : null}

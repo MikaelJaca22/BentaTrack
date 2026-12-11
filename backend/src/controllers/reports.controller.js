@@ -1,6 +1,7 @@
 import db from '../db/connection.js';
 import { parseDate } from '../utils/query.js';
 import { toMajor } from '../utils/money.js';
+import { toIsoUtc } from '../utils/datetime.js';
 
 // Cap on the receipts list embedded in the sales report. The summary totals
 // above it are computed over the full date range regardless; only this
@@ -116,7 +117,7 @@ export function sales(req, res, next) {
         id: r.id,
         receiptNo: r.receipt_no,
         total: toMajor(r.total),
-        createdAt: r.created_at,
+        createdAt: toIsoUtc(r.created_at),
       }));
 
     const payload = {
@@ -143,7 +144,11 @@ export function sales(req, res, next) {
       [
         { label: 'Receipt No', key: 'receiptNo' },
         { label: 'Total', key: 'total' },
-        { label: 'Date', key: 'createdAt' },
+        // Minute precision in exports too: drop the seconds from the ISO time.
+        {
+          label: 'Date',
+          value: (r) => (r.createdAt ? r.createdAt.replace(/:\d{2}(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})$/, '$1') : r.createdAt),
+        },
       ]
     );
   } catch (e) {

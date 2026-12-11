@@ -192,7 +192,7 @@ export default function RequestDetailScreen({ route, navigation }) {
         <GlassSurface className="mb-3 w-full" borderColor="#000000" innerClassName="border-2">
           <View className="p-4">
             <View className="flex-row items-center gap-2">
-              <AlertTriangle size={16} color="#0A0A0A" />
+              <AlertTriangle size={16} color="#D97706"  />
               <Text className="text-sm font-semibold text-ink">Report discrepancy</Text>
             </View>
             <Text className="mt-1 text-xs text-gray600">

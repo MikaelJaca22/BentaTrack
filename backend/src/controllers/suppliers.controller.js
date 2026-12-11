@@ -2,6 +2,7 @@ import { z } from 'zod';
 import db from '../db/connection.js';
 import { ApiError } from '../middleware/errorHandler.js';
 import { likePattern, LIKE_ESCAPE } from '../utils/query.js';
+import { toIsoUtc } from '../utils/datetime.js';
 
 export const linkSchema = z.object({
   supplierId: z.number().int().positive(),
@@ -24,7 +25,7 @@ export function linked(req, res, next) {
         id: r.id,
         name: r.name,
         username: r.username,
-        linkedAt: r.linked_at,
+        linkedAt: toIsoUtc(r.linked_at),
       })),
     });
   } catch (e) {

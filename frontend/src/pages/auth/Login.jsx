@@ -101,9 +101,9 @@ export default function Login() {
                 className="flex h-7 w-7 items-center justify-center rounded-full text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {showPassword ? (
-                  <EyeOff size={16} strokeWidth={1.8} />
+                  <EyeOff size={16} strokeWidth={1.8} color="#2563EB" />
                 ) : (
-                  <Eye size={16} strokeWidth={1.8} />
+                  <Eye size={16} strokeWidth={1.8} color="#2563EB" />
                 )}
               </button>
             }
@@ -145,7 +145,7 @@ export default function Login() {
 
           {error ? (
             <p className="flex items-center gap-1.5 text-sm font-medium text-black">
-              <AlertCircle size={16} className="shrink-0" strokeWidth={1.5} />{' '}
+              <AlertCircle size={16} className="shrink-0" strokeWidth={1.5} color="#D97706" />{' '}
               {error}
             </p>
           ) : null}

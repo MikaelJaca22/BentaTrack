@@ -126,7 +126,7 @@ export default function RequestDetail() {
           className="p-2 rounded-lg hover:bg-gray100 touch-target"
           aria-label="Back"
         >
-          <ArrowLeft size={18} strokeWidth={1.5} />
+          <ArrowLeft size={18} strokeWidth={1.5}  color="#475569" />
         </button>
         <h2 className="text-base font-semibold text-black">Request #{data.id}</h2>
         <Badge status={data.status} />
@@ -191,7 +191,7 @@ export default function RequestDetail() {
       {data.status === 'discrepancy' ? (
         <div className="glass border-2 border-primary rounded-xl p-4">
           <div className="flex items-center gap-2 text-black">
-            <AlertTriangle size={16} strokeWidth={1.5} />
+            <AlertTriangle size={16} strokeWidth={1.5}  color="#D97706" />
             <p className="text-sm font-semibold">Output: report discrepancy</p>
           </div>
           <p className="mt-1 text-xs text-black">

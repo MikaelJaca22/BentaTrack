@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Mail, CheckCircle2, ArrowUpFromLine, ArrowRight } from 'lucide-react';
 import client from '../../api/client.js';
 import { useToast } from '../../components/Toast.jsx';
+import { colorForIcon, fillForIcon } from '../../utils/iconColors.js';
 import { SkeletonList } from '../../components/Skeleton.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import Badge from '../../components/Badge.jsx';
@@ -184,7 +185,7 @@ export default function SupplierDashboard() {
             to="/supplier/requests"
             className="text-xs font-medium text-black hover:text-primary inline-flex items-center gap-1"
           >
-            All requests <ArrowRight size={14} strokeWidth={1.5} />
+            All requests <ArrowRight size={14} strokeWidth={1.5}  color="#475569" />
           </Link>
         </div>
         {recent.length === 0 ? (
@@ -237,7 +238,7 @@ function Stat({ icon: Icon, label, value }) {
   return (
     <div className="glass border rounded-xl p-4">
       <div className="flex items-center gap-2 text-black">
-        <Icon size={15} />
+        <Icon size={15} color={colorForIcon(Icon)} fill={fillForIcon(Icon)} />
         <span className="text-[11px] font-medium">{label}</span>
       </div>
       <p className="mt-1.5 text-2xl font-bold text-black">{value}</p>

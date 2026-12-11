@@ -38,7 +38,7 @@ export default function SupplierPicker({ suppliers, value, onChange }) {
               @{s.username}
             </Text>
             <View style={{ width: 32 }} className="items-end">
-              {active ? <Check size={16} color="#000000" strokeWidth={2.5} /> : null}
+              {active ? <Check size={16} color="#16A34A" strokeWidth={2.5}  /> : null}
             </View>
           </Pressable>
         );

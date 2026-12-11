@@ -42,7 +42,7 @@ export default function SupplierPicker({ suppliers, value, onChange }) {
                       <>
                         <span className="sr-only">Selected</span>
                         <span aria-hidden="true" className="inline-flex justify-end">
-                          <Check size={16} strokeWidth={2.5} />
+                          <Check size={16} strokeWidth={2.5}  color="#16A34A" />
                         </span>
                       </>
                     ) : null}

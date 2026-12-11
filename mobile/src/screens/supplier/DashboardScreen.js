@@ -18,6 +18,7 @@ import {
   SummaryColumnChart,
 } from '../../components/SummaryGraphs.js';
 import { useResponsive } from '../../theme.js';
+import { colorForIcon, fillForIcon } from '../../utils/iconColors.js';
 
 export default function SupplierDashboardScreen() {
   const toast = useToast();
@@ -106,7 +107,7 @@ export default function SupplierDashboardScreen() {
 
   return (
     <View className="flex-1">
-      <TopHeader title="Dashboard" notificationsPopup showLogo />
+      <TopHeader title="Dashboard" notificationsPopup />
       <ScreenScroll>
         {loading ? (
           <SkeletonList rows={4} />
@@ -209,14 +210,14 @@ export default function SupplierDashboardScreen() {
                 className="flex-row items-center gap-1 active:opacity-70"
               >
                 <OnBgText className="text-xs font-medium">All requests</OnBgText>
-                <ArrowRight size={14} color="#0A0A0A" strokeWidth={1.5} />
+                <ArrowRight size={14} color="#475569" strokeWidth={1.5}  />
               </Pressable>
             </View>
 
             {recent.length === 0 ? (
               <GlassSurface className="w-full" innerClassName="border-dashed">
                 <View className="items-center justify-center px-6 py-12">
-                  <Inbox size={30} color="#525252" />
+                  <Inbox size={30} color="#2563EB"  />
                   <Text className="mt-3 text-sm font-semibold text-ink">No requests yet</Text>
                   <Text className="mt-1 text-center text-xs text-gray600">
                     Restock requests from store owners will appear here.
@@ -271,7 +272,7 @@ function Stat({ icon: Icon, label, value, width, compact }) {
     <GlassSurface style={{ width }}>
       <View className={compact ? 'p-3' : 'p-4'}>
         <View className="flex-row items-center gap-1.5">
-          <Icon size={15} color="#525252" strokeWidth={1.5} />
+          <Icon size={15} color={colorForIcon(Icon, '#525252')} fill={fillForIcon(Icon)} strokeWidth={1.5} />
           <Text
             className="flex-1 text-[11px] font-medium text-gray600"
             numberOfLines={2}

@@ -3,6 +3,7 @@ import { View, Text, TextInput } from 'react-native';
 import { AlertCircle } from 'lucide-react-native';
 import GlassSurface from './GlassSurface.js';
 import { GLASS } from '../theme.js';
+import { colorForIcon } from '../utils/iconColors.js';
 
 /**
  * Default rendering is a flat solid field (no glass fill) on every screen.
@@ -50,7 +51,7 @@ export default function Input({
         >
           {Icon ? (
             <>
-              <Icon size={18} color="#000000" strokeWidth={2} />
+              <Icon size={18} color={colorForIcon(Icon, '#000000')} strokeWidth={2} />
               <View className="mx-3 h-5 w-px bg-gray200" />
             </>
           ) : null}
@@ -86,7 +87,7 @@ export default function Input({
       )}
       {error ? (
         <View className="mt-1.5 flex-row items-center gap-1.5">
-          <AlertCircle size={14} color="#000000" />
+          <AlertCircle size={14} color="#D97706"  />
           <Text className="flex-1 text-xs font-medium text-black">{error}</Text>
         </View>
       ) : null}

@@ -5,6 +5,8 @@ import client, { extractError } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from './Toast.jsx';
 import { SkeletonList } from './Skeleton.jsx';
+import { formatDateTime } from '../config.js';
+import { colorForIcon } from '../utils/iconColors.js';
 
 const TYPE_ICON = {
   low_stock: Box,
@@ -126,7 +128,7 @@ export default function NotificationsPopup({ open, onClose, refreshUnread, ancho
             aria-label="Close"
             className="inline-flex items-center justify-center rounded-lg p-1.5 text-black hover:bg-gray100"
           >
-            <X size={16} strokeWidth={1.5} />
+            <X size={16} strokeWidth={1.5}  color="#475569" />
           </button>
         </div>
         <div className="px-4 py-3">
@@ -134,7 +136,7 @@ export default function NotificationsPopup({ open, onClose, refreshUnread, ancho
         <SkeletonList rows={3} />
       ) : items.length === 0 ? (
         <div className="py-8 text-center">
-          <BellDot size={28} strokeWidth={1.5} className="mx-auto mb-3 text-black" />
+          <BellDot size={28} strokeWidth={1.5} className="mx-auto mb-3 text-black"  color="#7C3AED" />
           <p className="text-sm font-semibold text-black">No notifications</p>
           <p className="mt-1 text-xs text-black">
             Low-stock alerts and restock updates will appear here.
@@ -149,7 +151,7 @@ export default function NotificationsPopup({ open, onClose, refreshUnread, ancho
                 onClick={markAll}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-black px-2.5 py-1.5 text-xs font-medium text-black hover:bg-gray100"
               >
-                <CheckCheck size={13} strokeWidth={1.5} /> Mark all read
+                <CheckCheck size={13} strokeWidth={1.5}  color="#16A34A" /> Mark all read
               </button>
             ) : null}
             <button
@@ -157,7 +159,7 @@ export default function NotificationsPopup({ open, onClose, refreshUnread, ancho
               onClick={clearAll}
               className="inline-flex items-center gap-1.5 rounded-lg border border-black px-2.5 py-1.5 text-xs font-medium text-black hover:bg-gray100"
             >
-              <Trash size={13} strokeWidth={1.5} /> Clear
+              <Trash size={13} strokeWidth={1.5}  color="#DC2626" /> Clear
             </button>
           </div>
 
@@ -177,7 +179,7 @@ export default function NotificationsPopup({ open, onClose, refreshUnread, ancho
                   }`}
                 >
                   <span className="mt-0.5 shrink-0 text-black">
-                    <Icon size={17} strokeWidth={1.5} />
+                    <Icon size={17} strokeWidth={1.5} color={colorForIcon(Icon)} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
@@ -189,7 +191,7 @@ export default function NotificationsPopup({ open, onClose, refreshUnread, ancho
                     <span className="mt-0.5 block text-xs leading-snug text-black line-clamp-2">
                       {n.body}
                     </span>
-                    <span className="mt-1 block text-[11px] text-gray600">{n.createdAt}</span>
+                    <span className="mt-1 block text-[11px] text-gray600">{formatDateTime(n.createdAt)}</span>
                   </span>
                   <span className="shrink-0 text-[11px] font-medium text-black">
                     {n.isRead ? 'Read' : 'Unread'}

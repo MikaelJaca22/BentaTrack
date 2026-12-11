@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MonitorDown, Share, Copy, Check } from 'lucide-react';
+import { ArrowLeft, MonitorDown, Share } from 'lucide-react';
 import client, { extractError } from '../../api/client.js';
-import { formatMoney, SYSTEM_TITLE } from '../../config.js';
+import { formatMoney, formatDateTime, SYSTEM_TITLE } from '../../config.js';
 import { useToast } from '../../components/Toast.jsx';
 import Button from '../../components/Button.jsx';
 import Skeleton from '../../components/Skeleton.jsx';
@@ -12,7 +12,7 @@ function receiptText(data) {
     SYSTEM_TITLE,
     `Store: ${data.store.name}`,
     `Receipt: ${data.sale.receiptNo}`,
-    `Date: ${data.sale.createdAt}`,
+    `Date: ${formatDateTime(data.sale.createdAt)}`,
     '----------------------------',
     ...data.items.map(
       (i) => `${i.quantity} x ${i.name} @ ${formatMoney(i.unitPrice)} = ${formatMoney(i.lineTotal)}`
@@ -34,7 +34,6 @@ export default function Receipt() {
   const toast = useToast();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     client
@@ -58,14 +57,11 @@ export default function Receipt() {
     }
   }
 
+  // Fallback for browsers without the Share API (see share() above).
   function copy() {
     navigator.clipboard
       .writeText(receiptText(data))
-      .then(() => {
-        setCopied(true);
-        toast.success('Copied as text');
-        setTimeout(() => setCopied(false), 1500);
-      })
+      .then(() => toast.success('Copied as text'))
       .catch(() => toast.error('Could not copy'));
   }
 
@@ -87,9 +83,14 @@ export default function Receipt() {
           className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 touch-target"
           aria-label="Back"
         >
-          <ArrowLeft size={18} strokeWidth={1.5} />
+          <ArrowLeft size={18} strokeWidth={1.5}  color="#475569" />
         </button>
-        <span className="text-sm font-medium text-on-bg">Receipt</span>
+        <span
+          className="text-sm font-medium text-on-bg"
+          style={{ textShadow: '2px 2px 4px rgba(107, 114, 128, 0.55)' }}
+        >
+          Receipt
+        </span>
       </div>
 
       <div className="no-print flex flex-wrap gap-2">
@@ -99,17 +100,14 @@ export default function Receipt() {
         <Button variant="secondary" icon={Share} onClick={share}>
           Share
         </Button>
-        <Button variant="ghostOnBg" icon={copied ? Check : Copy} onClick={copy}>
-          {copied ? 'Copied' : 'Copy as text'}
-        </Button>
       </div>
 
-      <div className="print-area bg-white border border-gray200 rounded-xl p-6 max-w-md mx-auto">
-        <div className="text-center border-b border-gray200 pb-4">
-          <p className="text-sm font-bold text-black">BentaTrack</p>
-          <p className="text-[11px] text-black">{SYSTEM_TITLE}</p>
+      <div className="print-area print-center bg-white border border-gray200 p-4 max-w-[320px] mx-auto font-mono text-[12px] leading-snug text-black">
+        <div className="text-center border-b border-dashed border-gray400 pb-3">
+          <p className="text-sm font-bold tracking-widest text-black uppercase">BentaTrack</p>
+          <p className="text-[10px] text-black">{SYSTEM_TITLE}</p>
         </div>
-        <table className="w-full text-sm">
+        <table className="w-full">
           <tbody>
             <tr>
               <td className="py-1 text-black">Store</td>
@@ -121,13 +119,13 @@ export default function Receipt() {
             </tr>
             <tr>
               <td className="py-1 text-black">Date</td>
-              <td className="py-1 text-right text-black">{data.sale.createdAt}</td>
+              <td className="py-1 text-right text-black">{formatDateTime(data.sale.createdAt)}</td>
             </tr>
           </tbody>
         </table>
-        <table className="w-full border-t border-b border-gray200 text-sm">
+        <table className="w-full border-t border-b border-dashed border-gray400">
           <thead>
-            <tr className="text-left text-xs text-black">
+            <tr className="text-left text-[10px] uppercase tracking-wide text-black">
               <th className="py-2 font-semibold">Item</th>
               <th className="py-2 font-semibold text-right">Qty</th>
               <th className="py-2 font-semibold text-right">Unit price</th>
@@ -145,11 +143,11 @@ export default function Receipt() {
             ))}
           </tbody>
         </table>
-        <table className="w-full text-sm">
+        <table className="w-full">
           <tbody>
             <tr>
-              <td className="py-1 font-bold text-black">Total</td>
-              <td className="py-1 text-right font-bold text-black">
+              <td className="py-1 text-sm font-bold text-black">Total</td>
+              <td className="py-1 text-right text-sm font-bold text-black">
                 {formatMoney(data.sale.total)}
               </td>
             </tr>
@@ -167,7 +165,9 @@ export default function Receipt() {
             </tr>
           </tbody>
         </table>
-        <p className="text-center text-xs text-black mt-4">Thank you!</p>
+        <p className="text-center text-[11px] text-black mt-3 pt-3 border-t border-dashed border-gray400">
+          *** Thank you! ***
+        </p>
       </div>
     </div>
   );

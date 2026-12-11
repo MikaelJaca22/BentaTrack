@@ -113,7 +113,7 @@ export default function Suppliers() {
                       <td className="px-4 py-3 font-medium text-black">{s.name}</td>
                       <td className="px-4 py-3 text-black">@{s.username}</td>
                       <td className="px-4 py-3 text-xs text-black whitespace-nowrap">
-                        {formatDateTime(s.linkedAt, { withSeconds: false })}
+                        {formatDateTime(s.linkedAt)}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <button
@@ -121,7 +121,7 @@ export default function Suppliers() {
                           aria-label={`Unlink ${s.name}`}
                           className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
                         >
-                          <Trash size={16} strokeWidth={1.5} />
+                          <Trash size={16} strokeWidth={1.5}  color="#DC2626" />
                         </button>
                       </td>
                     </tr>
@@ -136,7 +136,7 @@ export default function Suppliers() {
       <section>
         <h2 className="text-sm font-semibold text-on-bg mb-3">Register Supplier (find an account)</h2>
         <div className="relative mb-3">
-          <Search size={16} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-black" />
+          <Search size={16} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-black"  color="#2563EB" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}

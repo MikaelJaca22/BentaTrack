@@ -14,11 +14,11 @@ const LOGO = require('../../assets/logo.png');
 
 // Header shown at the top of tab screens (title, notifications, logout). It
 // mirrors the web TopBar's frosted navigation surface and adds the role avatar.
-// The Home/dashboard screens pass `showLogo` to place the project logo small
-// in the top-left, sized to fit beside the title inside the header height.
+// The project logo sits small in the top-left on every dashboard screen,
+// sized to fit beside the title inside the header height.
 // The bell opens the live notifications popup when `notificationsPopup` is
 // set (both roles; there is no dedicated Alerts tab anymore).
-export default function TopHeader({ title, notificationsPopup = false, showLogo = false }) {
+export default function TopHeader({ title, notificationsPopup = false }) {
   const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
@@ -66,18 +66,16 @@ export default function TopHeader({ title, notificationsPopup = false, showLogo 
           className="flex-row items-center justify-between pb-3"
         >
           <View className="min-w-0 flex-1 flex-row items-center pr-3">
-            {showLogo ? (
-              <Image
-                source={LOGO}
-                resizeMode="contain"
-                accessibilityLabel="BentaTrack logo"
-                style={{
-                  width: isTablet ? 80 : 64,
-                  height: isTablet ? 40 : 32,
-                  marginRight: 10,
-                }}
-              />
-            ) : null}
+            <Image
+              source={LOGO}
+              resizeMode="contain"
+              accessibilityLabel="BentaTrack logo"
+              style={{
+                width: isTablet ? 80 : 64,
+                height: isTablet ? 40 : 32,
+                marginRight: 10,
+              }}
+            />
             <View className="min-w-0 flex-1">
               <Text
                 className={`${isTablet ? 'text-lg' : 'text-base'} font-semibold text-ink`}
@@ -103,7 +101,7 @@ export default function TopHeader({ title, notificationsPopup = false, showLogo 
                 hitSlop={6}
                 className="relative rounded-lg p-2 active:bg-white/50"
               >
-                <Bell size={20} color="#0A0A0A" strokeWidth={1.5} />
+                <Bell size={20} color="#7C3AED" strokeWidth={1.5}  />
                 {unread > 0 ? (
                   <View className="absolute -right-0.5 -top-0.5 min-w-[16px] items-center justify-center rounded-full border border-black bg-white px-1">
                     <Text className="text-[9px] font-medium text-black">
@@ -125,7 +123,7 @@ export default function TopHeader({ title, notificationsPopup = false, showLogo 
               hitSlop={6}
               className="rounded-lg p-2 active:bg-white/50"
             >
-              <LogOut size={20} color="#0A0A0A" strokeWidth={1.5} />
+              <LogOut size={20} color="#475569" strokeWidth={1.5}  />
             </Pressable>
           </View>
         </View>

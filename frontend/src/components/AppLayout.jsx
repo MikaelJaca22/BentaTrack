@@ -137,7 +137,6 @@ export default function AppLayout() {
       <TopBar
         unread={unread}
         onBellClick={openNotifications}
-        showLogo={pathname === navBase}
       />
       <NotificationsPopup
         open={notifOpen}

@@ -6,7 +6,7 @@ import ProfileAvatar from './ProfileAvatar.jsx';
 
 // The bell opens the live notifications popup via `onBellClick` for both
 // roles (there is no dedicated Alerts tab anymore).
-export default function TopBar({ unread = 0, onBellClick, showLogo = false }) {
+export default function TopBar({ unread = 0, onBellClick }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -15,17 +15,15 @@ export default function TopBar({ unread = 0, onBellClick, showLogo = false }) {
       {/* Phones get a compact bar (brand + controls). The full centred
           tagline returns on larger screens where there is room for it, and
           truncation guarantees the text never spills over the controls.
-          The Home/dashboard tab shows the logo small in the top-left slot,
+          The logo sits small in the top-left slot on every dashboard screen,
           sized to sit comfortably inside the header height. */}
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-2 px-4 md:px-8 min-h-16 py-2">
         <div className="flex min-w-0 items-center">
-          {showLogo ? (
-            <img
-              src="/logo.png"
-              alt="BentaTrack logo"
-              className="h-8 sm:h-10 w-auto shrink-0"
-            />
-          ) : null}
+          <img
+            src="/logo.png"
+            alt="BentaTrack logo"
+            className="h-8 sm:h-10 w-auto shrink-0"
+          />
         </div>
         <div className="min-w-0 md:text-center md:px-2">
           <p className="truncate text-base font-bold text-primary leading-snug">
@@ -41,7 +39,7 @@ export default function TopBar({ unread = 0, onBellClick, showLogo = false }) {
               aria-haspopup="dialog"
               className="inline-flex shrink-0 items-center justify-center relative p-2.5 rounded-xl hover:bg-gray100 text-black touch-target"
             >
-              <BellDot size={16} strokeWidth={1.5} />
+              <BellDot size={16} strokeWidth={1.5}  color="#7C3AED" />
               {unread > 0 ? (
                 <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-white text-black text-[9px] flex items-center justify-center">
                   {unread > 9 ? '9+' : unread}
@@ -61,7 +59,7 @@ export default function TopBar({ unread = 0, onBellClick, showLogo = false }) {
             aria-label="Log out"
             className="shrink-0 p-2.5 rounded-xl hover:bg-gray100 text-black touch-target"
           >
-            <LogOut size={16} strokeWidth={1.5} />
+            <LogOut size={16} strokeWidth={1.5}  color="#475569" />
           </button>
         </div>
       </div>

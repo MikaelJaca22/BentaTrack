@@ -13,6 +13,12 @@ const ICONS = {
   info: Info,
 };
 
+const TYPE_COLORS = {
+  success: '#16A34A',
+  error: '#DC2626',
+  info: '#2563EB',
+};
+
 export function ToastProvider({ children }) {
   const [msg, setMsg] = useState(null);
   const timer = useRef(null);
@@ -73,9 +79,9 @@ export function ToastProvider({ children }) {
               }}
               className="flex-row items-center gap-2.5 rounded-xl px-4 py-3"
             >
-              <Icon size={16} color="#0A0A0A" strokeWidth={1.5} />
+              <Icon size={16} color={TYPE_COLORS[msg.type] || '#2563EB'} strokeWidth={1.5} />
               <Text className="flex-1 text-sm text-ink">{msg.message}</Text>
-              <X size={14} color="#525252" strokeWidth={1.5} />
+              <X size={14} color="#475569" strokeWidth={1.5}  />
             </Pressable>
           </View>
         ) : null}

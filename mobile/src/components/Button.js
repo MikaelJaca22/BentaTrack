@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { GLASS } from '../theme.js';
+import { colorForIcon } from '../utils/iconColors.js';
 
 // Buttons are flat solid surfaces with no glass fill or shadow (matching the
 // web app). Primary actions get a crisp black outline for hierarchy;
@@ -16,12 +17,10 @@ export default function Button({
   style,
   solid = false,
 }) {
-  const iconColor =
-    variant === 'ghostOnBg'
-      ? '#0A0A0A'
-      : variant === 'ghost'
-        ? '#525252'
-        : '#000000';
+  const iconColor = colorForIcon(
+    Icon,
+    variant === 'ghostOnBg' ? '#0A0A0A' : variant === 'ghost' ? '#525252' : '#000000',
+  );
   const pressedClass =
     variant === 'ghost' || variant === 'ghostOnBg'
       ? 'active:bg-black/10'

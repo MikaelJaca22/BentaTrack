@@ -306,7 +306,7 @@ function CreateRequest({ visible, onClose, onCreated, preselect }) {
                     accessibilityLabel={`Decrease ${l.name}`}
                     className="rounded-lg border border-transparent bg-white p-2 active:bg-white/80"
                   >
-                    <Minus size={14} color="#000000" />
+                    <Minus size={14} color="#DC2626"  />
                   </Pressable>
                   <Text className="w-8 text-center text-sm">{l.quantity}</Text>
                   <Pressable
@@ -315,7 +315,7 @@ function CreateRequest({ visible, onClose, onCreated, preselect }) {
                     accessibilityLabel={`Increase ${l.name}`}
                     className="rounded-lg border border-transparent bg-white p-2 active:bg-white/80"
                   >
-                    <Plus size={14} color="#000000" />
+                    <Plus size={14} color="#16A34A"  />
                   </Pressable>
                 </View>
                 <View style={{ width: 32 }} className="items-end">
@@ -325,7 +325,7 @@ function CreateRequest({ visible, onClose, onCreated, preselect }) {
                     accessibilityLabel={`Remove ${l.name}`}
                     className="p-1.5"
                   >
-                    <X size={16} color="#525252" />
+                    <X size={16} color="#475569"  />
                   </Pressable>
                 </View>
               </View>

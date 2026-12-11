@@ -36,7 +36,7 @@ export default function ProductImage({
           style={{ width: '100%', height: '100%' }}
         />
       ) : (
-        <ImageOff size={iconSize || Math.max(14, Math.round(size / 3))} color="#A3A3A3" />
+        <ImageOff size={iconSize || Math.max(14, Math.round(size / 3))} color="#475569"  />
       )}
     </View>
   );
