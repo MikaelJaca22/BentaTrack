@@ -176,7 +176,8 @@ export default function AuthLayout({ children }) {
   );
 }
 
-/** Black pill submit button from the reference (Sign In / Create Account). */
+/** Filled pill submit button (Sign In / Create Account), colored by its
+ *  icon's semantic color (see utils/iconColors.js) with white icon/text. */
 export function AuthPrimaryButton({
   icon: Icon,
   children,
@@ -184,6 +185,7 @@ export function AuthPrimaryButton({
   disabled,
   accessibilityLabel,
 }) {
+  const accent = colorForIcon(Icon, '#000000');
   return (
     <Pressable
       onPress={onPress}
@@ -191,8 +193,8 @@ export function AuthPrimaryButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !!disabled }}
-      className="flex-row items-center justify-center gap-2 rounded-full bg-black px-5"
-      style={{ minHeight: 46, opacity: disabled ? 0.5 : 1 }}
+      className="flex-row items-center justify-center gap-2 rounded-full px-5"
+      style={{ minHeight: 46, opacity: disabled ? 0.5 : 1, backgroundColor: accent }}
     >
       {Icon ? <Icon size={18} color="#FFFFFF" strokeWidth={2} /> : null}
       <Text className="text-sm font-semibold text-white">{children}</Text>
@@ -200,7 +202,9 @@ export function AuthPrimaryButton({
   );
 }
 
-/** Outlined pill navigation button from the reference (the "OR" actions). */
+/** Outlined pill navigation button (the "OR" actions), colored by its
+ *  icon's semantic color (see utils/iconColors.js): white fill, colored
+ *  border, icon, and text. */
 export function AuthSecondaryButton({
   icon: Icon,
   children,
@@ -208,6 +212,7 @@ export function AuthSecondaryButton({
   disabled,
   accessibilityLabel,
 }) {
+  const accent = colorForIcon(Icon, '#000000');
   return (
     <Pressable
       onPress={onPress}
@@ -215,11 +220,11 @@ export function AuthSecondaryButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !!disabled }}
-      className="flex-row items-center justify-center gap-2 rounded-full border-2 border-black bg-white px-5"
-      style={{ minHeight: 46, opacity: disabled ? 0.5 : 1 }}
+      className="flex-row items-center justify-center gap-2 rounded-full border-2 bg-white px-5"
+      style={{ minHeight: 46, opacity: disabled ? 0.5 : 1, borderColor: accent }}
     >
-      {Icon ? <Icon size={18} color={colorForIcon(Icon, '#000000')} strokeWidth={2} /> : null}
-      <Text className="text-sm font-semibold text-black">{children}</Text>
+      {Icon ? <Icon size={18} color={accent} strokeWidth={2} /> : null}
+      <Text style={{ color: accent }} className="text-sm font-semibold">{children}</Text>
     </Pressable>
   );
 }

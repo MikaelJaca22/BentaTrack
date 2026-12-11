@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, TextInput } from 'react-native';
+import { View, Text, Pressable, TextInput, Platform } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Search,
   Plus,
@@ -33,16 +34,22 @@ export default function NewSaleScreen() {
   const toast = useToast();
   const navigation = useNavigation();
   const isFocused = useIsFocused();
-  const { width, contentWidth } = useResponsive();
+  const { width, contentWidth, contentPadding, contentMaxWidth } = useResponsive();
+  const insets = useSafeAreaInsets();
   const [cartAtBottom, setCartAtBottom] = useState(false);
-  // The Review Cart bar below follows the bottom tab bar's visibility:
-  // ScreenScroll hides the tabs instantly on scroll-down (and brings them
-  // back on scroll-up / near the top), and the cart bar does the same —
-  // except at the end of the list, where it stays shown, stuck in its
-  // place after the final product. That stuck state latches with
-  // hysteresis (see handleSaleScroll) so scroll bounce at the end cannot
-  // make the bar flicker in and out.
+  // The Review Cart bar is fixed above the bottom tab bar (rendered as an
+  // overlay after ScreenScroll, so it stays pinned while scrolling back
+  // up instead of scrolling away with the content). It follows the tab
+  // bar's visibility: ScreenScroll hides the tabs instantly on scroll-down
+  // (and brings them back on scroll-up / near the top), and the cart bar
+  // does the same — except at the end of the list, where it stays shown.
+  // That end state latches with hysteresis (see handleSaleScroll) so scroll
+  // bounce at the end cannot make the bar flicker in and out.
   const cartBarHidden = (useTabBarVisibility()?.hidden ?? false) && !cartAtBottom;
+  // Height of the bottom tab bar (mirrors navigation/options.js), used to
+  // pin the fixed Review Cart bar just above it.
+  const tabBarHeight =
+    (width >= 600 ? 64 : Platform.OS === 'ios' ? 50 : 56) + insets.bottom;
   const stackActions = width < 420;
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -64,6 +71,7 @@ export default function NewSaleScreen() {
   const [tendered, setTendered] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
+  const showCartBar = step === 'search' && !result && cart.length > 0;
 
   async function loadProducts() {
     try {
@@ -312,7 +320,10 @@ export default function NewSaleScreen() {
   return (
     <View className="flex-1">
       <TopHeader title="New Sale" notificationsPopup />
-      <ScreenScroll onScroll={handleSaleScroll}>
+      <ScreenScroll
+        onScroll={handleSaleScroll}
+        bottomPadding={showCartBar ? 120 : undefined}
+      >
         {/* Result / low-stock panel */}
         {result ? (
           <View className="gap-4">
@@ -351,7 +362,7 @@ export default function NewSaleScreen() {
                     <AlertTriangle size={18} color="#D97706"  />
                     <Text className="text-sm font-semibold text-ink">Low-stock alert</Text>
                   </View>
-                  <View className="mt-3 overflow-hidden rounded-xl bg-white">
+                  <View className="mt-3 overflow-hidden rounded-xl bg-white/85">
                     <View className="flex-row items-center border-b border-white/50 px-3 py-2">
                       <Text className="min-w-0 flex-1 text-xs font-semibold text-gray600">Product</Text>
                       <Text style={{ width: 64 }} className="text-right text-xs font-semibold text-gray600">
@@ -422,7 +433,7 @@ export default function NewSaleScreen() {
                     accessibilityState={{ selected: active }}
                     accessibilityLabel={active ? `${pillLabel}, current step` : pillLabel}
                     className={`relative flex-1 items-center rounded-xl border px-2 py-2 active:opacity-70 ${
-                      active ? 'bg-black border-black' : 'bg-white border-transparent'
+                      active ? 'bg-black border-black' : 'bg-white/85 border-transparent'
                     }`}
                   >
                     <Text
@@ -516,16 +527,15 @@ export default function NewSaleScreen() {
                       Product on Sale (Total of {products.length})
                     </OnBgText>
                     {/* Whole-product cards in one flat list, not split into
-                        category sections and with no box background (fully
-                        transparent): tapping a card opens a sheet to set
-                        the quantity and add it to the cart. */}
+                        category sections, each with a full frosted-glass
+                        card background: tapping a card opens a sheet to
+                        set the quantity and add it to the cart. */}
                     {filtered.map((p) => {
                       const inCart = cartQty(p.id);
                       const soldOut = p.stockQty <= 0;
                       return (
                         <GlassSurface
                           key={String(p.id)}
-                          variant="transparent"
                           style={{ width: productCardWidth }}
                         >
                           <Pressable
@@ -573,27 +583,6 @@ export default function NewSaleScreen() {
                   </View>
                 )}
 
-                {cart.length > 0 && (
-                  <View
-                    className="mt-4 w-full"
-                    style={{ opacity: cartBarHidden ? 0 : 1 }}
-                    pointerEvents={cartBarHidden ? 'none' : 'auto'}
-                    accessibilityElementsHidden={cartBarHidden}
-                    importantForAccessibility={cartBarHidden ? 'no-hide-descendants' : 'auto'}
-                  >
-                    <GlassSurface variant="strong" blurred className="w-full">
-                      <View className="flex-row items-center justify-between gap-2 p-3">
-                        <Text className="min-w-0 flex-1 text-sm text-ink" numberOfLines={1}>
-                          {totalCartQty} · <Text className="font-bold">{formatMoney(grandTotal)}</Text>
-                        </Text>
-                        <View className="relative">
-                          <Button onPress={() => setStep('review')}>Review Cart</Button>
-                          <CartCountBadge count={totalCartQty} />
-                        </View>
-                      </View>
-                    </GlassSurface>
-                  </View>
-                )}
               </>
             )}
 
@@ -683,6 +672,47 @@ export default function NewSaleScreen() {
           </>
         )}
       </ScreenScroll>
+
+      {/* Fixed Review Cart bar: pinned above the bottom tab bar so it stays
+          put while scrolling back up instead of scrolling away with the
+          content. It follows tab-bar visibility (hidden on scroll-down),
+          except at the end of the list where it stays shown. */}
+      {showCartBar && (
+        <View
+          pointerEvents="box-none"
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: tabBarHeight + 8,
+          }}
+        >
+          <View
+            pointerEvents={cartBarHidden ? 'none' : 'auto'}
+            accessibilityElementsHidden={cartBarHidden}
+            importantForAccessibility={cartBarHidden ? 'no-hide-descendants' : 'auto'}
+            style={{
+              width: '100%',
+              maxWidth: contentMaxWidth,
+              alignSelf: 'center',
+              paddingHorizontal: contentPadding,
+              opacity: cartBarHidden ? 0 : 1,
+            }}
+          >
+            <GlassSurface variant="strong" blurred className="w-full">
+              <View className="flex-row items-center justify-between gap-2 p-3">
+                <Text className="min-w-0 flex-1 text-sm text-ink" numberOfLines={1}>
+                  {totalCartQty} · <Text className="font-bold">{formatMoney(grandTotal)}</Text>
+                </Text>
+                <View className="relative">
+                  <Button onPress={() => setStep('review')}>Review Cart</Button>
+                  <CartCountBadge count={totalCartQty} />
+                </View>
+              </View>
+            </GlassSurface>
+          </View>
+        </View>
+      )}
 
       {/* Category/Product dropdown option sheets. */}
       <Sheet
@@ -822,7 +852,7 @@ export default function NewSaleScreen() {
                   disabled={!Number.isInteger(selectedQty) || selectedQty <= 1}
                   accessibilityRole="button"
                   accessibilityLabel="Decrease quantity"
-                  className={`rounded-lg border border-black bg-white p-2.5 ${
+                  className={`rounded-lg border border-black bg-white/85 p-2.5 ${
                     !Number.isInteger(selectedQty) || selectedQty <= 1 ? 'opacity-40' : ''
                   }`}
                 >
@@ -853,7 +883,7 @@ export default function NewSaleScreen() {
                   disabled={!Number.isInteger(selectedQty) || selectedQty >= selectedRemaining}
                   accessibilityRole="button"
                   accessibilityLabel="Increase quantity"
-                  className={`rounded-lg border border-black bg-white p-2.5 ${
+                  className={`rounded-lg border border-black bg-white/85 p-2.5 ${
                     !Number.isInteger(selectedQty) || selectedQty >= selectedRemaining
                       ? 'opacity-40'
                       : ''
@@ -919,7 +949,7 @@ function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
   const qtyW = editable ? (compact ? 84 : 100) : 44;
   const amountW = compact ? 64 : 76;
   const trashW = 34;
-  const stepBtn = `rounded-lg border border-black bg-white ${
+  const stepBtn = `rounded-lg border border-black bg-white/85 ${
     compact ? 'p-1.5' : 'p-2'
   }`;
 
@@ -1042,7 +1072,7 @@ function FilterDropdownField({ accessibilityLabel, valueLabel, onPress, disabled
         disabled={disabled}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ? `${accessibilityLabel}: ${valueLabel}` : valueLabel}
-        className="flex-row items-center justify-between gap-2 rounded-xl border border-gray300 bg-white px-3.5 active:opacity-70"
+        className="flex-row items-center justify-between gap-2 rounded-xl border border-gray300 bg-white/85 px-3.5 active:opacity-70"
         style={{ minHeight: 46, opacity: disabled ? 0.5 : 1 }}
       >
         <Text className="min-w-0 flex-1 text-sm text-ink" numberOfLines={1}>

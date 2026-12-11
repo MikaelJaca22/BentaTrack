@@ -2,10 +2,10 @@ import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { GLASS } from '../theme.js';
 
-// Shared tab-bar chrome for the owner and supplier navigators. The bar is a
-// plain solid-white surface (no glass fill or blur), matching the web app's
-// bottom navigation bar; its visibility follows scroll direction (see
-// TabBarVisibilityContext).
+// Shared tab-bar chrome for the owner and supplier navigators. The bar is
+// a frosted glass surface (mostly-opaque translucent fill), matching the
+// web app's bottom navigation bar; its visibility follows scroll direction
+// (see TabBarVisibilityContext).
 export function tabScreenOptions({ width, insets }) {
   const isTablet = width >= 600;
   const isNarrow = width < 380;

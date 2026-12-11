@@ -7,6 +7,8 @@ import {
   EyeOff,
   Lock,
   LogIn,
+  Store,
+  Truck,
   User,
   UserPlus,
 } from 'lucide-react-native';
@@ -86,8 +88,8 @@ export default function CreateAccountScreen({ navigation }) {
       <Text className="mb-1.5 text-sm font-medium text-black">Account Type</Text>
       <View className="mb-3 flex-row gap-2">
         {[
-          { v: 'store_owner', l: 'Store Owner' },
-          { v: 'supplier', l: 'Supplier' },
+          { v: 'store_owner', l: 'Store Owner', icon: Store, color: '#0F766E' },
+          { v: 'supplier', l: 'Supplier', icon: Truck, color: '#7C3AED' },
         ].map((opt) => {
           const active = role === opt.v;
           return (
@@ -97,13 +99,21 @@ export default function CreateAccountScreen({ navigation }) {
               accessibilityRole="radio"
               accessibilityLabel={opt.l}
               accessibilityState={{ selected: active, checked: active }}
-              className={`flex-1 items-center justify-center rounded-full border-2 px-3 ${
-                active ? 'border-black bg-black' : 'border-gray300 bg-white'
-              }`}
-              style={{ minHeight: 46 }}
+              className="flex-1 flex-row items-center justify-center gap-2 rounded-full border-2 px-3"
+              style={{
+                minHeight: 46,
+                backgroundColor: active ? opt.color : '#FFFFFF',
+                borderColor: opt.color,
+              }}
             >
+              <opt.icon
+                size={16}
+                strokeWidth={2}
+                color={active ? '#FFFFFF' : opt.color}
+              />
               <Text
-                className={`text-sm font-semibold ${active ? 'text-white' : 'text-black'}`}
+                style={{ color: active ? '#FFFFFF' : opt.color }}
+                className="text-sm font-semibold"
               >
                 {opt.l}
               </Text>

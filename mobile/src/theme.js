@@ -5,21 +5,22 @@ import { useWindowDimensions } from 'react-native';
 // shows the same centred column instead of stretching cards edge to edge.
 export const CONTENT_MAX_WIDTH = 1024;
 
-// No glass effect system-wide: surfaces that used the former translucent
-// white fills/borders are now plain solid white backgrounds with a plain
-// gray border and no blur or shadow, mirroring the web app's .glass* rules
-// in frontend/src/index.css. The keys are kept so existing usages need no
-// changes; explicit colors passed by a caller (for example a black alert
-// border) still apply. The wash token keeps the store photo faint behind
-// the solid surfaces.
+// Opaque glass effect system-wide: surfaces use mostly-opaque translucent
+// white fills (strong/nav more opaque than default/field) over the blurred
+// store backdrop, mirroring the web app's .glass* rules in
+// frontend/src/index.css (which add real backdrop blur on web; on mobile
+// the backdrop photo is already blurred, so the translucent fills read as
+// frosted glass). The keys are kept so existing usages need no changes;
+// explicit colors passed by a caller (for example a black alert border)
+// still apply. The wash token is retained for compatibility.
 export const GLASS = {
   backgroundWash: 'rgba(255, 255, 255, 0.75)',
-  background: '#FFFFFF',
-  backgroundStrong: '#FFFFFF',
-  backgroundField: '#FFFFFF',
-  backgroundNav: '#FFFFFF',
-  border: '#D4D4D4',
-  borderNav: '#D4D4D4',
+  background: 'rgba(255, 255, 255, 0.82)',
+  backgroundStrong: 'rgba(255, 255, 255, 0.92)',
+  backgroundField: 'rgba(255, 255, 255, 0.88)',
+  backgroundNav: 'rgba(255, 255, 255, 0.9)',
+  border: 'rgba(148, 163, 184, 0.4)',
+  borderNav: 'rgba(148, 163, 184, 0.4)',
   shadow: 'transparent',
 };
 

@@ -289,6 +289,14 @@
       "source_title": "Oceanic Supermarket — Mama Sita's Barbecue Marinade 350ml",
       "placeholder": false,
       "note": null
+    },
+    {
+      "name": "Carrot",
+      "file": "auto-carrot.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Carrots_of_many_colors.jpg/960px-Carrots_of_many_colors.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_title": "Carrots of many colors.jpg",
+      "placeholder": false,
+      "note": "Auto-fetched when the product was added (Wikimedia Commons / Open Food Facts)."
     }
   ]
 }

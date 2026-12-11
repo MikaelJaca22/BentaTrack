@@ -24,7 +24,7 @@ export default function ProductImage({
 
   return (
     <View
-      className={`bg-transparent items-center justify-center ${className}`}
+      className={`items-center justify-center ${className}`}
       style={{ width: size, height: size }}
     >
       {uri && !failed ? (

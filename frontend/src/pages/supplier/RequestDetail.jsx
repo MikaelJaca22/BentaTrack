@@ -128,7 +128,7 @@ export default function RequestDetail() {
         >
           <ArrowLeft size={18} strokeWidth={1.5}  color="#475569" />
         </button>
-        <h2 className="text-base font-semibold text-black">Request #{data.id}</h2>
+        <h2 className="text-base font-semibold text-on-bg">Request #{data.id}</h2>
         <Badge status={data.status} />
       </div>
 

@@ -252,7 +252,7 @@ Run the backend, then exercise the flow on web and mobile. The flows are expecte
 **Sales flow (owner)**
 4. Products tab → stock is a table (Product / Category / Price / Cost / Stock / Reorder / Stock value / Status) with filter options (All / Low stock / Out of stock / Inactive counts) and sort options (name, stock low/high, category, stock value); the Inventory report shows the same stock columns. Add 2 products (one with no code; one with code). Stock adjustment +/- works (a reason is required). Duplicate product code for the same owner → rejected.
 5. New Sale → products are shown as whole-product cards (image, name, code, price, stock, in-cart count) in one flat list rather than separate category sections; search by product name, code, or category name (no scanning exists anywhere) and/or filter with the linked Category → Product dropdowns (choosing a category repopulates the Product dropdown with that category's items; choosing a product syncs the category) → tap a card → quantity modal/sheet → set quantity (beyond available stock → blocked) → Add to Cart → Review Cart from the modal or cart bar. Review Cart and Payment show the sale as per-category tables with subtotals. Checkout → enter tendered cash below total → change due shows "Insufficient" and Confirm Sale stays disabled; enter exact change → allowed.
-6. Confirm sale → receipt appears numbered `BT-<today>-0001`, second sale that day is `-0002`. Product stock decreased. Print / Save-as-PDF / Share all work (web: print dialog; mobile: expo-print PDF + share sheet).
+6. Confirm sale → receipt appears numbered `BT-<today>-0001`, second sale that day is `-0002`. Product stock decreased. Print / Save-as-PDF work (web: print dialog; mobile: expo-print PDF).
 7. Sell a product down to/below its reorder level → a low-stock notification is created (bell badge updates), and the sale result screen offers a "Create Restock Request" shortcut.
 
 **Suppliers & restock (owner → supplier → owner)**
@@ -266,7 +266,7 @@ Run the backend, then exercise the flow on web and mobile. The flows are expecte
 **Reports (owner)**
 14. Reports → Sales: totals, transaction count, items sold, average sale, daily breakdown, top-10 lists, receipt links all reflect the sales you made. Date presets Today/7/30/Custom change the numbers correctly.
 15. Inventory: total stock value, low-stock flags, per-product rows. Restock: counts by status and per supplier, discrepancy count.
-16. For each report: on-screen view, Print/PDF, Share (summary/PDF), and CSV download all produce correct output.
+16. For each report: on-screen view, Print/PDF, and CSV download all produce correct output.
 
 **Notifications**
 17. Both roles: tapping the bell beside the name opens the live notifications popup (there is no Alerts tab). Tapping a restock notification deep-links to that request (owner → RestockDetail, supplier → RequestDetail). Mark-as-read, "Mark all read", and "Clear" work; the unread badge clears.

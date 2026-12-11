@@ -72,7 +72,7 @@ export const ICON_COLORS = {
   Trash2: '#DC2626',
   Truck: '#7C3AED',
   User: '#0F766E',
-  UserPlus: '#16A34A',
+  UserPlus: '#2563EB',
   Users: '#0F766E',
   UsersRound: '#0F766E',
   X: '#475569',

@@ -4,7 +4,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 // SDK 54+ moved the classic URI-based API to the "legacy" entry point.
 import * as FileSystem from 'expo-file-system/legacy';
-import { BarChart3, Package, Truck, Printer, Share2, Download, ChevronRight, AlertTriangle } from 'lucide-react-native';
+import { BarChart3, Package, Truck, Printer, Download, ChevronRight, AlertTriangle } from 'lucide-react-native';
 import client, { extractError } from '../../api/client.js';
 import { formatMoney, formatDate, formatDateShort, SYSTEM_TITLE } from '../../config.js';
 import { useToast } from '../../components/Toast.js';
@@ -210,22 +210,6 @@ export default function ReportsScreen({ navigation }) {
     }
   }
 
-  async function shareReport() {
-    setBusy(true);
-    try {
-      const { uri } = await Print.printToFileAsync({ html: reportHtml() });
-      if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(uri, { mimeType: 'application/pdf' });
-      } else {
-        toast.info('Sharing not available on this device');
-      }
-    } catch (e) {
-      toast.error('Could not share the report');
-    } finally {
-      setBusy(false);
-    }
-  }
-
   // Fetch the CSV (server returns text/csv) and share it from a local file.
   async function downloadCsv() {
     setBusy(true);
@@ -262,7 +246,7 @@ export default function ReportsScreen({ navigation }) {
               key={t.id}
               onPress={() => setTab(t.id)}
               className={`flex-row items-center gap-1.5 rounded-xl border px-3 py-2 ${
-                active ? 'bg-black border-black' : 'bg-white border-transparent'
+                active ? 'bg-black border-black' : 'bg-white/85 border-transparent'
               }`}
             >
               <t.icon size={15} color={active ? '#FFFFFF' : '#525252'} />
@@ -289,7 +273,7 @@ export default function ReportsScreen({ navigation }) {
               key={v}
               onPress={() => applyPreset(v)}
               className={`rounded-lg border px-2.5 py-1.5 ${
-                preset === v ? 'bg-black border-black' : 'bg-white border-transparent'
+                preset === v ? 'bg-black border-black' : 'bg-white/85 border-transparent'
               }`}
             >
               <Text className={`text-xs font-medium ${preset === v ? 'text-white' : 'text-gray600'}`}>
@@ -327,7 +311,6 @@ export default function ReportsScreen({ navigation }) {
       {/* Actions */}
       <View className="mb-4 flex-row flex-wrap gap-2">
         <ActionBtn icon={Printer} label="Print/PDF" onPress={printReport} disabled={busy} />
-        <ActionBtn icon={Share2} label="Share" onPress={shareReport} disabled={busy} />
         <ActionBtn icon={Download} label="CSV" onPress={downloadCsv} disabled={busy} />
       </View>
 
@@ -350,7 +333,7 @@ function ActionBtn({ icon: Icon, label, onPress, disabled }) {
       onPress={onPress}
       disabled={disabled}
       style={{ flexGrow: 1, flexBasis: 88 }}
-      className={`flex-row items-center justify-center gap-1.5 rounded-xl border border-transparent bg-white px-3 py-2 ${
+      className={`flex-row items-center justify-center gap-1.5 rounded-xl border border-transparent bg-white/85 px-3 py-2 ${
         disabled ? 'opacity-50' : 'active:bg-white/[0.85]'
       }`}
     >

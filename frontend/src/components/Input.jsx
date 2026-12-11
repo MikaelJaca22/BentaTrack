@@ -37,12 +37,12 @@ export default function Input({
       <div className="relative">
         {Icon ? (
           <>
-            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-black">
+            <span className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-black">
               <Icon size={compact ? 16 : 18} strokeWidth={2} color={colorForIcon(Icon)} />
             </span>
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute left-[3.25rem] top-1/2 w-px -translate-y-1/2 bg-gray200 ${
+              className={`pointer-events-none absolute left-[3.25rem] top-1/2 z-10 w-px -translate-y-1/2 bg-gray200 ${
                 compact ? 'h-4' : 'h-5'
               }`}
             />
@@ -52,7 +52,7 @@ export default function Input({
           id={inputId}
           className={
             pill
-              ? `glass-field w-full rounded-full border border-gray900 bg-white ${
+              ? `glass-field w-full rounded-full border border-gray900 ${
                   compact ? 'h-9 py-1' : 'py-2 touch-target'
                 } text-sm text-black placeholder:text-gray500 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-0 ${
                   Icon ? 'pl-[4.25rem]' : 'px-5'

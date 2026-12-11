@@ -6,19 +6,20 @@
   font-family: Inter, system-ui, sans-serif;
 }
 
-/* ---- Surfaces (formerly glass) ---- */
-/* No glass effect system-wide: every .glass* surface is a plain solid white
-   background with no translucency, backdrop blur, shadow or inset
-   highlight — just a plain filled surface over the washed store backdrop.
-   The class names are kept so existing markup needs no changes; explicit
-   border-*-color utilities on a surface still win over the default border
-   below. (Product panels/cards deliberately do not use these classes, so
-   they stay transparent.) */
+/* ---- Surfaces (glass) ---- */
+/* Opaque glass effect system-wide: every .glass* surface is frosted glass —
+   a mostly-opaque translucent white fill with backdrop blur/saturation over
+   the blurred store backdrop, a subtle translucent border, and a soft
+   shadow. Strong/nav variants are more opaque; fields are slightly lighter
+   with a softer shadow. The class names are kept so existing markup needs
+   no changes; explicit border-*-color utilities on a surface still win
+   over the default border below. (Product panels/cards deliberately do
+   not use these classes, so they stay transparent.) */
 :root {
-  --glass-bg: #ffffff;
-  --glass-bg-strong: #ffffff;
-  --glass-border: #d4d4d4;
-  --glass-shadow: none;
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-bg-strong: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(148, 163, 184, 0.4);
+  --glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.12);
 }
 
 /* Zero-specificity border colour so explicit border-* utilities on a glass
@@ -27,22 +28,39 @@
   border-color: var(--glass-border);
 }
 
-.glass,
-.glass-strong,
-.glass-field,
-.glass-nav {
-  background-color: #ffffff;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: none;
+.glass {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: var(--glass-shadow);
 }
 
-/* Shared store-photo backdrop for both dashboards. The photo is blurred
-   (4px, the same as the login page's left panel in AuthLayout) and overscanned
-   by 8px so the blur doesn't leak transparent edges, with a 75% white wash
-   over it leaving it only faintly visible behind the solid surfaces instead
-   of competing with them. The blur lives on a ::before layer so the content
-   itself stays sharp. */
+.glass-strong {
+  background-color: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.16);
+}
+
+.glass-field {
+  background-color: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+  backdrop-filter: blur(10px) saturate(1.3);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.07);
+}
+
+.glass-nav {
+  background-color: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+}
+
+/* Shared store-photo backdrop for both dashboards. The photo shows in full
+   color, blurred (4px, the same as the login page's left panel in
+   AuthLayout) and overscanned by 8px so the blur doesn't leak transparent
+   edges. The blur lives on a ::before layer so the content itself stays
+   sharp. */
 .screen-bg {
   position: relative;
   isolation: isolate;
@@ -56,9 +74,7 @@
   position: absolute;
   inset: -8px;
   z-index: -1;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)),
-    url('/login-bg.png');
+  background-image: url('/storefront-bg.png');
   background-size: cover;
   background-position: center bottom;
   background-repeat: no-repeat;
@@ -66,11 +82,11 @@
 }
 
 /* Labels that sit directly on the backdrop (for example the category
-   headings on New Sale) use ink text with a soft white halo so they stay
-   legible over the now-pale photo. */
+   headings on New Sale) use white text with a soft dark halo so they stay
+   legible over the full-color blurred photo. */
 .text-on-bg {
-  color: #0a0a0a;
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7), 0 0 10px rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 10px rgba(0, 0, 0, 0.35);
 }
 
 /* Hover transitions for every button (elements without Tailwind transition-*

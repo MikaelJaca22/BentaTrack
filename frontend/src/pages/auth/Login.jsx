@@ -153,7 +153,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={busy}
-            className="flex h-9 w-full items-center justify-center gap-2 rounded-full bg-black text-sm font-semibold text-white transition-colors hover:bg-gray900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-9 w-full items-center justify-center gap-2 rounded-full bg-green-600 text-sm font-semibold text-white transition-colors hover:bg-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <LogIn size={16} strokeWidth={2} />
             {busy ? 'Signing in…' : 'Sign In'}
@@ -163,7 +163,7 @@ export default function Login() {
         <Link
           to="/create-account"
           onClick={(e) => handleFadeLink(e, '/create-account')}
-          className="mt-4 flex h-9 w-full items-center justify-center gap-2 rounded-full border-2 border-black bg-white text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-4 flex h-9 w-full items-center justify-center gap-2 rounded-full border-2 border-blue-600 bg-white text-sm font-semibold text-blue-600 transition-colors hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <UserPlus size={16} strokeWidth={2} />
           Create Account

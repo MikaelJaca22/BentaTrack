@@ -42,7 +42,7 @@ export default function Input({
       ) : null}
       {pill ? (
         <View
-          className="flex-row items-center rounded-full border bg-white px-4"
+          className="flex-row items-center rounded-full border bg-white/85 px-4"
           style={{
             borderWidth: error ? 2 : 1.5,
             borderColor: error || focused ? '#000000' : '#171717',

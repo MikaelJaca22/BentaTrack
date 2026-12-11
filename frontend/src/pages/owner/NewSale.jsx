@@ -504,8 +504,8 @@ export default function NewSale() {
                 Product on Sale (Total of {products.length})
               </h2>
               {/* Whole-product cards in one flat list, not split into
-                  category sections and with no box background (fully
-                  transparent): tapping a card opens a modal to set the
+                  category sections, each with a full frosted-glass card
+                  background: tapping a card opens a modal to set the
                   quantity and add it to the cart. */}
               {filtered.map((p) => {
                 const inCart = cartQty(p.id);
@@ -516,7 +516,7 @@ export default function NewSale() {
                     type="button"
                     onClick={() => openProduct(p)}
                     aria-label={`View ${p.name} details`}
-                    className="bg-transparent border border-transparent rounded-lg p-2 text-left transition-colors hover:border-black"
+                    className="glass border rounded-lg p-2 text-left transition-colors hover:border-black"
                   >
                     <ProductImage
                       src={p.imageUrl}
@@ -960,8 +960,11 @@ function CartBar({ cart, total, onReview }) {
 
   // Same hide-on-scroll behaviour as the bottom tab bar (see BottomNav):
   // scrolling down hides the bar straight away, scrolling back up (or
-  // nearing the top, or changing screen) brings it back. Decisions are
-  // made a few px from the last one so slow scrolls still toggle it. The
+  // nearing the top, or changing screen) brings it back and keeps it
+  // pinned (sticky) in place. Showing needs only a small upward move
+  // (>2px) while hiding needs a larger downward one (>6px), so the bar
+  // reliably stays fixed on the way back up instead of flickering out
+  // on jitter. The
   // exception is the end of the list: once the final product is reached
   // the bar stays shown, stuck in its place at the end of the list. That
   // stuck state latches with hysteresis — it engages within 24px of the
@@ -989,7 +992,7 @@ function CartBar({ cart, total, onReview }) {
       if (y - lastY.current > 6) {
         setVisible(false);
         lastY.current = y;
-      } else if (lastY.current - y > 6) {
+      } else if (lastY.current - y > 2) {
         setVisible(true);
         lastY.current = y;
       }

@@ -1,32 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MonitorDown, Share } from 'lucide-react';
+import { ArrowLeft, MonitorDown } from 'lucide-react';
 import client, { extractError } from '../../api/client.js';
 import { formatMoney, formatDateTime, SYSTEM_TITLE } from '../../config.js';
 import { useToast } from '../../components/Toast.jsx';
 import Button from '../../components/Button.jsx';
 import Skeleton from '../../components/Skeleton.jsx';
-
-function receiptText(data) {
-  const lines = [
-    SYSTEM_TITLE,
-    `Store: ${data.store.name}`,
-    `Receipt: ${data.sale.receiptNo}`,
-    `Date: ${formatDateTime(data.sale.createdAt)}`,
-    '----------------------------',
-    ...data.items.map(
-      (i) => `${i.quantity} x ${i.name} @ ${formatMoney(i.unitPrice)} = ${formatMoney(i.lineTotal)}`
-    ),
-    '----------------------------',
-    `Total: ${formatMoney(data.sale.total)}`,
-    `Tendered: ${formatMoney(data.sale.amountTendered)}`,
-    `Change: ${formatMoney(data.sale.changeDue)}`,
-    `Payment: ${data.sale.paymentMethod}`,
-    '',
-    'Thank you!',
-  ];
-  return lines.join('\n');
-}
 
 export default function Receipt() {
   const { id } = useParams();
@@ -42,28 +21,6 @@ export default function Receipt() {
       .catch((e) => toast.error(extractError(e).message))
       .finally(() => setLoading(false));
   }, [id, toast]);
-
-  async function share() {
-    const text = receiptText(data);
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: data.sale.receiptNo, text });
-      } catch {
-        /* user cancelled */
-      }
-    } else {
-      copy();
-      toast.info('Sharing not supported; copied instead');
-    }
-  }
-
-  // Fallback for browsers without the Share API (see share() above).
-  function copy() {
-    navigator.clipboard
-      .writeText(receiptText(data))
-      .then(() => toast.success('Copied as text'))
-      .catch(() => toast.error('Could not copy'));
-  }
 
   if (loading) {
     return (
@@ -96,9 +53,6 @@ export default function Receipt() {
       <div className="no-print flex flex-wrap gap-2">
         <Button variant="secondary" icon={MonitorDown} onClick={() => window.print()}>
           Print
-        </Button>
-        <Button variant="secondary" icon={Share} onClick={share}>
-          Share
         </Button>
       </div>
 

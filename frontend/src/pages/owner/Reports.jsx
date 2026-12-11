@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { MonitorDown, Share, FileDown, PieChart, Box, ArrowUpFromLine, AlertTriangle } from 'lucide-react';
+import { MonitorDown, FileDown, PieChart, Box, ArrowUpFromLine, AlertTriangle } from 'lucide-react';
 import client, { extractError } from '../../api/client.js';
 import { formatMoney, formatDate, formatDateShort, formatDateTime, SYSTEM_TITLE } from '../../config.js';
 import { toXlsxBlob } from '../../utils/xlsx.js';
@@ -239,20 +239,6 @@ export default function Reports() {
     toast.success('Excel downloaded');
   }
 
-  async function shareSummary() {
-    const text = buildSummary({ tab, sales, inventory, restock });
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: `${tab} report`, text });
-      } catch {
-        /* cancelled */
-      }
-    } else {
-      navigator.clipboard?.writeText(text);
-      toast.info('Sharing not supported; summary copied');
-    }
-  }
-
   const maxDaily = sales ? Math.max(1, ...sales.daily.map((d) => d.revenue)) : 1;
 
   return (
@@ -308,7 +294,7 @@ export default function Reports() {
               onChange={(e) => setFrom(e.target.value)}
               className="glass-field px-2 py-1.5 rounded-lg border text-xs"
             />
-            <span className="text-xs text-black">to</span>
+            <span className="text-xs text-on-bg">to</span>
             <input
               type="date"
               value={to}
@@ -321,10 +307,7 @@ export default function Reports() {
           <Button variant="secondary" icon={MonitorDown} onClick={() => window.print()}>
             Print / PDF
           </Button>
-          <Button variant="ghostOnBg" icon={Share} onClick={shareSummary}>
-            Share
-          </Button>
-          <Button variant="ghostOnBg" icon={FileDown} onClick={downloadExcel}>
+          <Button variant="secondary" icon={FileDown} onClick={downloadExcel}>
             Excel
           </Button>
         </div>
@@ -663,20 +646,3 @@ function RestockReport({ restock }) {
   );
 }
 
-function buildSummary({ tab, sales, inventory, restock }) {
-  if (tab === 'sales' && sales) {
-    return `Sales report\nTotal: ${formatMoney(sales.summary.totalSales)}\nTransactions: ${
-      sales.summary.transactionCount
-    }\nItems sold: ${sales.summary.itemsSold}\nAverage sale: ${formatMoney(sales.summary.averageSale)}`;
-  }
-  if (tab === 'inventory' && inventory) {
-    const guidance = liquidationGuidance(inventory);
-    return `Inventory report\nTotal stock value: ${formatMoney(
-      inventory.summary.totalStockValue
-    )}\nLow stock items: ${inventory.summary.lowStockCount}\nProducts: ${inventory.summary.productCount}\nStock liquidation: ${guidance.title} — ${guidance.text}\nRecommended cadence: monthly cycle count · quarterly full liquidation review.`;
-  }
-  if (tab === 'restock' && restock) {
-    return `Restock report\nTotal requests: ${restock.summary.totalRequests}\nDiscrepancies: ${restock.summary.discrepancyCount}`;
-  }
-  return 'Report';
-}

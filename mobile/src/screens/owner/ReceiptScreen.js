@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
-import { Printer, Share2 } from 'lucide-react-native';
+import { Printer } from 'lucide-react-native';
 import client, { extractError } from '../../api/client.js';
 import { formatMoney, formatDateTime, SYSTEM_TITLE } from '../../config.js';
 import { useToast } from '../../components/Toast.js';
@@ -59,22 +58,13 @@ export default function ReceiptScreen({ route }) {
       .finally(() => setLoading(false));
   }, [id]);
 
-  async function printOrShare(share) {
+  async function printReceipt() {
     if (!data) return;
     setBusy(true);
     try {
-      if (share) {
-        const { uri } = await Print.printToFileAsync({ html: receiptHtml(data) });
-        if (await Sharing.isAvailableAsync()) {
-          await Sharing.shareAsync(uri, { mimeType: 'application/pdf' });
-        } else {
-          toast.info('Sharing not available on this device');
-        }
-      } else {
-        await Print.printAsync({ html: receiptHtml(data) });
-      }
+      await Print.printAsync({ html: receiptHtml(data) });
     } catch (e) {
-      toast.error('Could not print/share the receipt');
+      toast.error('Could not print the receipt');
     } finally {
       setBusy(false);
     }
@@ -92,11 +82,8 @@ export default function ReceiptScreen({ route }) {
   return (
     <ScreenScroll>
       <View className="mb-3 flex-row justify-end gap-2">
-        <Button variant="secondary" icon={Printer} onPress={() => printOrShare(false)} disabled={busy}>
+        <Button variant="secondary" icon={Printer} onPress={printReceipt} disabled={busy}>
           Print
-        </Button>
-        <Button variant="ghost" icon={Share2} onPress={() => printOrShare(true)} disabled={busy}>
-          Share
         </Button>
       </View>
 

@@ -23,7 +23,7 @@ export default function ProductImage({
 
   return (
     <div
-      className={`bg-transparent flex items-center justify-center ${className}`}
+      className={`flex items-center justify-center ${className}`}
     >
       {url && !failed ? (
         <img

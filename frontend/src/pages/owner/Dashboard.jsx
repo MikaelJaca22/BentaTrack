@@ -313,10 +313,10 @@ export default function Dashboard() {
 
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-semibold text-black">Recent Receipts</h2>
+          <h2 className="text-sm font-semibold text-on-bg">Recent Receipts</h2>
           <Link
             to="/owner/reports"
-            className="text-xs font-medium text-black hover:text-primary inline-flex items-center gap-1"
+            className="text-xs font-medium text-on-bg inline-flex items-center gap-1"
           >
             View reports <ArrowRight size={14} strokeWidth={1.5}  color="#475569" />
           </Link>

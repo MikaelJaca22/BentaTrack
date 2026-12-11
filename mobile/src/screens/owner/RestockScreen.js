@@ -304,7 +304,7 @@ function CreateRequest({ visible, onClose, onCreated, preselect }) {
                     onPress={() => setQty(l.productId, l.quantity - 1)}
                     accessibilityRole="button"
                     accessibilityLabel={`Decrease ${l.name}`}
-                    className="rounded-lg border border-transparent bg-white p-2 active:bg-white/80"
+                    className="rounded-lg border border-transparent bg-white/85 p-2 active:bg-white/80"
                   >
                     <Minus size={14} color="#DC2626"  />
                   </Pressable>
@@ -313,7 +313,7 @@ function CreateRequest({ visible, onClose, onCreated, preselect }) {
                     onPress={() => setQty(l.productId, l.quantity + 1)}
                     accessibilityRole="button"
                     accessibilityLabel={`Increase ${l.name}`}
-                    className="rounded-lg border border-transparent bg-white p-2 active:bg-white/80"
+                    className="rounded-lg border border-transparent bg-white/85 p-2 active:bg-white/80"
                   >
                     <Plus size={14} color="#16A34A"  />
                   </Pressable>

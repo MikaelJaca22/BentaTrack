@@ -7,6 +7,8 @@ import {
   EyeOff,
   Lock,
   LogIn,
+  Store,
+  Truck,
   User,
   UserPlus,
 } from 'lucide-react';
@@ -90,8 +92,20 @@ export default function CreateAccount() {
           <div>
             <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Account type">
               {[
-                { v: 'store_owner', l: 'Store Owner' },
-                { v: 'supplier', l: 'Supplier' },
+                {
+                  v: 'store_owner',
+                  l: 'Store Owner',
+                  Icon: Store,
+                  activeCls: 'bg-teal-700 text-white border-teal-700 hover:bg-teal-800',
+                  inactiveCls: 'bg-white text-teal-700 border-teal-700 hover:bg-teal-50',
+                },
+                {
+                  v: 'supplier',
+                  l: 'Supplier',
+                  Icon: Truck,
+                  activeCls: 'bg-violet-600 text-white border-violet-600 hover:bg-violet-700',
+                  inactiveCls: 'bg-white text-violet-600 border-violet-600 hover:bg-violet-50',
+                },
               ].map((opt) => {
                 const active = role === opt.v;
                 return (
@@ -101,12 +115,11 @@ export default function CreateAccount() {
                     role="radio"
                     aria-checked={active}
                     onClick={() => setRole(opt.v)}
-                    className={`flex h-9 items-center justify-center rounded-full border-2 px-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-                      active
-                        ? 'bg-black text-white border-black'
-                        : 'bg-white text-black border-gray300 hover:border-black'
+                    className={`flex h-9 items-center justify-center gap-2 rounded-full border-2 px-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                      active ? opt.activeCls : opt.inactiveCls
                     }`}
                   >
+                    <opt.Icon size={16} strokeWidth={2} />
                     {opt.l}
                   </button>
                 );
@@ -184,7 +197,7 @@ export default function CreateAccount() {
           <button
             type="submit"
             disabled={busy}
-            className="flex h-9 w-full items-center justify-center gap-2 rounded-full bg-black text-sm font-semibold text-white transition-colors hover:bg-gray900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-9 w-full items-center justify-center gap-2 rounded-full bg-blue-600 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <UserPlus size={16} strokeWidth={2} />
             {busy ? 'Creating…' : 'Create Account'}
@@ -194,7 +207,7 @@ export default function CreateAccount() {
         <Link
           to="/login"
           onClick={(e) => handleFadeLink(e, '/login')}
-          className="mt-4 flex h-9 w-full items-center justify-center gap-2 rounded-full border-2 border-black bg-white text-sm font-semibold text-black transition-colors hover:bg-gray100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-4 flex h-9 w-full items-center justify-center gap-2 rounded-full border-2 border-green-600 bg-white text-sm font-semibold text-green-600 transition-colors hover:bg-green-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <LogIn size={16} strokeWidth={2} />
           Back to Sign In

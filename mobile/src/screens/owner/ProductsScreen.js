@@ -17,6 +17,7 @@ import EmptyState from '../../components/EmptyState.js';
 import Sheet from '../../components/Sheet.js';
 import { SkeletonList } from '../../components/Skeleton.js';
 import { useResponsive } from '../../theme.js';
+import OnBgText from '../../components/OnBgText.js';
 
 // Alternative views over the same stock list: filter by stock status and
 // sort by name, stock level, category, or stock value. Mirrors the web
@@ -288,7 +289,7 @@ export default function ProductsScreen() {
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                     className={`rounded-xl border px-3 py-1.5 ${
-                      active ? 'border-black bg-black' : 'border-transparent bg-white'
+                      active ? 'border-black bg-black' : 'border-transparent bg-white/85'
                     }`}
                   >
                     <Text className={`text-xs font-medium ${active ? 'text-white' : 'text-gray600'}`}>
@@ -301,7 +302,7 @@ export default function ProductsScreen() {
                 onPress={cycleSort}
                 accessibilityRole="button"
                 accessibilityLabel="Change sort order"
-                className="flex-row items-center gap-1 rounded-xl border border-transparent bg-white px-3 py-1.5"
+                className="flex-row items-center gap-1 rounded-xl border border-transparent bg-white/85 px-3 py-1.5"
               >
                 <ArrowUpDown size={12} color="#475569"  />
                 <Text className="text-xs font-medium text-gray600">
@@ -310,10 +311,10 @@ export default function ProductsScreen() {
               </Pressable>
             </View>
 
-            <Text className="mb-2 text-xs text-gray600">
+            <OnBgText className="mb-2 text-xs">
               {summary.total} products · {summary.low} low · {summary.out} out of stock · stock
               value {formatMoney(summary.totalValue)}
-            </Text>
+            </OnBgText>
 
             {visible.length === 0 ? (
               <EmptyState
@@ -603,7 +604,7 @@ export default function ProductsScreen() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
                 className={`rounded-xl border px-3 py-1.5 ${
-                  active ? 'border-black bg-black' : 'border-transparent bg-white'
+                  active ? 'border-black bg-black' : 'border-transparent bg-white/85'
                 }`}
               >
                 <Text className={`text-xs font-medium ${active ? 'text-white' : 'text-gray600'}`}>

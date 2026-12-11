@@ -5,7 +5,7 @@ import { colorForIcon } from '../utils/iconColors.js';
 // Bottom navigation bar, shown on every screen size and on every route. It
 // appears and disappears as needed: scrolling down slides it away so content
 // gets the room, scrolling back up (or changing screen) brings it back. The
-// bar itself is a plain solid-white surface (see .glass-nav in index.css).
+// bar itself is a frosted glass surface (see .glass-nav in index.css).
 export default function BottomNav({ items }) {
   const { pathname } = useLocation();
   const [visible, setVisible] = useState(true);

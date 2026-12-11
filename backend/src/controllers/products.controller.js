@@ -4,7 +4,7 @@ import { ApiError } from '../middleware/errorHandler.js';
 import { parseBool, likePattern, LIKE_ESCAPE } from '../utils/query.js';
 import { toMinor, toMajor } from '../utils/money.js';
 import { raiseLowStockAlerts } from '../utils/stockAlerts.js';
-import { normalizeImageUrl, resolveProductImage } from '../utils/productImages.js';
+import { normalizeImageUrl, resolveProductImage, autoImageUrlAsync } from '../utils/productImages.js';
 import { toIsoUtc } from '../utils/datetime.js';
 
 export const createProductSchema = z.object({
@@ -102,7 +102,7 @@ export function gallery(req, res, next) {
       req.user.role === 'supplier'
         ? db
             .prepare(
-              `SELECT p.id, p.name, p.image_url
+              `SELECT p.id, p.name, p.image_url, p.category
                FROM products p
                JOIN store_suppliers ss ON ss.owner_id = p.owner_id
                WHERE ss.supplier_id = ? AND p.is_active = 1
@@ -111,7 +111,7 @@ export function gallery(req, res, next) {
             .all(req.user.id)
         : db
             .prepare(
-              `SELECT id, name, image_url
+              `SELECT id, name, image_url, category
                FROM products
                WHERE owner_id = ? AND is_active = 1
                ORDER BY name COLLATE NOCASE ASC`
@@ -126,10 +126,17 @@ export function gallery(req, res, next) {
   }
 }
 
-export function create(req, res, next) {
+export async function create(req, res, next) {
   try {
     const b = req.body;
     const code = b.productCode ? b.productCode : null;
+    // No image supplied: automatically assign an image right away — the
+    // best-matching catalogue photo, or one fetched into the media folder
+    // (see autoImageUrlAsync) — so the product has a photo in the system
+    // from the moment it is added.
+    const imageUrl =
+      normalizeImageUrl(b.imageUrl) ??
+      (await autoImageUrlAsync({ name: b.name, category: b.category }));
     const info = db
       .prepare(
         `INSERT INTO products
@@ -146,7 +153,7 @@ export function create(req, res, next) {
         toMinor(b.cost ?? 0),
         b.stockQty ?? 0,
         b.reorderLevel ?? 0,
-        normalizeImageUrl(b.imageUrl)
+        imageUrl
       );
     const row = db
       .prepare('SELECT * FROM products WHERE id = ?')
@@ -171,7 +178,7 @@ function findOwned(req) {
   return row;
 }
 
-export function update(req, res, next) {
+export async function update(req, res, next) {
   try {
     const existing = findOwned(req);
     const b = req.body;
@@ -186,6 +193,14 @@ export function update(req, res, next) {
       reorder_level: 'reorderLevel' in b ? b.reorderLevel : existing.reorder_level,
       image_url: 'imageUrl' in b ? normalizeImageUrl(b.imageUrl) : existing.image_url,
     };
+    // Products added before automatic images existed (or with no match at
+    // the time) pick up an image on their next save.
+    if (!('imageUrl' in b) && !nextValues.image_url) {
+      nextValues.image_url = await autoImageUrlAsync({
+        name: nextValues.name,
+        category: nextValues.category,
+      });
+    }
     db.prepare(
       `UPDATE products SET
         product_code = :product_code, name = :name, category = :category,
