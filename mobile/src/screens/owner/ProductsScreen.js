@@ -61,6 +61,10 @@ export default function ProductsScreen() {
   const [archiveReason, setArchiveReason] = useState('');
   const [archiveErr, setArchiveErr] = useState('');
 
+  const [deleteTarget, setDeleteTarget] = useState(null); // product pending permanent delete
+  const [deleteErr, setDeleteErr] = useState('');
+  const [deleteBusy, setDeleteBusy] = useState(false);
+
   const load = useCallback(async () => {
     try {
       const q = search.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
@@ -219,6 +223,30 @@ export default function ProductsScreen() {
       await load();
     } catch (e) {
       toast.error(extractError(e).message);
+    }
+  }
+
+  function openDelete(p) {
+    setDeleteTarget(p);
+    setDeleteErr('');
+  }
+
+  // Irreversible: removes the product row, but sale/restock snapshots keep
+  // the product name on old receipts and reports.
+  async function doDelete() {
+    setDeleteBusy(true);
+    try {
+      await client.delete(`/products/${deleteTarget.id}/permanent`);
+      toast.success('Product permanently deleted');
+      setDeleteTarget(null);
+      setDeleteErr('');
+      await load();
+    } catch (e) {
+      const message = extractError(e).message;
+      setDeleteErr(message);
+      toast.error(message);
+    } finally {
+      setDeleteBusy(false);
     }
   }
 
@@ -440,7 +468,17 @@ export default function ProductsScreen() {
                         >
                           <Trash2 size={16} color="#DC2626"  />
                         </Pressable>
-                      ) : null}
+                      ) : (
+                        <Pressable
+                          onPress={() => openDelete(p)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Permanently delete ${p.name}`}
+                          hitSlop={4}
+                          className="rounded-lg p-2.5 active:bg-white/50"
+                        >
+                          <Trash2 size={16} color="#DC2626"  />
+                        </Pressable>
+                      )}
                     </View>
                   </View>
                 ))}
@@ -587,9 +625,9 @@ export default function ProductsScreen() {
         }
       >
         <Text className="mb-3 text-sm text-ink">
-          “{archive?.name}” will move to the archive and stop being sellable. It will not be
-          permanently deleted — its stock level and past sales stay intact, and it can be restored
-          from the Archive filter. A reason is required.
+          “{archive?.name}” will move to the archive and stop being sellable. Its stock level and
+          past sales stay intact, and it can be restored from the Archive filter. A reason is
+          required. To remove it for good, use Delete permanently on its row in the Archive filter.
         </Text>
         <View className="mb-3 flex-row flex-wrap gap-2">
           {['Damage', 'Expired', 'Discontinued'].map((r) => {
@@ -624,6 +662,44 @@ export default function ProductsScreen() {
           placeholder="e.g. Damaged outer box, expired sachets"
         />
         {archiveErr ? <Text className="mt-2 text-xs font-medium text-black">{archiveErr}</Text> : null}
+      </Sheet>
+
+      {/* Permanent delete: irreversible, so it is a separate explicit step */}
+      <Sheet
+        visible={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        title="Delete product permanently"
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              className="flex-1"
+              onPress={() => setDeleteTarget(null)}
+              disabled={deleteBusy}
+            >
+              Cancel
+            </Button>
+            <Button className="flex-1" onPress={doDelete} disabled={deleteBusy} icon={Trash2}>
+              {deleteBusy ? 'Deleting…' : 'Delete permanently'}
+            </Button>
+          </>
+        }
+      >
+        <Text className="mb-3 text-sm text-ink">
+          This permanently removes “{deleteTarget?.name}” from the catalogue. It cannot be undone.
+        </Text>
+        <Text className="mb-3 text-xs text-gray600">
+          Past sales receipts and reports stay intact because they keep the product name and price
+          they were recorded with. The current stock of {deleteTarget?.stockQty ?? 0}{' '}
+          {deleteTarget?.unit || 'pc'} will no longer be counted in inventory.
+        </Text>
+        {deleteTarget?.archiveReason ? (
+          <Text className="mb-3 text-xs text-gray600">
+            Archive reason: {deleteTarget.archiveReason}
+            {deleteTarget.archivedAt ? ` · ${formatDateTime(deleteTarget.archivedAt)}` : ''}
+          </Text>
+        ) : null}
+        {deleteErr ? <Text className="text-xs font-medium text-black">{deleteErr}</Text> : null}
       </Sheet>
     </View>
   );

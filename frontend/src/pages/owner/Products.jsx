@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { Search, SquarePen, SquarePlus, Trash, SlidersHorizontal, AlertTriangle, ArchiveRestore } from 'lucide-react';
+import { Search, SquarePen, SquarePlus, Trash, Trash2, SlidersHorizontal, AlertTriangle, ArchiveRestore } from 'lucide-react';
 import client, { extractError } from '../../api/client.js';
 import { formatMoney, formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.jsx';
@@ -68,6 +68,10 @@ export default function Products() {
   const [archive, setArchive] = useState(null); // product pending archive
   const [archiveReason, setArchiveReason] = useState('');
   const [archiveErr, setArchiveErr] = useState('');
+
+  const [deleteTarget, setDeleteTarget] = useState(null); // product pending permanent delete
+  const [deleteErr, setDeleteErr] = useState('');
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -227,6 +231,31 @@ export default function Products() {
       await load();
     } catch (e) {
       toast.error(extractError(e).message);
+    }
+  }
+
+  function openDelete(p) {
+    setDeleteTarget(p);
+    setDeleteErr('');
+  }
+
+  // Irreversible: removes the product row, but sale/restock snapshots keep
+  // the product name on old receipts and reports.
+  async function doDelete() {
+    setDeleteBusy(true);
+    try {
+      await client.delete(`/products/${deleteTarget.id}/permanent`);
+      toast.success('Product permanently deleted');
+      setDeleteTarget(null);
+      setDeleteErr('');
+      await load();
+      if (ctx.refreshUnread) ctx.refreshUnread();
+    } catch (e) {
+      const { message } = extractError(e);
+      setDeleteErr(message);
+      toast.error(message);
+    } finally {
+      setDeleteBusy(false);
     }
   }
 
@@ -444,7 +473,16 @@ export default function Products() {
                               >
                                 <Trash size={16} strokeWidth={1.5}  color="#DC2626" />
                               </button>
-                            ) : null}
+                            ) : (
+                              <button
+                                onClick={() => openDelete(p)}
+                                aria-label={`Permanently delete ${p.name}`}
+                                title="Delete permanently"
+                                className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray100 text-black touch-target"
+                              >
+                                <Trash2 size={16} strokeWidth={1.5}  color="#DC2626" />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -586,10 +624,10 @@ export default function Products() {
       >
         <div className="space-y-3">
           <p className="text-sm text-black">
-            "{archive?.name}" will move to the archive and stop being sellable. It will{' '}
-            <span className="font-medium">not be permanently deleted</span> — its stock level and
+            "{archive?.name}" will move to the archive and stop being sellable. Its stock level and
             past sales stay intact, and it can be restored from the Archive filter. A reason is
-            required.
+            required. To remove it for good, use <span className="font-medium">Delete permanently</span>{' '}
+            on its row in the Archive filter.
           </p>
           <div className="flex flex-wrap gap-2">
             {['Damage', 'Expired', 'Discontinued'].map((r) => (
@@ -621,6 +659,46 @@ export default function Products() {
             placeholder="e.g. Damaged outer box, expired sachets"
             error={archiveErr}
           />
+        </div>
+      </Modal>
+
+      {/* Permanent delete: irreversible, so it is a separate explicit step */}
+      <Modal
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        title="Delete product permanently"
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => setDeleteTarget(null)}
+              disabled={deleteBusy}
+            >
+              Cancel
+            </Button>
+            <Button onClick={doDelete} disabled={deleteBusy} icon={Trash2}>
+              {deleteBusy ? 'Deleting…' : 'Delete permanently'}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-black">
+            This permanently removes "{deleteTarget?.name}" from the catalogue. It cannot be
+            undone.
+          </p>
+          <p className="text-xs text-black">
+            Past sales receipts and reports stay intact because they keep the product name and
+            price they were recorded with. The current stock of {deleteTarget?.stockQty ?? 0}{' '}
+            {deleteTarget?.unit || 'pc'} will no longer be counted in inventory.
+          </p>
+          {deleteTarget?.archiveReason ? (
+            <p className="text-xs text-black">
+              Archive reason: {deleteTarget.archiveReason}
+              {deleteTarget.archivedAt ? ` · ${formatDateTime(deleteTarget.archivedAt)}` : ''}
+            </p>
+          ) : null}
+          {deleteErr ? <p className="text-xs font-medium text-black">{deleteErr}</p> : null}
         </div>
       </Modal>
     </div>

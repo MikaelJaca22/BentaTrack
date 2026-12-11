@@ -7,6 +7,7 @@ import {
   create,
   update,
   remove,
+  removePermanently,
   adjustStock,
   createProductSchema,
   updateProductSchema,
@@ -29,6 +30,7 @@ router.get('/', list);
 router.post('/', validate(createProductSchema), create);
 router.put('/:id', validate(updateProductSchema), update);
 router.delete('/:id', validate(archiveProductSchema), remove);
+router.delete('/:id/permanent', removePermanently);
 router.post('/:id/restore', restore);
 router.patch('/:id/stock', validate(stockAdjustSchema), adjustStock);
 

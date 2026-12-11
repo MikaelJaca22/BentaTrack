@@ -535,6 +535,21 @@ export function resend(req, res, next) {
     const items = db
       .prepare('SELECT * FROM restock_items WHERE request_id = ?')
       .all(reqRow.id);
+    // A declined request is history, so its product may have been permanently
+    // deleted in the meantime (the line item then has a null product_id).
+    // Refuse to resend a ghost product instead of creating an unfulfillable
+    // request whose delivery could never add stock.
+    const productExists = db.prepare(
+      'SELECT 1 FROM products WHERE id = ? AND owner_id = ?'
+    );
+    for (const it of items) {
+      if (!it.product_id || !productExists.get(it.product_id, reqRow.owner_id)) {
+        throw new ApiError(
+          400,
+          'One or more products in this request no longer exist'
+        );
+      }
+    }
 
     const newId = db.transaction(() => {
       const info = db

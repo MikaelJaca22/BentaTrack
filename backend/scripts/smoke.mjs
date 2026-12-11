@@ -188,6 +188,7 @@ async function main() {
   // resend guard
   const sup2Reg = await request('POST', '/auth/register', { body: { role: 'supplier', name: 'Supplier Two', username: 'sup2', password: 'password123' } });
   const sup2Id = sup2Reg.data.user.id;
+  const sup2Token = sup2Reg.data.token;
   await request('POST', '/suppliers/link', { token: ownToken, body: { supplierId: sup2Id } });
   const req2 = await request('POST', '/restock', { token: ownToken, body: { supplierId: supId, items: [{ productId, quantity: 1 }] } });
   await request('POST', `/restock/${req2.data.id}/decline`, { token: supToken, body: { reason: 'no' } });
@@ -195,6 +196,12 @@ async function main() {
   assert(resend.status === 201, 'resend to another supplier');
   const resend2 = await request('POST', `/restock/${req2.data.id}/resend`, { token: ownToken, body: { supplierId: supId } });
   assert(resend2.status === 400, 'second resend blocked');
+  // Close the resent request so the product has no in-flight restock later.
+  const declineResent = await request('POST', `/restock/${resend.data.id}/decline`, {
+    token: sup2Token,
+    body: { reason: 'Cleanup (smoke test)' },
+  });
+  assert(declineResent.status === 200, 'decline resent request');
 
   // archiving requires a reason, is never a hard delete, and is reversible
   const badArchive = await request('DELETE', `/products/${productId}`, { token: ownToken });
@@ -232,6 +239,58 @@ async function main() {
   // notifications pagination hasMore shape
   const n2 = await request('GET', '/notifications?limit=1', { token: ownToken });
   assert(n2.data.pagination && typeof n2.data.pagination.hasMore === 'boolean', 'notifications pagination shape');
+
+  // permanent deletion works for a product with no history (no archive step)
+  const scratch = await request('POST', '/products', {
+    token: ownToken,
+    body: {
+      name: 'Scratch Item',
+      price: 1,
+      stockQty: 0,
+      imageUrl: '01-nestea-apple.jpg',
+    },
+  });
+  const scratchId = scratch.data.product.id;
+  const scratchDel = await request('DELETE', `/products/${scratchId}/permanent`, { token: ownToken });
+  assert(scratchDel.status === 200 && scratchDel.data.id === scratchId, 'permanently delete product');
+  const afterScratch = await request('GET', '/products', { token: ownToken });
+  assert(
+    !afterScratch.data.products.some((p) => p.id === scratchId),
+    'deleted product removed from catalogue'
+  );
+
+  // permanent deletion keeps sales/restock history through the name snapshots
+  await request('DELETE', `/products/${productId}`, {
+    token: ownToken,
+    body: { reason: 'Cleanup (smoke test)' },
+  });
+  const hardDel = await request('DELETE', `/products/${productId}/permanent`, { token: ownToken });
+  assert(hardDel.status === 200 && hardDel.data.id === productId, 'permanently delete archived product');
+  const receiptAfter = await request('GET', `/sales/${sale.data.sale.id}`, { token: ownToken });
+  assert(
+    receiptAfter.status === 200 &&
+      receiptAfter.data.items[0].name === 'Widget' &&
+      receiptAfter.data.items[0].productId === null,
+    'sale history preserved after permanent delete'
+  );
+  const restockAfter = await request('GET', `/restock/${rid}`, { token: ownToken });
+  assert(
+    restockAfter.status === 200 &&
+      restockAfter.data.items[0].name === 'Widget' &&
+      restockAfter.data.items[0].productId === null,
+    'restock history preserved after permanent delete'
+  );
+  // The declined resent request is history too, but it must not be resendable
+  // now that its product is gone.
+  const ghostResend = await request('POST', `/restock/${resend.data.id}/resend`, {
+    token: ownToken,
+    body: { supplierId: supId },
+  });
+  assert(
+    ghostResend.status === 400 &&
+      /no longer exist/.test(ghostResend.data?.error?.message || ''),
+    'resend of permanently deleted product rejected'
+  );
 
   console.log(failed ? '\nSOME TESTS FAILED' : '\nALL TESTS PASSED');
 }

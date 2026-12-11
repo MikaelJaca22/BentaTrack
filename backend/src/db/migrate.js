@@ -10,6 +10,7 @@ const MONEY_COLUMNS = {
 // Migration creates tables and indexes only. No seed rows, no demo data.
 export function migrate() {
   migrateMoneyColumns();
+  ensureProductHistoryNullOnDelete();
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -54,7 +55,9 @@ export function migrate() {
     CREATE TABLE IF NOT EXISTS sale_items (
       id                    INTEGER PRIMARY KEY AUTOINCREMENT,
       sale_id               INTEGER NOT NULL REFERENCES sales(id),
-      product_id            INTEGER NOT NULL REFERENCES products(id),
+      -- Nullable and SET NULL so a product can be permanently deleted without
+      -- erasing its past sales; the name/price snapshots keep receipts intact.
+      product_id            INTEGER REFERENCES products(id) ON DELETE SET NULL,
       product_name_snapshot TEXT NOT NULL,
       unit_price_snapshot   INTEGER NOT NULL,
       quantity              INTEGER NOT NULL,
@@ -83,7 +86,9 @@ export function migrate() {
     CREATE TABLE IF NOT EXISTS restock_items (
       id                 INTEGER PRIMARY KEY AUTOINCREMENT,
       request_id         INTEGER NOT NULL REFERENCES restock_requests(id),
-      product_id         INTEGER NOT NULL REFERENCES products(id),
+      -- Same as sale_items: deleting a product keeps the request line and its
+      -- name snapshot, it only clears the link to the removed product.
+      product_id         INTEGER REFERENCES products(id) ON DELETE SET NULL,
       product_name_snapshot TEXT NOT NULL,
       quantity_requested INTEGER NOT NULL,
       quantity_delivered INTEGER,
@@ -167,6 +172,84 @@ function ensureProductArchiveColumns() {
   }
 }
 
+// Permanently deleting a product must not fail on (or erase) transaction
+// history. Older databases declared sale_items.product_id and
+// restock_items.product_id as NOT NULL with the default NO ACTION, so rebuild
+// those two tables to use ON DELETE SET NULL. The name/price snapshots remain,
+// which keeps receipts, reports, and restock logs readable. SQLite cannot
+// alter a foreign key in place, so this follows the same rebuild procedure as
+// migrateMoneyColumns(). It is a no-op once the tables already use SET NULL.
+function ensureProductHistoryNullOnDelete() {
+  const rebuilds = {
+    sale_items: {
+      create: `
+        CREATE TABLE sale_items_new (
+          id                    INTEGER PRIMARY KEY AUTOINCREMENT,
+          sale_id               INTEGER NOT NULL REFERENCES sales(id),
+          product_id            INTEGER REFERENCES products(id) ON DELETE SET NULL,
+          product_name_snapshot TEXT NOT NULL,
+          unit_price_snapshot   INTEGER NOT NULL,
+          quantity              INTEGER NOT NULL,
+          line_total            INTEGER NOT NULL
+        );`,
+      columns:
+        'id, sale_id, product_id, product_name_snapshot, unit_price_snapshot, quantity, line_total',
+    },
+    restock_items: {
+      create: `
+        CREATE TABLE restock_items_new (
+          id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+          request_id         INTEGER NOT NULL REFERENCES restock_requests(id),
+          product_id         INTEGER REFERENCES products(id) ON DELETE SET NULL,
+          product_name_snapshot TEXT NOT NULL,
+          quantity_requested INTEGER NOT NULL,
+          quantity_delivered INTEGER,
+          quantity_received  INTEGER
+        );`,
+      columns:
+        'id, request_id, product_id, product_name_snapshot, quantity_requested, quantity_delivered, quantity_received',
+    },
+  };
+
+  const pending = Object.keys(rebuilds).filter(needsProductFkSetNull);
+  if (pending.length === 0) return;
+
+  const foreignKeysWereOn = db.pragma('foreign_keys', { simple: true });
+  db.pragma('foreign_keys = OFF');
+  try {
+    db.transaction(() => {
+      for (const table of pending) {
+        const { create, columns } = rebuilds[table];
+        db.exec(create);
+        db.exec(
+          `INSERT INTO ${table}_new (${columns}) SELECT ${columns} FROM ${table};`
+        );
+        db.exec(`DROP TABLE ${table};`);
+        db.exec(`ALTER TABLE ${table}_new RENAME TO ${table};`);
+      }
+    })();
+  } finally {
+    if (foreignKeysWereOn) db.pragma('foreign_keys = ON');
+  }
+}
+
+// True when product_id is NOT NULL or still uses the default NO ACTION
+// foreign key, i.e. the table predates permanent product deletion.
+function needsProductFkSetNull(table) {
+  const exists = db
+    .prepare(`SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = ?`)
+    .get(table);
+  if (!exists) return false;
+  const columns = db.pragma(`table_info(${table})`);
+  const productId = columns.find((c) => c.name === 'product_id');
+  if (!productId) return false;
+  if (productId.notnull) return true;
+  const fk = db
+    .pragma(`foreign_key_list(${table})`)
+    .find((f) => f.from === 'product_id' && f.table === 'products');
+  return !fk || String(fk.on_delete || '').toUpperCase() !== 'SET NULL';
+}
+
 // Convert REAL money columns to INTEGER minor units in an existing database.
 //
 // SQLite cannot change a column's type with ALTER TABLE, so each affected table
@@ -212,7 +295,7 @@ function migrateMoneyColumns() {
       CREATE TABLE sale_items_new (
         id                    INTEGER PRIMARY KEY AUTOINCREMENT,
         sale_id               INTEGER NOT NULL REFERENCES sales(id),
-        product_id            INTEGER NOT NULL REFERENCES products(id),
+        product_id            INTEGER REFERENCES products(id) ON DELETE SET NULL,
         product_name_snapshot TEXT NOT NULL,
         unit_price_snapshot   INTEGER NOT NULL,
         quantity              INTEGER NOT NULL,

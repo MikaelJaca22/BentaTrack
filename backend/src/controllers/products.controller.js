@@ -252,6 +252,47 @@ export function remove(req, res, next) {
   }
 }
 
+// Permanently remove a product from the catalogue. Sale and restock line
+// items keep their name/price snapshots and simply lose the product link (see
+// the ON DELETE SET NULL migration), so receipts and reports stay intact.
+// Unread low-stock alerts for the removed product are cleared as well.
+export function removePermanently(req, res, next) {
+  try {
+    const existing = findOwned(req);
+    // An in-flight restock request would later try to add stock to a product
+    // that no longer exists. Ask the owner to finish it first.
+    const openRequest = db
+      .prepare(
+        `SELECT r.id
+         FROM restock_requests r
+         JOIN restock_items ri ON ri.request_id = r.id
+         WHERE ri.product_id = ?
+           AND r.status IN ('pending', 'accepted', 'delivered', 'discrepancy')
+         LIMIT 1`
+      )
+      .get(existing.id);
+    if (openRequest) {
+      throw new ApiError(
+        409,
+        `Product is part of open restock request #${openRequest.id}. Complete or resolve it before deleting the product.`
+      );
+    }
+    db.transaction(() => {
+      db.prepare(
+        `DELETE FROM notifications
+         WHERE reference_type = 'product' AND reference_id = ?`
+      ).run(existing.id);
+      db.prepare('DELETE FROM products WHERE id = ? AND owner_id = ?').run(
+        existing.id,
+        req.user.id
+      );
+    })();
+    res.json({ ok: true, id: existing.id });
+  } catch (e) {
+    next(e);
+  }
+}
+
 // Move an archived product back into the active catalogue.
 export function restore(req, res, next) {
   try {
