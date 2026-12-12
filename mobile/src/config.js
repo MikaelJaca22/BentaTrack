@@ -108,6 +108,8 @@ function resolveBaseUrl() {
 export const API_URL = resolveBaseUrl();
 
 // Static product photos are served from the API origin, not under /api.
+// Catalogue photos also ship bundled in the app (assets/products), which
+// ProductImage prefers; this resolver covers everything else.
 export const API_ORIGIN = API_URL.replace(/\/api\/?$/, '');
 
 // Resolve a media path returned by the API into a URL React Native can load.

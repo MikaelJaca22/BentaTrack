@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Image } from 'react-native';
 import { ImageOff } from 'lucide-react-native';
 import { assetUrl } from '../config.js';
+import { bundledProductImage } from '../utils/productImages.js';
 
 // Product photo with a neutral fallback. Photos are transparent-background
 // cutouts and the tile itself has no background fill and no border/outline,
@@ -16,6 +17,9 @@ export default function ProductImage({
   iconSize,
 }) {
   const [failed, setFailed] = useState(false);
+  // Catalogue photos ship in the app bundle (see utils/productImages.js);
+  // anything else falls back to the URL served from the API origin.
+  const bundled = bundledProductImage(src);
   const uri = assetUrl(src);
 
   useEffect(() => {
@@ -27,9 +31,9 @@ export default function ProductImage({
       className={`items-center justify-center ${className}`}
       style={{ width: size, height: size }}
     >
-      {uri && !failed ? (
+      {bundled || (uri && !failed) ? (
         <Image
-          source={{ uri }}
+          source={bundled ?? { uri }}
           accessibilityLabel={alt}
           resizeMode="contain"
           onError={() => setFailed(true)}
