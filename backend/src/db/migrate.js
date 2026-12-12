@@ -7,7 +7,8 @@ const MONEY_COLUMNS = {
   sale_items: ['unit_price_snapshot', 'line_total'],
 };
 
-// Migration creates tables and indexes only. No seed rows, no demo data.
+// Migration creates tables and indexes only, plus retiring catalogue
+// duplicates (see removeRetiredProducts). No seed rows, no demo data.
 export function migrate() {
   migrateMoneyColumns();
   ensureProductHistoryNullOnDelete();
@@ -142,6 +143,7 @@ export function migrate() {
 
   ensureProductImageColumn();
   ensureProductArchiveColumns();
+  removeRetiredProducts();
 
   // Partial unique index: enforce UNIQUE(owner_id, product_code) only when code is not null.
   db.exec(`
@@ -158,6 +160,35 @@ function ensureProductImageColumn() {
   if (!columns.some((c) => c.name === 'image_url')) {
     db.exec('ALTER TABLE products ADD COLUMN image_url TEXT');
   }
+}
+
+// Catalogue items removed from the catalogue after earlier seeds must
+// leave the system on every database, not only when the opt-in seed
+// script is re-run. Hard-delete by exact name: the history tables above
+// use ON DELETE SET NULL, so any sale/restock lines referencing the
+// product keep their name/price snapshots. Idempotent: absent rows are
+// untouched. i-Crispy Fry duplicated the AJINOMOTO Crispy Fry items; the
+// other names were generic/non-sellable lines removed from the catalogue.
+const RETIRED_PRODUCT_NAMES = [
+  'i-Crispy Fry',
+  'Dried Goods (Dark Bag)',
+  'Assorted Canned Goods',
+  'Bottled Water',
+  'Yellow Seasoning Sachets',
+  'Tasty Seasoning Packs',
+  'Hanging Snack Bags',
+  'Foil-Wrapped Dried Items',
+  'Cling Wrap (Rolls)',
+  'Paper Cups',
+  'Plastic Food Containers (with Lids)',
+  'Plastic Bags (Assorted Colors)',
+  'Electric Kettle',
+  'Blue-Wrapped Packs',
+];
+
+function removeRetiredProducts() {
+  const placeholders = RETIRED_PRODUCT_NAMES.map(() => '?').join(', ');
+  db.prepare(`DELETE FROM products WHERE name IN (${placeholders})`).run(...RETIRED_PRODUCT_NAMES);
 }
 
 // Archived products (moved out of the active catalogue instead of being

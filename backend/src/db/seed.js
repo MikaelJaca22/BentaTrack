@@ -81,7 +81,7 @@ const CATALOGUE = [
   { brand: null, name: 'Eggs (Tray)', category: 'Eggs', unit: 'tray', image: '54-eggs-tray.png', price: 26000, cost: 20800, stock: 50, reorder: 10 },
   // Grains, beans & dry goods (bulk). Sago/macaroni/mani pula prices are the
   // stall's tag prices; the rest follow DA palengke monitoring (monggo
-  // ₱116.87/kg national avg, Dec 2026). The last three are unidentified in
+  // ₱116.87/kg national avg, Dec 2026). The last two are unidentified in
   // the source photo and seeded generically - rename/reprice once known.
   { brand: null, name: 'Sago Pearls (Plain, Small)', category: 'Grains, Beans & Dry Goods', unit: 'kg', image: '55-sago-pearls-small.png', price: 12000, cost: 9600, stock: 50, reorder: 10 },
   { brand: null, name: 'Sago Pearls (Plain, Large)', category: 'Grains, Beans & Dry Goods', unit: 'kg', image: '56-sago-pearls-large.png', price: 12000, cost: 9600, stock: 50, reorder: 10 },
@@ -94,34 +94,31 @@ const CATALOGUE = [
   { brand: null, name: 'White Beans', category: 'Grains, Beans & Dry Goods', unit: 'kg', image: '63-white-beans.png', price: 9000, cost: 7200, stock: 50, reorder: 10 },
   { brand: null, name: 'Dried Chilies (Red, Bagged)', category: 'Grains, Beans & Dry Goods', unit: 'kg', image: '64-dried-chilies-red.png', price: 45000, cost: 36000, stock: 50, reorder: 10 },
   { brand: null, name: 'Dried Noodles (Yellow Bundles)', category: 'Grains, Beans & Dry Goods', unit: 'kg', image: '65-dried-noodles-yellow.png', price: 12000, cost: 9600, stock: 50, reorder: 10 },
-  { brand: null, name: 'Dried Goods (Dark Bag)', category: 'Grains, Beans & Dry Goods', unit: 'bag', image: '66-dried-goods-dark-bag.png', price: 18000, cost: 14400, stock: 50, reorder: 10 },
   { brand: null, name: 'White Powder (Bag)', category: 'Grains, Beans & Dry Goods', unit: 'bag', image: '67-white-powder-bag.png', price: 15000, cost: 12000, stock: 50, reorder: 10 },
   { brand: null, name: 'Dry Goods (Burlap Sack)', category: 'Grains, Beans & Dry Goods', unit: 'sack', image: '68-dry-goods-burlap-sack.png', price: 45000, cost: 36000, stock: 50, reorder: 10 },
   // Canned goods, priced per can. RAM Pork & Beans 390 g was ₱61/can in a
   // 2026 Puregold price notice; Hunt's generic follows its 230 g Pork &
-  // Beans at about ₱41; assorted is a generic placeholder per can.
+  // Beans at about ₱41.
   { brand: 'RAM', name: 'Pork & Beans', category: 'Canned Goods', unit: 'pc', image: '69-ram-pork-and-beans.png', price: 6100, cost: 4880, stock: 50, reorder: 10 },
   { brand: "Hunt's", name: 'Canned Goods', category: 'Canned Goods', unit: 'pc', image: '70-hunts-canned-goods.png', price: 4000, cost: 3200, stock: 50, reorder: 10 },
-  { brand: null, name: 'Assorted Canned Goods', category: 'Canned Goods', unit: 'pc', image: '71-assorted-canned-goods.png', price: 4500, cost: 3600, stock: 50, reorder: 10 },
   // Coffee, tea & beverages: only the lines not already in the original 32
   // pack catalogue (the other six stall lines duplicate #01-03/#05-08).
-  // Gold packs reuse the #08 Creamy Latte pack photo and the blue milk
-  // packs reuse #04 Bear Brand - no distinct freely-licensed photos of
-  // those packs were found. Prices: creamy twin pack ~₱18, milk 33 g
-  // sachet ₱12.65 retail, bottled water 500 ml ₱13-16.
+  // Gold packs reuse the #08 Creamy Latte pack photo - no distinct
+  // freely-licensed photo of the gold packs was found. Prices: creamy
+  // twin pack ~₱18, milk 33 g sachet ₱12.65 retail.
   { brand: 'NESCAFE', name: 'Creamy (Gold Pack)', category: 'Coffee, Tea & Beverages', unit: 'pc', image: '72-nescafe-creamy-gold-pack.png', price: 1800, cost: 1440, stock: 50, reorder: 10 },
   { brand: null, name: 'Milk Sachets (Blue Pack)', category: 'Coffee, Tea & Beverages', unit: 'pc', image: '73-milk-sachets-blue-pack.png', price: 1300, cost: 1040, stock: 50, reorder: 10 },
-  { brand: null, name: 'Bottled Water', category: 'Coffee, Tea & Beverages', unit: 'pc', image: '74-bottled-water.png', price: 1500, cost: 1200, stock: 50, reorder: 10 },
   // Seasonings & condiments: only lines with no counterpart in the
   // original 32 (Ginisa/Aji-Shio/Aji-no-moto/Umami/Knorr Cubes/Datu Puti
-  // already seeded there). Sarsaya sachets reuse the #17 Sarsaya pouch
-  // photo - no freely-licensed Sarsaya sachet photo was found.
+  // already seeded there). Sarsaya sachets and the larger pack reuse the #17
+  // Sarsaya 156 g pouch photo - no freely-licensed Sarsaya sachet or separate
+  // larger-pack photo was found. Pork Savor
+  // reuses the #20 All-in-One Seasoning Mix photo, which itself depicts a
+  // Pork Savor sachet - no freely-licensed Pork Savor pack photo was found.
   { brand: 'AJINOMOTO', name: 'Pork Savor', category: 'Seasonings & Condiments', unit: 'pc', image: '75-pork-savor.png', price: 800, cost: 640, stock: 50, reorder: 10 },
   { brand: null, name: 'Sarsaya Oyster Sauce (Sachets)', category: 'Seasonings & Condiments', unit: 'pc', image: '76-sarsaya-oyster-sauce-sachets.png', price: 600, cost: 480, stock: 50, reorder: 10 },
   { brand: null, name: 'Sarsaya Oyster Sauce (Larger Pack)', category: 'Seasonings & Condiments', unit: 'pc', image: '77-sarsaya-oyster-sauce-larger.png', price: 9500, cost: 7600, stock: 50, reorder: 10 },
-  { brand: null, name: 'Yellow Seasoning Sachets', category: 'Seasonings & Condiments', unit: 'pc', image: '78-yellow-seasoning-sachets.png', price: 700, cost: 560, stock: 50, reorder: 10 },
   { brand: null, name: 'Umami Burst', category: 'Seasonings & Condiments', unit: 'pc', image: '79-umami-burst.png', price: 800, cost: 640, stock: 50, reorder: 10 },
-  { brand: null, name: 'Tasty Seasoning Packs', category: 'Seasonings & Condiments', unit: 'pc', image: '80-tasty-seasoning-packs.png', price: 1500, cost: 1200, stock: 50, reorder: 10 },
   { brand: null, name: 'Cooking Oil (Bottled)', category: 'Seasonings & Condiments', unit: 'pc', image: '81-cooking-oil-bottled.png', price: 10000, cost: 8000, stock: 50, reorder: 10 },
   { brand: null, name: 'Chili Sauce (Bottled)', category: 'Seasonings & Condiments', unit: 'pc', image: '82-chili-sauce-bottled.png', price: 4500, cost: 3600, stock: 50, reorder: 10 },
   // Breading mixes: regular-size counterparts of the seeded party packs
@@ -130,23 +127,14 @@ const CATALOGUE = [
   // packs themselves are already seeded, so they are not duplicated here.
   { brand: 'AJINOMOTO', name: 'Crispy Fry (Original)', category: 'Breading Mixes', unit: 'pc', image: '83-crispy-fry-original.png', price: 2100, cost: 1680, stock: 50, reorder: 10 },
   { brand: 'AJINOMOTO', name: 'Crispy Fry (Spicy)', category: 'Breading Mixes', unit: 'pc', image: '84-crispy-fry-spicy.png', price: 2200, cost: 1760, stock: 50, reorder: 10 },
-  { brand: null, name: 'i-Crispy Fry', category: 'Breading Mixes', unit: 'pc', image: '85-i-crispy-fry.png', price: 1500, cost: 1200, stock: 50, reorder: 10 },
   { brand: 'AJINOMOTO', name: 'Tasty Boy All Purpose Breading Mix (Spicy)', category: 'Breading Mixes', unit: 'pc', image: '86-tasty-boy-spicy.png', price: 2500, cost: 2000, stock: 50, reorder: 10 },
-  // Snacks & sweets. The last four are unidentified in the source photo
-  // and seeded generically from sari-sari store imagery.
+  // Snacks & sweets. Snack Packs (Green) is unidentified in the source
+  // photo and seeded generically from sari-sari store imagery.
   { brand: null, name: 'Marshmallows', category: 'Snacks & Sweets', unit: 'pack', image: '87-marshmallows.png', price: 5000, cost: 4000, stock: 50, reorder: 10 },
   { brand: null, name: 'Snack Packs (Green)', category: 'Snacks & Sweets', unit: 'pack', image: '88-snack-packs-green.png', price: 3500, cost: 2800, stock: 50, reorder: 10 },
-  { brand: null, name: 'Hanging Snack Bags', category: 'Snacks & Sweets', unit: 'pc', image: '89-hanging-snack-bags.png', price: 1500, cost: 1200, stock: 50, reorder: 10 },
-  { brand: null, name: 'Foil-Wrapped Dried Items', category: 'Snacks & Sweets', unit: 'pack', image: '90-foil-wrapped-dried-items.png', price: 2000, cost: 1600, stock: 50, reorder: 10 },
-  { brand: null, name: 'Blue-Wrapped Packs', category: 'Snacks & Sweets', unit: 'pack', image: '91-blue-wrapped-packs.png', price: 2000, cost: 1600, stock: 50, reorder: 10 },
   // Non-food household/packaging supplies.
-  { brand: null, name: 'Cling Wrap (Rolls)', category: 'Non-Food', unit: 'pc', image: '92-cling-wrap-rolls.png', price: 6500, cost: 5200, stock: 50, reorder: 10 },
-  { brand: null, name: 'Paper Cups', category: 'Non-Food', unit: 'pack', image: '93-paper-cups.png', price: 7500, cost: 6000, stock: 50, reorder: 10 },
-  { brand: null, name: 'Plastic Food Containers (with Lids)', category: 'Non-Food', unit: 'pack', image: '94-plastic-food-containers.png', price: 8500, cost: 6800, stock: 50, reorder: 10 },
-  { brand: null, name: 'Plastic Bags (Assorted Colors)', category: 'Non-Food', unit: 'pack', image: '95-plastic-bags-assorted.png', price: 4000, cost: 3200, stock: 50, reorder: 10 },
   { brand: null, name: 'Kraft Paper Bags', category: 'Non-Food', unit: 'pack', image: '96-kraft-paper-bags.png', price: 5000, cost: 4000, stock: 50, reorder: 10 },
   { brand: null, name: 'Insecticide Spray Can', category: 'Non-Food', unit: 'pc', image: '97-insecticide-spray-can.png', price: 16500, cost: 13200, stock: 50, reorder: 10 },
-  { brand: null, name: 'Electric Kettle', category: 'Non-Food', unit: 'pc', image: '98-electric-kettle.png', price: 55000, cost: 44000, stock: 50, reorder: 10 },
 ];
 
 function upsertUser({ role, name, username, password }) {
@@ -185,6 +173,31 @@ const updateCategory = db.prepare(
    SET category = ?
    WHERE id = ? AND (category IS NULL OR category = ?)`
 );
+// Catalogue items removed after earlier seeds: delete by owner + name on
+// every seed run (sale/restock lines referencing the product keep their
+// name/price snapshots via ON DELETE SET NULL). i-Crispy Fry duplicated
+// the AJINOMOTO Crispy Fry items already in the catalogue (its photo
+// reused the #23 pack shot); the other lines were generic/non-sellable
+// items that do not belong in the catalogue.
+const deleteRemovedProduct = db.prepare(
+  `DELETE FROM products WHERE owner_id = ? AND name = ?`
+);
+const REMOVED_PRODUCTS = [
+  'i-Crispy Fry',
+  'Dried Goods (Dark Bag)',
+  'Assorted Canned Goods',
+  'Bottled Water',
+  'Yellow Seasoning Sachets',
+  'Tasty Seasoning Packs',
+  'Hanging Snack Bags',
+  'Foil-Wrapped Dried Items',
+  'Cling Wrap (Rolls)',
+  'Paper Cups',
+  'Plastic Food Containers (with Lids)',
+  'Plastic Bags (Assorted Colors)',
+  'Electric Kettle',
+  'Blue-Wrapped Packs',
+];
 const existingByName = new Map(
   db
     .prepare('SELECT id, name, category, image_url FROM products WHERE owner_id = ?')
@@ -196,7 +209,11 @@ let inserted = 0;
 let skipped = 0;
 let imagesBackfilled = 0;
 let categoriesBackfilled = 0;
+let removedProducts = 0;
 const run = db.transaction(() => {
+  for (const name of REMOVED_PRODUCTS) {
+    removedProducts += deleteRemovedProduct.run(ownerId, name).changes;
+  }
   for (const item of CATALOGUE) {
     const name = item.brand ? `${item.brand} ${item.name}` : item.name;
     const existing = existingByName.get(name);
@@ -247,4 +264,5 @@ console.log(`  Supplier: ${SUPPLIER.username} (id ${supplierId})`);
 console.log(`  Products inserted: ${inserted}, skipped: ${skipped}`);
 console.log(`  Product images backfilled: ${imagesBackfilled}`);
 console.log(`  Product categories backfilled: ${categoriesBackfilled}`);
+console.log(`  Removed catalogue products deleted: ${removedProducts}`);
 console.log(`  Total products for owner: ${db.prepare('SELECT COUNT(*) AS c FROM products WHERE owner_id = ?').get(ownerId).c}`);
