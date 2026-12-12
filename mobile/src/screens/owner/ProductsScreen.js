@@ -273,7 +273,7 @@ export default function ProductsScreen() {
   return (
     <View className="flex-1">
       <TopHeader title="Products" notificationsPopup />
-      <ScreenScroll>
+      <ScreenScroll showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}>
         <View className="mb-4 flex-row items-center gap-3">
           <SearchField
             value={search}

@@ -367,17 +367,34 @@ export default function Products() {
             />
           ) : (
             <div className="glass border rounded-xl overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[620px] text-sm">
+              <div className="overflow-x-hidden">
+                <table className="w-full table-fixed text-sm">
+                  {/* Fixed column widths (Product takes the rest) so the
+                      table always fits its card — no horizontal scrolling.
+                      Columns appear at the same breakpoints as their cells;
+                      below lg, Cost folds under Price and Reorder under
+                      Stock, and below md those values fold into the
+                      product cell instead (see below). */}
+                  <colgroup>
+                    <col />
+                    <col className="hidden w-[92px] md:table-column" />
+                    <col className="hidden w-[84px] md:table-column lg:w-[104px]" />
+                    <col className="hidden w-[84px] lg:table-column lg:w-[104px]" />
+                    <col className="w-[54px] md:w-[64px]" />
+                    <col className="hidden w-[62px] lg:table-column" />
+                    <col className="hidden w-[104px] md:table-column lg:w-[124px]" />
+                    <col className="hidden w-[84px] lg:table-column" />
+                    <col className="w-[132px] lg:w-[172px]" />
+                  </colgroup>
                   <thead>
                     <tr className="border-b border-gray200 text-left text-xs text-black">
                       <th className="px-3 py-2 font-semibold">Product</th>
-                      <th className="px-3 py-2 font-semibold">Category</th>
-                      <th className="px-3 py-2 font-semibold text-right">Price</th>
-                      <th className="hidden px-3 py-2 font-semibold text-right md:table-cell">Cost</th>
+                      <th className="hidden px-3 py-2 font-semibold md:table-cell">Category</th>
+                      <th className="hidden px-3 py-2 font-semibold text-right md:table-cell">Price</th>
+                      <th className="hidden px-3 py-2 font-semibold text-right lg:table-cell">Cost</th>
                       <th className="px-3 py-2 font-semibold text-right">Stock</th>
-                      <th className="px-3 py-2 font-semibold text-right">Reorder</th>
-                      <th className="px-3 py-2 font-semibold text-right">Stock value</th>
+                      <th className="hidden px-3 py-2 font-semibold text-right lg:table-cell">Reorder</th>
+                      <th className="hidden px-3 py-2 font-semibold text-right md:table-cell">Stock value</th>
                       <th className="hidden px-3 py-2 font-semibold lg:table-cell">Status</th>
                       <th className="px-3 py-2">
                         <span className="sr-only">Actions</span>
@@ -388,16 +405,16 @@ export default function Products() {
                     {visible.map((p) => (
                       <tr key={p.id} className={`hover:bg-white/40 ${p.isActive ? '' : 'opacity-60'}`}>
                         <td className="px-3 py-2">
-                          <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex items-center gap-2 min-w-0 sm:gap-3">
                             <ProductImage
                               src={p.imageUrl}
                               alt={p.name}
-                              className="w-10 h-10 shrink-0"
+                              className="w-8 h-8 shrink-0 sm:w-10 sm:h-10"
                               iconSize={16}
                             />
                             <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <p className="font-medium text-black break-words">{p.name}</p>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <p className="font-medium text-black [overflow-wrap:anywhere]">{p.name}</p>
                                 {p.isLow && p.isActive ? (
                                   <Badge status="low">
                                     <AlertTriangle size={12} strokeWidth={1.5}  color="#D97706" /> Low
@@ -408,6 +425,15 @@ export default function Products() {
                               {p.productCode ? (
                                 <p className="text-xs text-black">{p.productCode}</p>
                               ) : null}
+                              {/* Below md the Category/Price/Cost/Reorder/Stock
+                                  value columns are hidden so the table fits the
+                                  screen with no horizontal scrolling; their
+                                  values are folded into this line instead. */}
+                              <p className="text-xs text-black md:hidden">
+                                {formatMoney(p.price)} each · {p.category || '—'} · Reorder{' '}
+                                {p.reorderLevel} · Cost {formatMoney(p.cost)} · Value{' '}
+                                {formatMoney(p.cost * p.stockQty)}
+                              </p>
                               {!p.isActive ? (
                                 <p className="text-xs text-black">
                                   Archived
@@ -418,27 +444,31 @@ export default function Products() {
                             </div>
                           </div>
                         </td>
-                        <td className="px-3 py-2 text-xs text-black whitespace-nowrap">
+                        <td className="hidden px-3 py-2 text-xs text-black md:table-cell">
                           {p.category || '—'}
                         </td>
-                        <td className="px-3 py-2 text-right text-black whitespace-nowrap">
+                        <td className="hidden px-3 py-2 text-right text-black md:table-cell">
                           {formatMoney(p.price)}
+                          <span className="block text-xs lg:hidden">Cost {formatMoney(p.cost)}</span>
                         </td>
-                        <td className="hidden px-3 py-2 text-right text-black whitespace-nowrap md:table-cell">
+                        <td className="hidden px-3 py-2 text-right text-black lg:table-cell">
                           {formatMoney(p.cost)}
                         </td>
-                        <td className="px-3 py-2 text-right font-medium text-black whitespace-nowrap">
+                        <td className="px-3 py-2 text-right font-medium text-black">
                           {p.stockQty} <span className="text-xs font-normal">{p.unit}</span>
+                          <span className="hidden text-xs font-normal md:block lg:hidden">
+                            Reorder {p.reorderLevel}
+                          </span>
                         </td>
-                        <td className="px-3 py-2 text-right text-black">{p.reorderLevel}</td>
-                        <td className="px-3 py-2 text-right text-black whitespace-nowrap">
+                        <td className="hidden px-3 py-2 text-right text-black lg:table-cell">{p.reorderLevel}</td>
+                        <td className="hidden px-3 py-2 text-right text-black md:table-cell">
                           {formatMoney(p.cost * p.stockQty)}
                         </td>
-                        <td className="hidden px-3 py-2 text-xs text-black whitespace-nowrap lg:table-cell">
+                        <td className="hidden px-3 py-2 text-xs text-black lg:table-cell">
                           {stockStatus(p)}
                         </td>
                         <td className="px-3 py-2">
-                          <div className="flex gap-1 justify-end stock-actions">
+                          <div className="flex flex-wrap gap-1 justify-end stock-actions">
                             {p.isActive ? (
                               <button
                                 onClick={() => openAdjust(p)}
