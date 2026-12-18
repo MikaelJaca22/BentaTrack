@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { Search, SquarePen, SquarePlus, Trash, Trash2, SlidersHorizontal, AlertTriangle, ArchiveRestore } from 'lucide-react';
+import { Search, SquarePen, SquarePlus, Trash, Trash2, SlidersHorizontal, AlertTriangle, ArchiveRestore, ImagePlus, X } from 'lucide-react';
 import client, { extractError } from '../../api/client.js';
 import { formatMoney, formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.jsx';
@@ -45,7 +45,12 @@ const empty = {
   cost: '',
   stockQty: '',
   reorderLevel: '',
+  imageUrl: '',
 };
+
+// Mirrors the backend upload limits.
+const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 export default function Products() {
   const toast = useToast();
@@ -60,6 +65,9 @@ export default function Products() {
   const [form, setForm] = useState(empty);
   const [formErr, setFormErr] = useState({});
   const [busy, setBusy] = useState(false);
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
+  const [imageErr, setImageErr] = useState('');
 
   const [adjust, setAdjust] = useState(null);
   const [adjustForm, setAdjustForm] = useState({ quantity: '', reason: '' });
@@ -127,9 +135,27 @@ export default function Products() {
     return sorted;
   }, [products, stockFilter, sortMode]);
 
+  // Local file previews use object URLs; release them when replaced or closed.
+  useEffect(() => {
+    if (!imagePreview || !imagePreview.startsWith('blob:')) return undefined;
+    return () => URL.revokeObjectURL(imagePreview);
+  }, [imagePreview]);
+
+  function resetImageState(url = null) {
+    setImageFile(null);
+    setImagePreview(url);
+    setImageErr('');
+  }
+
+  function closeEditor() {
+    resetImageState();
+    setEditing(null);
+  }
+
   function openNew() {
     setForm(empty);
     setFormErr({});
+    resetImageState();
     setEditing('new');
   }
   function openEdit(p) {
@@ -141,9 +167,35 @@ export default function Products() {
       cost: String(p.cost),
       stockQty: String(p.stockQty),
       reorderLevel: String(p.reorderLevel),
+      imageUrl: p.imageUrl || '',
     });
     setFormErr({});
+    resetImageState(p.imageUrl || null);
     setEditing(p);
+  }
+
+  function pickImage(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setImageErr('Use a PNG, JPEG or WebP image');
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setImageErr('Image must be 5 MB or smaller');
+      return;
+    }
+    setImageErr('');
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  }
+
+  function removeImage() {
+    setImageFile(null);
+    setImagePreview(null);
+    setImageErr('');
+    setForm((f) => ({ ...f, imageUrl: '' }));
   }
 
   function validateForm() {
@@ -161,16 +213,26 @@ export default function Products() {
   async function save() {
     if (!validateForm()) return;
     setBusy(true);
-    const payload = {
-      name: form.name.trim(),
-      category: form.category || null,
-      unit: form.unit || 'pc',
-      price: Number(form.price),
-      cost: form.cost === '' ? 0 : Number(form.cost),
-      stockQty: form.stockQty === '' ? 0 : Number(form.stockQty),
-      reorderLevel: form.reorderLevel === '' ? 0 : Number(form.reorderLevel),
-    };
     try {
+      // Upload the picked file first; the returned media URL is stored on the
+      // product. Without a new file the existing image (or its removal) wins.
+      let imageUrl = form.imageUrl || null;
+      if (imageFile) {
+        const upload = await client.post('/products/image', imageFile, {
+          headers: { 'Content-Type': imageFile.type },
+        });
+        imageUrl = upload.data.imageUrl;
+      }
+      const payload = {
+        name: form.name.trim(),
+        category: form.category || null,
+        unit: form.unit || 'pc',
+        price: Number(form.price),
+        cost: form.cost === '' ? 0 : Number(form.cost),
+        stockQty: form.stockQty === '' ? 0 : Number(form.stockQty),
+        reorderLevel: form.reorderLevel === '' ? 0 : Number(form.reorderLevel),
+        imageUrl,
+      };
       if (editing === 'new') {
         await client.post('/products', payload);
         toast.success('Product added');
@@ -178,7 +240,7 @@ export default function Products() {
         await client.put(`/products/${editing.id}`, payload);
         toast.success('Product updated');
       }
-      setEditing(null);
+      closeEditor();
       await load();
       if (ctx.refreshUnread) ctx.refreshUnread();
     } catch (e) {
@@ -525,11 +587,11 @@ export default function Products() {
       {/* Add / Edit modal */}
       <Modal
         open={!!editing}
-        onClose={() => setEditing(null)}
+        onClose={closeEditor}
         title={editing === 'new' ? 'Add Product' : 'Edit Product'}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setEditing(null)} disabled={busy}>
+            <Button variant="secondary" onClick={closeEditor} disabled={busy}>
               Cancel
             </Button>
             <Button onClick={save} disabled={busy}>
@@ -539,6 +601,43 @@ export default function Products() {
         }
       >
         <div className="space-y-3">
+          <div>
+            <span className="mb-1 block text-xs font-medium text-black">Product image</span>
+            <div className="flex items-center gap-3">
+              <ProductImage
+                src={imagePreview || form.imageUrl}
+                alt="Product preview"
+                className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-gray300 bg-white/40"
+                iconSize={20}
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="glass-field inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium text-black transition-colors hover:bg-gray100">
+                    <ImagePlus size={16} strokeWidth={1.5} color="#2563EB" />
+                    {imagePreview || form.imageUrl ? 'Replace image' : 'Upload image'}
+                    <input
+                      type="file"
+                      accept={ALLOWED_IMAGE_TYPES.join(',')}
+                      className="sr-only"
+                      onChange={pickImage}
+                    />
+                  </label>
+                  {imagePreview || form.imageUrl ? (
+                    <button
+                      type="button"
+                      onClick={removeImage}
+                      className="inline-flex items-center gap-1 rounded-xl px-2 py-2 text-xs font-medium text-black transition-colors hover:bg-gray100 hover:!shadow-none"
+                    >
+                      <X size={14} strokeWidth={1.5} color="#475569" />
+                      Remove
+                    </button>
+                  ) : null}
+                </div>
+                <p className="mt-1 text-xs text-black">PNG, JPEG or WebP · up to 5 MB</p>
+                {imageErr ? <p className="mt-1 text-xs font-medium text-black">{imageErr}</p> : null}
+              </div>
+            </div>
+          </div>
           <Input
             label="Name"
             value={form.name}

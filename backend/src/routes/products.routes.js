@@ -1,9 +1,12 @@
 import { Router } from 'express';
+import express from 'express';
 import { verifyToken, requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
+import { PRODUCT_IMAGE_MIME_TYPES } from '../utils/productImages.js';
 import {
   list,
   gallery,
+  uploadImage,
   create,
   update,
   remove,
@@ -27,6 +30,14 @@ router.get('/gallery', gallery);
 router.use(requireRole('store_owner'));
 
 router.get('/', list);
+// Raw image body (not multipart): the client sends the file bytes with the
+// image's Content-Type. Stored under /media/products/uploads and served
+// publicly. 5 MB cap keeps a single request from exhausting memory/disk.
+router.post(
+  '/image',
+  express.raw({ type: PRODUCT_IMAGE_MIME_TYPES, limit: '5mb' }),
+  uploadImage
+);
 router.post('/', validate(createProductSchema), create);
 router.put('/:id', validate(updateProductSchema), update);
 router.delete('/:id', validate(archiveProductSchema), remove);

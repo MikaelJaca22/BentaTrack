@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const backendDir = path.resolve(__dirname, '..');
@@ -42,6 +43,16 @@ async function request(method, pathUrl, { token, body } = {}) {
     headers,
     body: body ? JSON.stringify(body) : undefined,
   });
+  let data = null;
+  const text = await res.text();
+  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  return { status: res.status, data };
+}
+
+async function rawRequest(pathUrl, { token, body, contentType } = {}) {
+  const headers = { 'Content-Type': contentType };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`${baseUrl}${pathUrl}`, { method: 'POST', headers, body });
   let data = null;
   const text = await res.text();
   try { data = text ? JSON.parse(text) : null; } catch { data = text; }
@@ -117,6 +128,55 @@ async function main() {
     media.status === 200 && media.headers.get('content-type')?.startsWith('image/png'),
     'product image served'
   );
+
+  // product photo upload: raw image bytes are stored under the public media
+  // folder, re-encoded as a transparent PNG, and served back; spoofed content
+  // and non-owner roles are rejected
+  const png = await sharp({
+    create: { width: 12, height: 12, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 1 } },
+  })
+    .composite([
+      {
+        input: await sharp({
+          create: { width: 4, height: 4, channels: 4, background: { r: 200, g: 20, b: 20, alpha: 1 } },
+        })
+          .png()
+          .toBuffer(),
+        left: 4,
+        top: 4,
+      },
+    ])
+    .png()
+    .toBuffer();
+  const up = await rawRequest('/products/image', { token: ownToken, body: png, contentType: 'image/png' });
+  assert(
+    up.status === 201 && /^\/media\/products\/uploads\/.+\.png$/.test(up.data.imageUrl || ''),
+    'upload product image'
+  );
+  const upMedia = await fetch(`http://localhost:${port}${up.data.imageUrl}`);
+  const upDecoded = await sharp(Buffer.from(await upMedia.arrayBuffer()))
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const alphaAt = (x, y) => upDecoded.data[(y * upDecoded.info.width + x) * 4 + 3];
+  assert(
+    upMedia.status === 200 &&
+      upMedia.headers.get('content-type')?.startsWith('image/png') &&
+      alphaAt(0, 0) === 0 &&
+      alphaAt(6, 6) === 255,
+    'uploaded product image served with transparent background'
+  );
+  const badUp = await rawRequest('/products/image', {
+    token: ownToken,
+    body: Buffer.from('not an image'),
+    contentType: 'image/png',
+  });
+  assert(badUp.status === 400, 'spoofed image upload rejected');
+  const supUp = await rawRequest('/products/image', { token: supToken, body: png, contentType: 'image/png' });
+  assert(supUp.status === 403, 'supplier cannot upload product image');
+  rmSync(path.join(backendDir, 'public', 'products', 'uploads', path.basename(up.data.imageUrl)), {
+    force: true,
+  });
 
   // duplicate product code rejected (create another with same code? none; test price negative)
   const badProd = await request('POST', '/products', { token: ownToken, body: { name: 'Bad', price: -1 } });

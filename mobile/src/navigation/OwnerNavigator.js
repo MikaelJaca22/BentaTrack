@@ -26,9 +26,20 @@ import {
   useTabBarVisibility,
 } from '../context/TabBarVisibilityContext.js';
 import { stackScreenOptions, tabScreenOptions } from './options.js';
+import { colorForIcon, toneForIcon } from '../utils/iconColors.js';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
+
+// Each tab keeps its semantic icon color in the bar; the active tab's label
+// and pill use the same tint instead of the neutral black/gray state.
+function tabOptions(Icon, iconSize) {
+  return {
+    tabBarIcon: () => <Icon size={iconSize} color={colorForIcon(Icon)} strokeWidth={1.5} />,
+    tabBarActiveTintColor: colorForIcon(Icon),
+    tabBarActiveBackgroundColor: toneForIcon(Icon)?.background,
+  };
+}
 
 function OwnerTabsInner() {
   const insets = useSafeAreaInsets();
@@ -47,47 +58,27 @@ function OwnerTabsInner() {
       <Tab.Screen
         name="Home"
         component={DashboardScreen}
-        options={{
-          tabBarIcon: () => (
-            <LayoutDashboard size={iconSize} color="#0F766E" strokeWidth={1.5} />
-          ),
-        }}
+        options={tabOptions(LayoutDashboard, iconSize)}
       />
       <Tab.Screen
         name="Sale"
         component={NewSaleScreen}
-        options={{
-          tabBarIcon: () => (
-            <ShoppingCart size={iconSize} color="#16A34A" strokeWidth={1.5} />
-          ),
-        }}
+        options={tabOptions(ShoppingCart, iconSize)}
       />
       <Tab.Screen
         name="Stock"
         component={ProductsScreen}
-        options={{
-          tabBarIcon: () => (
-            <Package size={iconSize} color="#0F766E" strokeWidth={1.5} />
-          ),
-        }}
+        options={tabOptions(Package, iconSize)}
       />
       <Tab.Screen
         name="Restock"
         component={RestockScreen}
-        options={{
-          tabBarIcon: () => (
-            <Truck size={iconSize} color="#7C3AED" strokeWidth={1.5} />
-          ),
-        }}
+        options={tabOptions(Truck, iconSize)}
       />
       <Tab.Screen
         name="More"
         component={MoreScreen}
-        options={{
-          tabBarIcon: () => (
-            <MoreHorizontal size={iconSize} color="#475569" strokeWidth={1.5} />
-          ),
-        }}
+        options={tabOptions(MoreHorizontal, iconSize)}
       />
     </Tab.Navigator>
   );

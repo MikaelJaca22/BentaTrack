@@ -4,7 +4,7 @@ import { ApiError } from '../middleware/errorHandler.js';
 import { parseBool, likePattern, LIKE_ESCAPE } from '../utils/query.js';
 import { toMinor, toMajor } from '../utils/money.js';
 import { raiseLowStockAlerts } from '../utils/stockAlerts.js';
-import { normalizeImageUrl, resolveProductImage } from '../utils/productImages.js';
+import { normalizeImageUrl, resolveProductImage, saveProductImage } from '../utils/productImages.js';
 import { toIsoUtc } from '../utils/datetime.js';
 
 export const createProductSchema = z.object({
@@ -121,6 +121,21 @@ export function gallery(req, res, next) {
       .map((row) => ({ id: row.id, name: row.name, imageUrl: resolveProductImage(row) }))
       .filter((row) => row.imageUrl);
     res.json({ images, total: images.length });
+  } catch (e) {
+    next(e);
+  }
+}
+
+// Raw image upload for product photos. The file is written under the public
+// media folder (served by app.js at /media/products) and its URL is returned
+// so the client can attach it to a product on create/update.
+export async function uploadImage(req, res, next) {
+  try {
+    const imageUrl = await saveProductImage(req.body, req.headers['content-type']);
+    if (!imageUrl) {
+      throw new ApiError(400, 'Upload a PNG, JPEG or WebP image (max 5 MB)');
+    }
+    res.status(201).json({ imageUrl });
   } catch (e) {
     next(e);
   }

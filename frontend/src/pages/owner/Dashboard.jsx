@@ -14,6 +14,7 @@ import { useToast } from '../../components/Toast.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import Badge from '../../components/Badge.jsx';
+import { toneForIcon } from '../../utils/iconColors.js';
 import {
   SummaryCard,
   SummaryBarList,
@@ -330,7 +331,7 @@ export default function Dashboard() {
             action={
               <Link to="/owner/sale">
                 <button className="glass-field inline-flex items-center gap-1.5 text-black border border-black rounded-xl px-4 py-2.5 text-sm font-medium touch-target">
-                  <Tag size={14} strokeWidth={1.5} /> New Sale
+                  <Tag size={14} strokeWidth={1.5}  color="#2563EB" /> New Sale
                 </button>
               </Link>
             }
@@ -378,8 +379,13 @@ export default function Dashboard() {
 }
 
 function StatCard({ icon: Icon, label, value, sub, to, iconColor, iconFill }) {
+  const tone = toneForIcon(Icon);
   const inner = (
-    <div className="glass border rounded-xl p-4 h-full hover:border-primary transition-colors">
+    <div
+      className={`${
+        tone ? `${tone.tint} rounded-xl` : 'glass border rounded-xl hover:border-primary'
+      } p-4 h-full transition-colors`}
+    >
       <div className="flex items-center gap-2 text-black">
         <Icon size={16} color={iconColor} fill={iconFill ?? 'none'} />
         <span className="text-xs font-medium">{label}</span>

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Mail, CheckCircle2, ArrowUpFromLine, ArrowRight } from 'lucide-react';
 import client from '../../api/client.js';
 import { useToast } from '../../components/Toast.jsx';
-import { colorForIcon, fillForIcon } from '../../utils/iconColors.js';
+import { colorForIcon, fillForIcon, toneForIcon } from '../../utils/iconColors.js';
 import { SkeletonList } from '../../components/Skeleton.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import Badge from '../../components/Badge.jsx';
@@ -252,8 +252,9 @@ export default function SupplierDashboard() {
 }
 
 function Stat({ icon: Icon, label, value }) {
+  const tone = toneForIcon(Icon);
   return (
-    <div className="glass border rounded-xl p-4">
+    <div className={`${tone ? tone.tint : 'glass border'} rounded-xl p-4`}>
       <div className="flex items-center gap-2 text-black">
         <Icon size={15} color={colorForIcon(Icon)} fill={fillForIcon(Icon)} />
         <span className="text-[11px] font-medium">{label}</span>

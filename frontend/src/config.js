@@ -72,8 +72,11 @@ export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/ap
 export const API_ORIGIN = API_URL.replace(/\/api\/?$/, '');
 
 // Resolve a media path returned by the API into a URL the browser can load.
+// Object URLs from local file previews (blob:) are already loadable as-is.
 export function assetUrl(path) {
   if (!path) return null;
-  if (/^(https?:)?\/\//i.test(path) || path.startsWith('data:')) return path;
+  if (/^(https?:)?\/\//i.test(path) || path.startsWith('data:') || path.startsWith('blob:')) {
+    return path;
+  }
   return `${API_ORIGIN}${path.startsWith('/') ? '' : '/'}${path}`;
 }

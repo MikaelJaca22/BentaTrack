@@ -94,32 +94,46 @@ export function colorForIcon(Icon, fallback) {
 // `surface` goes on the button, `text` on its label.
 const ICON_TONES = {
   '#D97706': {
+    tint: 'border border-amber-600 bg-amber-50',
     surface: 'border border-amber-600 bg-amber-50 hover:bg-amber-100 active:bg-amber-100',
     text: 'text-amber-700',
+    background: '#FFFBEB',
   },
   '#16A34A': {
+    tint: 'border border-green-600 bg-green-50',
     surface: 'border border-green-600 bg-green-50 hover:bg-green-100 active:bg-green-100',
     text: 'text-green-700',
+    background: '#F0FDF4',
   },
   '#475569': {
+    tint: 'border border-slate-500 bg-slate-50',
     surface: 'border border-slate-500 bg-slate-50 hover:bg-slate-100 active:bg-slate-100',
     text: 'text-slate-700',
+    background: '#F8FAFC',
   },
   '#7C3AED': {
+    tint: 'border border-violet-600 bg-violet-50',
     surface: 'border border-violet-600 bg-violet-50 hover:bg-violet-100 active:bg-violet-100',
     text: 'text-violet-700',
+    background: '#F5F3FF',
   },
   '#2563EB': {
+    tint: 'border border-blue-600 bg-blue-50',
     surface: 'border border-blue-600 bg-blue-50 hover:bg-blue-100 active:bg-blue-100',
     text: 'text-blue-700',
+    background: '#EFF6FF',
   },
   '#0F766E': {
+    tint: 'border border-teal-700 bg-teal-50',
     surface: 'border border-teal-700 bg-teal-50 hover:bg-teal-100 active:bg-teal-100',
     text: 'text-teal-700',
+    background: '#F0FDFA',
   },
   '#DC2626': {
+    tint: 'border border-red-600 bg-red-50',
     surface: 'border border-red-600 bg-red-50 hover:bg-red-100 active:bg-red-100',
     text: 'text-red-700',
+    background: '#FEF2F2',
   },
 };
 

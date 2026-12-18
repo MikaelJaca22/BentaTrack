@@ -15,9 +15,20 @@ import {
   useTabBarVisibility,
 } from '../context/TabBarVisibilityContext.js';
 import { stackScreenOptions, tabScreenOptions } from './options.js';
+import { colorForIcon, toneForIcon } from '../utils/iconColors.js';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
+
+// Each tab keeps its semantic icon color in the bar; the active tab's label
+// and pill use the same tint instead of the neutral black/gray state.
+function tabOptions(Icon, iconSize) {
+  return {
+    tabBarIcon: () => <Icon size={iconSize} color={colorForIcon(Icon)} strokeWidth={1.5} />,
+    tabBarActiveTintColor: colorForIcon(Icon),
+    tabBarActiveBackgroundColor: toneForIcon(Icon)?.background,
+  };
+}
 
 function SupplierTabsInner() {
   const insets = useSafeAreaInsets();
@@ -36,29 +47,17 @@ function SupplierTabsInner() {
       <Tab.Screen
         name="Home"
         component={SupplierDashboardScreen}
-        options={{
-          tabBarIcon: () => (
-            <LayoutDashboard size={iconSize} color="#0F766E" strokeWidth={1.5} />
-          ),
-        }}
+        options={tabOptions(LayoutDashboard, iconSize)}
       />
       <Tab.Screen
         name="Requests"
         component={RequestsScreen}
-        options={{
-          tabBarIcon: () => (
-            <Inbox size={iconSize} color="#2563EB" strokeWidth={1.5} />
-          ),
-        }}
+        options={tabOptions(Inbox, iconSize)}
       />
       <Tab.Screen
         name="History"
         component={HistoryScreen}
-        options={{
-          tabBarIcon: () => (
-            <History size={iconSize} color="#475569" strokeWidth={1.5} />
-          ),
-        }}
+        options={tabOptions(History, iconSize)}
       />
     </Tab.Navigator>
   );

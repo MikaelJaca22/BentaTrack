@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { colorForIcon } from '../utils/iconColors.js';
+import { colorForIcon, toneForIcon } from '../utils/iconColors.js';
 
 // Bottom navigation bar, shown on every screen size and on every route. It
 // appears and disappears as needed: scrolling down slides it away so content
@@ -45,30 +45,35 @@ export default function BottomNav({ items }) {
         visible ? 'translate-y-0' : 'translate-y-full pointer-events-none'
       }`}
     >
-      {items.map((it) => (
-        <NavLink
-          key={it.to}
-          to={it.to}
-          end={it.end}
-          className={({ isActive }) =>
-            `nav-tab flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-lg flex-1 min-h-[56px] border ${
-              isActive
-                ? 'nav-tab-active border-black bg-gray100 text-primary font-semibold'
-                : 'border-transparent text-black font-medium'
-            }`
-          }
-        >
-          <div className="relative">
-            <it.icon size={20} strokeWidth={1.5} color={colorForIcon(it.icon)} />
-            {it.badge ? (
-              <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-white text-black text-[9px] flex items-center justify-center">
-                {it.badge > 9 ? '9+' : it.badge}
-              </span>
-            ) : null}
-          </div>
-          <span className="text-[11px] leading-tight text-center">{it.short || it.label}</span>
-        </NavLink>
-      ))}
+      {items.map((it) => {
+        const tone = toneForIcon(it.icon);
+        return (
+          <NavLink
+            key={it.to}
+            to={it.to}
+            end={it.end}
+            className={({ isActive }) =>
+              `nav-tab flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-lg flex-1 min-h-[56px] border ${
+                isActive
+                  ? `nav-tab-active ${
+                      tone ? `${tone.tint} ${tone.text}` : 'border-black bg-gray100 text-primary'
+                    } font-semibold`
+                  : 'border-transparent text-black font-medium'
+              }`
+            }
+          >
+            <div className="relative">
+              <it.icon size={20} strokeWidth={1.5} color={colorForIcon(it.icon)} />
+              {it.badge ? (
+                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-white text-black text-[9px] flex items-center justify-center">
+                  {it.badge > 9 ? '9+' : it.badge}
+                </span>
+              ) : null}
+            </div>
+            <span className="text-[11px] leading-tight text-center">{it.short || it.label}</span>
+          </NavLink>
+        );
+      })}
     </nav>
   );
 }

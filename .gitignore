@@ -13,6 +13,9 @@ backend/data/
 *.db-wal
 *.db-shm
 
+# Owner-uploaded product photos (served at runtime, created on first upload)
+backend/public/products/uploads/
+
 # Build output
 frontend/dist/
 mobile/dist/

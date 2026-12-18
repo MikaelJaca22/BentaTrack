@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Inbox, CheckCircle2, Truck, ArrowRight } from 'lucide-react-native';
 import client from '../../api/client.js';
 import { useToast } from '../../components/Toast.js';
@@ -18,7 +19,7 @@ import {
   SummaryColumnChart,
 } from '../../components/SummaryGraphs.js';
 import { useResponsive } from '../../theme.js';
-import { colorForIcon, fillForIcon } from '../../utils/iconColors.js';
+import { colorForIcon, fillForIcon, toneForIcon } from '../../utils/iconColors.js';
 
 export default function SupplierDashboardScreen() {
   const toast = useToast();
@@ -106,7 +107,11 @@ export default function SupplierDashboardScreen() {
   ];
 
   return (
-    <View className="flex-1">
+    <LinearGradient
+      colors={['#F7F7F7', '#FFFFFF', '#F5F5F5']}
+      locations={[0, 0.5, 1]}
+      style={{ flex: 1 }}
+    >
       <TopHeader title="Dashboard" notificationsPopup />
       <ScreenScroll>
         {loading ? (
@@ -263,14 +268,15 @@ export default function SupplierDashboardScreen() {
           </>
         )}
       </ScreenScroll>
-    </View>
+    </LinearGradient>
   );
 }
 
 function Stat({ icon: Icon, label, value, width, compact }) {
+  const tone = toneForIcon(Icon);
   return (
-    <GlassSurface style={{ width }}>
-      <View className={compact ? 'p-3' : 'p-4'}>
+    <GlassSurface style={{ width }} borderColor={tone ? 'transparent' : undefined}>
+      <View className={`${compact ? 'p-3' : 'p-4'} ${tone ? `${tone.tint} rounded-xl` : ''}`}>
         <View className="flex-row items-center gap-1.5">
           <Icon size={15} color={colorForIcon(Icon, '#525252')} fill={fillForIcon(Icon)} strokeWidth={1.5} />
           <Text

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   ShoppingCart,
   AlertTriangle,
@@ -29,6 +30,7 @@ import {
   compactMoney,
 } from '../../components/SummaryGraphs.js';
 import { statColumns, useResponsive } from '../../theme.js';
+import { toneForIcon } from '../../utils/iconColors.js';
 
 export default function DashboardScreen() {
   const toast = useToast();
@@ -187,7 +189,11 @@ export default function DashboardScreen() {
   ];
 
   return (
-    <View className="flex-1">
+    <LinearGradient
+      colors={['#F7F7F7', '#FFFFFF', '#F5F5F5']}
+      locations={[0, 0.5, 1]}
+      style={{ flex: 1 }}
+    >
       <TopHeader title="Dashboard" notificationsPopup />
       <ScreenScroll>
         {loading ? (
@@ -222,10 +228,12 @@ export default function DashboardScreen() {
                 sub="restock in flight"
                 width={cardWidth}
               />
-              <GlassSurface style={{ width: cardWidth }}>
+              <GlassSurface style={{ width: cardWidth }} borderColor="transparent">
                 <Pressable
                   onPress={() => navigation.navigate('Sale')}
-                  className="justify-center p-4 active:opacity-70"
+                  className={`justify-center p-4 active:opacity-70 ${
+                    toneForIcon(Tag)?.tint || ''
+                  } rounded-xl`}
                 >
                   <View className="flex-row items-center gap-2">
                     <Tag size={16} color="#2563EB" fill="#DBEAFE" strokeWidth={1.5}  />
@@ -408,15 +416,16 @@ export default function DashboardScreen() {
           </>
         )}
       </ScreenScroll>
-    </View>
+    </LinearGradient>
   );
 }
 
 function Stat({ icon: Icon, label, value, sub, width, iconColor, iconFill }) {
   const { isCompact } = useResponsive();
+  const tone = toneForIcon(Icon);
   return (
-    <GlassSurface style={{ width }}>
-      <View className="p-4">
+    <GlassSurface style={{ width }} borderColor={tone ? 'transparent' : undefined}>
+      <View className={`p-4 ${tone ? `${tone.tint} rounded-xl` : ''}`}>
         <View className="flex-row items-center gap-2">
           <Icon size={16} color={iconColor ?? '#525252'} fill={iconFill ?? 'none'} strokeWidth={1.5} />
           <Text

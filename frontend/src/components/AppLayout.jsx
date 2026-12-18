@@ -108,6 +108,8 @@ export default function AppLayout() {
   const role = pathname.startsWith('/supplier') ? 'supplier' : 'store_owner';
   const navBase = role === 'supplier' ? '/supplier' : '/owner';
   const baseNav = role === 'supplier' ? SUPPLIER_NAV : OWNER_NAV;
+  // Dashboards get a subtle gray wash; the other tabs stay plain white.
+  const isDashboard = pathname === navBase || pathname === `${navBase}/`;
 
   const items = baseNav.map((n) => ({
     ...n,
@@ -133,7 +135,7 @@ export default function AppLayout() {
   }, [refreshUnread, pathname]);
 
   return (
-    <div className="screen-bg min-h-screen flex flex-col">
+    <div className={`screen-bg min-h-screen flex flex-col ${isDashboard ? 'dashboard-gradient' : ''}`}>
       <TopBar
         unread={unread}
         onBellClick={openNotifications}
