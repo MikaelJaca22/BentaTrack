@@ -450,7 +450,7 @@ export default function NewSaleScreen() {
                 <SearchField
                   value={search}
                   onChangeText={setSearch}
-                  placeholder="Search name, code, or category"
+                  placeholder="Search name or category"
                   className="mb-3"
                 />
 
@@ -720,9 +720,15 @@ export default function NewSaleScreen() {
             <Pressable
               key={option.value || '__all'}
               onPress={() => {
-                if (picker === 'category') handleCategoryChange(option.value);
-                else handleProductChange(option.value);
-                setPicker(null);
+                if (picker === 'category') {
+                  handleCategoryChange(option.value);
+                  // After picking a category, immediately open the Product
+                  // picker populated with that category's products.
+                  setPicker(option.value ? 'product' : null);
+                } else {
+                  handleProductChange(option.value);
+                  setPicker(null);
+                }
               }}
               accessibilityRole="button"
               accessibilityState={{ selected: isPicked }}

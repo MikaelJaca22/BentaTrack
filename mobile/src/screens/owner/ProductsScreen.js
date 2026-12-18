@@ -37,7 +37,7 @@ const SORT_OPTIONS = [
   { id: 'valueDesc', label: 'Value' },
 ];
 
-const empty = { productCode: '', name: '', category: '', unit: 'pc', price: '', cost: '', stockQty: '', reorderLevel: '' };
+const empty = { name: '', category: '', unit: 'pc', price: '', cost: '', stockQty: '', reorderLevel: '' };
 
 export default function ProductsScreen() {
   const toast = useToast();
@@ -136,7 +136,6 @@ export default function ProductsScreen() {
   }
   function openEdit(p) {
     setForm({
-      productCode: p.productCode || '',
       name: p.name,
       category: p.category || '',
       unit: p.unit || 'pc',
@@ -162,7 +161,6 @@ export default function ProductsScreen() {
     if (!validate()) return;
     setBusy(true);
     const payload = {
-      productCode: form.productCode || null,
       name: form.name.trim(),
       category: form.category || null,
       unit: form.unit || 'pc',
@@ -513,22 +511,11 @@ export default function ProductsScreen() {
           onChangeText={(v) => setForm({ ...form, name: v })}
           error={formErr.name}
         />
-        <View className="flex-row flex-wrap gap-3">
-          <View style={{ flexGrow: 1, flexBasis: 120 }}>
-            <Input
-              label="Code"
-              value={form.productCode}
-              onChangeText={(v) => setForm({ ...form, productCode: v })}
-            />
-          </View>
-          <View style={{ flexGrow: 1, flexBasis: 120 }}>
-            <Input
-              label="Category"
-              value={form.category}
-              onChangeText={(v) => setForm({ ...form, category: v })}
-            />
-          </View>
-        </View>
+        <Input
+          label="Category"
+          value={form.category}
+          onChangeText={(v) => setForm({ ...form, category: v })}
+        />
         <View className="flex-row flex-wrap gap-3">
           <View style={{ flexGrow: 1, flexBasis: 120 }}>
             <Input

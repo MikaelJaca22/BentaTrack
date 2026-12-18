@@ -1,10 +1,9 @@
 // Bundled copies of the catalogue product photos in mobile/assets/products
 // (the same 800x800 PNGs the backend serves at /media/products — see
 // backend/public/products; keep the two folders in sync when photos change).
-// ProductImage prefers these local copies so the catalogue photos, including
-// the later additions (#33-98), render without waiting on the network;
-// imageUrls with no local copy (e.g. an explicitly supplied external URL)
-// still load from the API origin.
+// ProductImage prefers these local copies so the 32 seeded catalogue photos
+// render without waiting on the network; imageUrls with no local copy (e.g.
+// an explicitly supplied external URL) still load from the API origin.
 const PRODUCT_IMAGES = {
   '01-nestea-apple.png': require('../../assets/products/01-nestea-apple.png'),
   '02-nestea-lemon.png': require('../../assets/products/02-nestea-lemon.png'),
@@ -38,58 +37,6 @@ const PRODUCT_IMAGES = {
   '30-datu-puti-vinegar.png': require('../../assets/products/30-datu-puti-vinegar.png'),
   '31-sweet-chili-sauce.png': require('../../assets/products/31-sweet-chili-sauce.png'),
   '32-barbeque-marinate.png': require('../../assets/products/32-barbeque-marinate.png'),
-  '33-garlic-bulk.png': require('../../assets/products/33-garlic-bulk.png'),
-  '34-garlic-mesh-sack.png': require('../../assets/products/34-garlic-mesh-sack.png'),
-  '35-red-onions-mesh-sack.png': require('../../assets/products/35-red-onions-mesh-sack.png'),
-  '36-bombay-onions.png': require('../../assets/products/36-bombay-onions.png'),
-  '37-potatoes.png': require('../../assets/products/37-potatoes.png'),
-  '38-ginger-luya.png': require('../../assets/products/38-ginger-luya.png'),
-  '39-carrots.png': require('../../assets/products/39-carrots.png'),
-  '40-cabbage.png': require('../../assets/products/40-cabbage.png'),
-  '41-pechay-bok-choy.png': require('../../assets/products/41-pechay-bok-choy.png'),
-  '42-green-onions.png': require('../../assets/products/42-green-onions.png'),
-  '43-string-beans-sitaw.png': require('../../assets/products/43-string-beans-sitaw.png'),
-  '44-eggplant-talong.png': require('../../assets/products/44-eggplant-talong.png'),
-  '45-bitter-gourd-ampalaya.png': require('../../assets/products/45-bitter-gourd-ampalaya.png'),
-  '46-cucumber.png': require('../../assets/products/46-cucumber.png'),
-  '47-white-radish-labanos.png': require('../../assets/products/47-white-radish-labanos.png'),
-  '48-chayote-sayote.png': require('../../assets/products/48-chayote-sayote.png'),
-  '49-green-finger-chili.png': require('../../assets/products/49-green-finger-chili.png'),
-  '50-red-chili-labuyo.png': require('../../assets/products/50-red-chili-labuyo.png'),
-  '51-calamansi-basket.png': require('../../assets/products/51-calamansi-basket.png'),
-  '52-bananas-new-yorker-carton.png': require('../../assets/products/52-bananas-new-yorker-carton.png'),
-  '53-lettuce-bagged.png': require('../../assets/products/53-lettuce-bagged.png'),
-  '54-eggs-tray.png': require('../../assets/products/54-eggs-tray.png'),
-  '55-sago-pearls-small.png': require('../../assets/products/55-sago-pearls-small.png'),
-  '56-sago-pearls-large.png': require('../../assets/products/56-sago-pearls-large.png'),
-  '57-sago-pearls-colored.png': require('../../assets/products/57-sago-pearls-colored.png'),
-  '58-sago-dagko.png': require('../../assets/products/58-sago-dagko.png'),
-  '59-macaroni-salad.png': require('../../assets/products/59-macaroni-salad.png'),
-  '60-mani-pula.png': require('../../assets/products/60-mani-pula.png'),
-  '61-popcorn-kernels.png': require('../../assets/products/61-popcorn-kernels.png'),
-  '62-mung-beans-monggo.png': require('../../assets/products/62-mung-beans-monggo.png'),
-  '63-white-beans.png': require('../../assets/products/63-white-beans.png'),
-  '64-dried-chilies-red.png': require('../../assets/products/64-dried-chilies-red.png'),
-  '65-dried-noodles-yellow.png': require('../../assets/products/65-dried-noodles-yellow.png'),
-  '67-white-powder-bag.png': require('../../assets/products/67-white-powder-bag.png'),
-  '68-dry-goods-burlap-sack.png': require('../../assets/products/68-dry-goods-burlap-sack.png'),
-  '69-ram-pork-and-beans.png': require('../../assets/products/69-ram-pork-and-beans.png'),
-  '70-hunts-canned-goods.png': require('../../assets/products/70-hunts-canned-goods.png'),
-  '72-nescafe-creamy-gold-pack.png': require('../../assets/products/72-nescafe-creamy-gold-pack.png'),
-  '73-milk-sachets-blue-pack.png': require('../../assets/products/73-milk-sachets-blue-pack.png'),
-  '75-pork-savor.png': require('../../assets/products/75-pork-savor.png'),
-  '76-sarsaya-oyster-sauce-sachets.png': require('../../assets/products/76-sarsaya-oyster-sauce-sachets.png'),
-  '77-sarsaya-oyster-sauce-larger.png': require('../../assets/products/77-sarsaya-oyster-sauce-larger.png'),
-  '79-umami-burst.png': require('../../assets/products/79-umami-burst.png'),
-  '81-cooking-oil-bottled.png': require('../../assets/products/81-cooking-oil-bottled.png'),
-  '82-chili-sauce-bottled.png': require('../../assets/products/82-chili-sauce-bottled.png'),
-  '83-crispy-fry-original.png': require('../../assets/products/83-crispy-fry-original.png'),
-  '84-crispy-fry-spicy.png': require('../../assets/products/84-crispy-fry-spicy.png'),
-  '86-tasty-boy-spicy.png': require('../../assets/products/86-tasty-boy-spicy.png'),
-  '87-marshmallows.png': require('../../assets/products/87-marshmallows.png'),
-  '88-snack-packs-green.png': require('../../assets/products/88-snack-packs-green.png'),
-  '96-kraft-paper-bags.png': require('../../assets/products/96-kraft-paper-bags.png'),
-  '97-insecticide-spray-can.png': require('../../assets/products/97-insecticide-spray-can.png'),
 };
 
 // Resolve an API imageUrl (media path, bare filename, or full URL) to its

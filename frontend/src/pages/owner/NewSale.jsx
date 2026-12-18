@@ -37,6 +37,8 @@ export default function NewSale() {
   // Category dropdown to that product's category.
   const [categoryFilter, setCategoryFilter] = useState('');
   const [productFilter, setProductFilter] = useState('');
+  const productSelectRef = useRef(null);
+  const autoOpenProductRef = useRef(false);
 
   const [cart, setCart] = useState([]); // {product, quantity}
   const [step, setStep] = useState('search'); // search | review | payment
@@ -124,7 +126,22 @@ export default function NewSale() {
     // The Product dropdown repopulates from this category; reset its pick so
     // the grid shows all of the category's items.
     setProductFilter('');
+    // Open the Product dropdown automatically once its options are updated.
+    autoOpenProductRef.current = Boolean(next);
   }
+
+  useEffect(() => {
+    if (!autoOpenProductRef.current) return;
+    autoOpenProductRef.current = false;
+    const el = productSelectRef.current;
+    if (!el) return;
+    try {
+      if (typeof el.showPicker === 'function') el.showPicker();
+      else el.focus();
+    } catch {
+      el.focus();
+    }
+  }, [categoryFilter]);
 
   function handleProductChange(nextId) {
     setProductFilter(nextId);
@@ -404,7 +421,7 @@ export default function NewSale() {
               autoFocus
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by product name, code, or category"
+              placeholder="Search by product name or category"
               className="glass-field w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm placeholder:text-black placeholder:opacity-100 focus:outline-none focus:ring-2 focus:ring-black"
             />
           </div>
@@ -432,6 +449,7 @@ export default function NewSale() {
             </div>
             <div className="min-w-0">
               <select
+                ref={productSelectRef}
                 id="sale-product-filter"
                 aria-label="Product"
                 value={

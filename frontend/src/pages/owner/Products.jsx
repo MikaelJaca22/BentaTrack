@@ -38,7 +38,6 @@ function stockStatus(p) {
 }
 
 const empty = {
-  productCode: '',
   name: '',
   category: '',
   unit: 'pc',
@@ -135,7 +134,6 @@ export default function Products() {
   }
   function openEdit(p) {
     setForm({
-      productCode: p.productCode || '',
       name: p.name,
       category: p.category || '',
       unit: p.unit || 'pc',
@@ -164,7 +162,6 @@ export default function Products() {
     if (!validateForm()) return;
     setBusy(true);
     const payload = {
-      productCode: form.productCode || null,
       name: form.name.trim(),
       category: form.category || null,
       unit: form.unit || 'pc',
@@ -548,18 +545,11 @@ export default function Products() {
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             error={formErr.name}
           />
-          <div className="grid grid-cols-2 gap-3">
-            <Input
-              label="Product Code"
-              value={form.productCode}
-              onChange={(e) => setForm({ ...form, productCode: e.target.value })}
-            />
-            <Input
-              label="Category"
-              value={form.category}
-              onChange={(e) => setForm({ ...form, category: e.target.value })}
-            />
-          </div>
+          <Input
+            label="Category"
+            value={form.category}
+            onChange={(e) => setForm({ ...form, category: e.target.value })}
+          />
           <div className="grid grid-cols-2 gap-3">
             <Input
               label="Price (₱)"
