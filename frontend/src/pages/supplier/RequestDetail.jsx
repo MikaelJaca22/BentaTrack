@@ -115,6 +115,7 @@ export default function RequestDetail() {
             key: 'accept',
             label: 'Accept',
             variant: 'primary',
+            tinted: true,
             icon: Check,
             onClick: accept,
             disabled: busy,
@@ -123,6 +124,7 @@ export default function RequestDetail() {
             key: 'decline',
             label: 'Decline',
             variant: 'secondary',
+            tinted: true,
             icon: X,
             onClick: () => setDeclineOpen(true),
             disabled: busy,
@@ -135,6 +137,7 @@ export default function RequestDetail() {
             key: 'deliver',
             label: 'Deliver',
             variant: 'primary',
+            tinted: true,
             icon: Truck,
             onClick: openDeliver,
             disabled: busy,
@@ -240,7 +243,7 @@ export default function RequestDetail() {
             <Button variant="secondary" onClick={() => setDeclineOpen(false)} disabled={busy}>
               Cancel
             </Button>
-            <Button variant="secondary" icon={X} onClick={decline} disabled={busy}>
+            <Button variant="secondary" icon={X} tinted onClick={decline} disabled={busy}>
               {busy ? 'Declining…' : 'Decline'}
             </Button>
           </>
@@ -264,7 +267,7 @@ export default function RequestDetail() {
             <Button variant="secondary" onClick={() => setDeliverOpen(false)} disabled={busy}>
               Cancel
             </Button>
-            <Button icon={Truck} onClick={submitDeliver} disabled={busy}>
+            <Button icon={Truck} tinted onClick={submitDeliver} disabled={busy}>
               {busy ? 'Saving…' : 'Mark Delivered'}
             </Button>
           </>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { GLASS } from '../theme.js';
-import { colorForIcon } from '../utils/iconColors.js';
+import { colorForIcon, toneForIcon } from '../utils/iconColors.js';
 
 // Buttons are flat solid surfaces with no glass fill or shadow (matching the
 // web app). Primary actions get a crisp black outline for hierarchy;
@@ -10,6 +10,7 @@ import { colorForIcon } from '../utils/iconColors.js';
 export default function Button({
   variant = 'primary',
   icon: Icon,
+  tinted = false,
   children,
   onPress,
   disabled,
@@ -21,6 +22,7 @@ export default function Button({
     Icon,
     variant === 'ghostOnBg' ? '#0A0A0A' : variant === 'ghost' ? '#525252' : '#000000',
   );
+  const tone = tinted && Icon ? toneForIcon(Icon) : null;
   const pressedClass =
     variant === 'ghost' || variant === 'ghostOnBg'
       ? 'active:bg-black/10'
@@ -39,21 +41,25 @@ export default function Button({
       accessibilityRole="button"
       style={[
         styles.base,
-        styles[variant] || styles.primary,
+        tone ? null : styles[variant] || styles.primary,
         solidStyle,
         disabled ? styles.disabled : null,
         style,
       ]}
-      className={`flex-row items-center justify-center gap-2 rounded-xl px-4 ${pressedClass} ${className}`}
+      className={`flex-row items-center justify-center gap-2 rounded-xl px-4 ${
+        tone ? tone.surface : pressedClass
+      } ${className}`}
     >
       {Icon ? <Icon size={16} color={iconColor} strokeWidth={1.5} /> : null}
       <Text
         className={`text-sm ${
-          variant === 'ghostOnBg'
-            ? 'font-medium text-ink'
-            : variant === 'ghost'
-              ? 'font-medium text-gray600'
-              : 'font-medium text-ink'
+          tone
+            ? `font-medium ${tone.text}`
+            : variant === 'ghostOnBg'
+              ? 'font-medium text-ink'
+              : variant === 'ghost'
+                ? 'font-medium text-gray600'
+                : 'font-medium text-ink'
         }`}
         style={variant === 'ghostOnBg' ? styles.onBgText : undefined}
       >

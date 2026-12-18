@@ -160,6 +160,7 @@ export default function RequestHistory({ data, actions = [], showTitle = true })
                         <Button
                           variant={action.variant}
                           icon={Icon}
+                          tinted={action.tinted}
                           onClick={action.onClick}
                           disabled={action.disabled}
                           className="w-full"

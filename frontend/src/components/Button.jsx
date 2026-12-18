@@ -1,8 +1,9 @@
-import { colorForIcon } from '../utils/iconColors.js';
+import { colorForIcon, toneForIcon } from '../utils/iconColors.js';
 
 export default function Button({
   variant = 'primary',
   icon: Icon,
+  tinted = false,
   children,
   className = '',
   disabled,
@@ -16,9 +17,12 @@ export default function Button({
     ghost: 'bg-transparent text-primary hover:bg-gray100',
     ghostOnBg: 'bg-transparent text-on-bg hover:bg-black/20',
   };
+  const tone = tinted && Icon ? toneForIcon(Icon) : null;
   return (
     <button
-      className={`${base} ${styles[variant] || styles.primary} ${className}`}
+      className={`${base} ${
+        tone ? `${tone.surface} ${tone.text}` : styles[variant] || styles.primary
+      } ${className}`}
       disabled={disabled}
       {...props}
     >

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, ScrollView } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { Plus, Truck, X, Minus, Search } from 'lucide-react-native';
 import client, { extractError } from '../../api/client.js';
@@ -94,7 +94,7 @@ export default function RestockScreen({ route }) {
               <Pressable
                 key={String(r.id)}
                 onPress={() => navigation.navigate('RestockDetail', { id: r.id })}
-                className={`flex-row items-center px-4 py-3 active:bg-white/40 ${
+                className={`flex-row items-center px-4 py-3 active:bg-gray100 ${
                   i > 0 ? 'border-t border-white/40' : ''
                 }`}
               >
@@ -148,6 +148,7 @@ function CreateRequest({ visible, onClose, onCreated, preselect }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [pq, setPq] = useState('');
+  const [category, setCategory] = useState('');
 
   useEffect(() => {
     if (!visible) return;
@@ -172,6 +173,7 @@ function CreateRequest({ visible, onClose, onCreated, preselect }) {
         setLines(pre);
         setSupplierId('');
         setNote('');
+        setCategory('');
       } catch (e) {
         toast.error(extractError(e).message);
       }
@@ -209,14 +211,21 @@ function CreateRequest({ visible, onClose, onCreated, preselect }) {
     }
   }
 
-  const filtered = products
+  const categories = [...new Set(products.map(categoryOf))].sort((a, b) => {
+    if (a === 'Uncategorized') return 1;
+    if (b === 'Uncategorized') return -1;
+    return a.localeCompare(b);
+  });
+  const activeCategory = categories.includes(category) ? category : '';
+  const matches = products
     .filter((p) => !lines.find((l) => l.productId === p.id))
+    .filter((p) => !activeCategory || categoryOf(p) === activeCategory)
     .filter(
       (p) =>
         p.name.toLowerCase().includes(pq.toLowerCase()) ||
         (p.productCode || '').toLowerCase().includes(pq.toLowerCase())
-    )
-    .slice(0, 5);
+    );
+  const filtered = activeCategory || pq ? matches : matches.slice(0, 5);
 
   return (
     <Sheet
@@ -247,7 +256,34 @@ function CreateRequest({ visible, onClose, onCreated, preselect }) {
 
       <Text className="mb-1.5 text-sm font-medium text-ink">Add products</Text>
       <SearchField value={pq} onChangeText={setPq} placeholder="Search product" className="mb-2" />
-      {filtered.length > 0 ? (
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: 8, paddingBottom: 8 }}
+      >
+        {['', ...categories].map((c) => {
+          const active = activeCategory === c;
+          return (
+            <Pressable
+              key={c || '__all'}
+              onPress={() => setCategory(c)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={c || 'All Categories'}
+              className={`rounded-xl border px-3 py-1.5 active:opacity-70 ${
+                active ? 'border-black bg-black' : 'border-transparent bg-white/85'
+              }`}
+            >
+              <Text className={`text-xs font-medium ${active ? 'text-white' : 'text-gray600'}`}>
+                {c || 'All Categories'}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      {(activeCategory || pq) && filtered.length === 0 ? (
+        <Text className="px-3 py-2 text-xs text-ink">No matching products.</Text>
+      ) : filtered.length > 0 ? (
         <View className="mb-1">
           <View className="flex-row items-center border-b border-white/50 px-3 py-2">
             <Text className="min-w-0 flex-1 text-xs font-semibold text-gray600">Product</Text>
@@ -340,4 +376,8 @@ function CreateRequest({ visible, onClose, onCreated, preselect }) {
       {err ? <Text className="mb-2 text-xs font-medium text-black">{err}</Text> : null}
     </Sheet>
   );
+}
+
+function categoryOf(product) {
+  return product?.category?.trim() || 'Uncategorized';
 }

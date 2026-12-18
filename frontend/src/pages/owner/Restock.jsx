@@ -83,7 +83,7 @@ export default function Restock() {
                   <tr
                     key={r.id}
                     onClick={() => navigate(`/owner/restock/${r.id}`)}
-                    className="cursor-pointer hover:bg-white/40"
+                    className="cursor-pointer transition-colors hover:bg-gray100"
                   >
                     <td className="px-4 py-3">
                       <button
@@ -92,7 +92,7 @@ export default function Restock() {
                           e.stopPropagation();
                           navigate(`/owner/restock/${r.id}`);
                         }}
-                        className="font-medium text-black hover:underline"
+                        className="font-medium text-black hover:!shadow-none"
                       >
                         Request #{r.id}
                       </button>
@@ -104,7 +104,7 @@ export default function Restock() {
                           e.stopPropagation();
                           navigate(`/owner/restock/${r.id}`);
                         }}
-                        className="text-left text-black hover:underline"
+                        className="text-left text-black hover:!shadow-none"
                       >
                         {r.counterpart || '—'}
                       </button>
@@ -346,29 +346,55 @@ function CreateRequestModal({ open, onClose, onCreated, preselect }) {
   );
 }
 
+function categoryOf(product) {
+  return product?.category?.trim() || 'Uncategorized';
+}
+
 function ProductPicker({ products, lines, onAdd }) {
   const [q, setQ] = useState('');
-  const shown = products
-    .filter(
-      (p) =>
-        !lines.find((l) => l.productId === p.id) &&
-        (p.name.toLowerCase().includes(q.toLowerCase()) ||
-          (p.productCode || '').toLowerCase().includes(q.toLowerCase()))
-    );
+  const [category, setCategory] = useState('');
+  const categories = [...new Set(products.map(categoryOf))].sort((a, b) => {
+    if (a === 'Uncategorized') return 1;
+    if (b === 'Uncategorized') return -1;
+    return a.localeCompare(b);
+  });
+  const activeCategory = categories.includes(category) ? category : '';
+  const shown = products.filter(
+    (p) =>
+      !lines.find((l) => l.productId === p.id) &&
+      (!activeCategory || categoryOf(p) === activeCategory) &&
+      (p.name.toLowerCase().includes(q.toLowerCase()) ||
+        (p.productCode || '').toLowerCase().includes(q.toLowerCase()))
+  );
   return (
     <div>
       <label className="block mb-1.5 text-sm font-medium text-black">Add products</label>
-      <div className="relative">
-        <Search size={16} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-black"  color="#2563EB" />
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search product"
-          className="glass-field w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm placeholder:text-black placeholder:opacity-100 focus:outline-none focus:ring-2 focus:ring-black"
-        />
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <select
+          aria-label="Filter products by category"
+          value={activeCategory}
+          onChange={(e) => setCategory(e.target.value)}
+          className="glass-field w-full rounded-xl border px-3 py-2.5 text-sm text-black focus:outline-none focus:ring-2 focus:ring-black"
+        >
+          <option value="">All Categories</option>
+          {categories.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+        <div className="relative">
+          <Search size={16} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-black"  color="#2563EB" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search product"
+            className="glass-field w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm placeholder:text-black placeholder:opacity-100 focus:outline-none focus:ring-2 focus:ring-black"
+          />
+        </div>
       </div>
       <div className="mt-2">
-        {q && shown.length === 0 ? (
+        {(q || activeCategory) && shown.length === 0 ? (
           <p className="px-3 py-2 text-xs text-black">No matching products.</p>
         ) : shown.length === 0 ? null : (
           <div className="overflow-x-auto">

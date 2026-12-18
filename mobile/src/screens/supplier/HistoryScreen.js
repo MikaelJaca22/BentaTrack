@@ -72,7 +72,7 @@ export default function HistoryScreen() {
               <Pressable
                 key={String(r.id)}
                 onPress={() => navigation.navigate('RequestDetail', { id: r.id })}
-                className={`flex-row items-center px-4 py-3 active:bg-white/40 ${
+                className={`flex-row items-center px-4 py-3 active:bg-gray100 ${
                   i > 0 ? 'border-t border-white/40' : ''
                 }`}
               >

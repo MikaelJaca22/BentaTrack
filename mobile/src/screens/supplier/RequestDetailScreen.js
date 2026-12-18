@@ -121,6 +121,7 @@ export default function RequestDetailScreen({ route, navigation }) {
             key: 'accept',
             label: 'Accept',
             variant: 'primary',
+            tinted: true,
             icon: Check,
             onPress: accept,
             disabled: busy,
@@ -129,6 +130,7 @@ export default function RequestDetailScreen({ route, navigation }) {
             key: 'decline',
             label: 'Decline',
             variant: 'secondary',
+            tinted: true,
             icon: X,
             onPress: () => setDeclineOpen(true),
             disabled: busy,
@@ -141,6 +143,7 @@ export default function RequestDetailScreen({ route, navigation }) {
             key: 'deliver',
             label: 'Deliver',
             variant: 'primary',
+            tinted: true,
             icon: Truck,
             onPress: openDeliver,
             disabled: busy,
@@ -248,7 +251,7 @@ export default function RequestDetailScreen({ route, navigation }) {
             <Button variant="secondary" className="flex-1" onPress={() => setDeclineOpen(false)} disabled={busy}>
               Cancel
             </Button>
-            <Button variant="secondary" icon={X} className="flex-1" onPress={decline} disabled={busy}>
+            <Button variant="secondary" icon={X} tinted className="flex-1" onPress={decline} disabled={busy}>
               {busy ? 'Declining…' : 'Decline'}
             </Button>
           </>
@@ -276,7 +279,7 @@ export default function RequestDetailScreen({ route, navigation }) {
             <Button variant="secondary" className="flex-1" onPress={() => setDeliverOpen(false)} disabled={busy}>
               Cancel
             </Button>
-            <Button icon={Truck} className="flex-1" onPress={submitDeliver} disabled={busy}>
+            <Button icon={Truck} tinted className="flex-1" onPress={submitDeliver} disabled={busy}>
               {busy ? 'Saving…' : 'Mark Delivered'}
             </Button>
           </>

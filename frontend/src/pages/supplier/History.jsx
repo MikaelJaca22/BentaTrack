@@ -74,7 +74,7 @@ export default function History() {
                   <tr
                     key={r.id}
                     onClick={() => navigate(`/supplier/request/${r.id}`)}
-                    className="cursor-pointer hover:bg-white/40"
+                    className="cursor-pointer transition-colors hover:bg-gray100"
                   >
                     <td className="px-4 py-3">
                       <button
@@ -83,7 +83,7 @@ export default function History() {
                           e.stopPropagation();
                           navigate(`/supplier/request/${r.id}`);
                         }}
-                        className="font-medium text-black hover:underline"
+                        className="font-medium text-black hover:!shadow-none"
                       >
                         Request #{r.id}
                       </button>
@@ -95,7 +95,7 @@ export default function History() {
                           e.stopPropagation();
                           navigate(`/supplier/request/${r.id}`);
                         }}
-                        className="text-left text-black hover:underline"
+                        className="text-left text-black hover:!shadow-none"
                       >
                         {r.counterpart || '—'}
                       </button>

@@ -3,7 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import GlassSurface from './GlassSurface.js';
 import { useResponsive, GLASS } from '../theme.js';
 import { formatDateTime } from '../config.js';
-import { colorForIcon } from '../utils/iconColors.js';
+import { colorForIcon, toneForIcon } from '../utils/iconColors.js';
 
 // Map each event to the role that performs it so the User column always
 // matches the person responsible for that status.
@@ -186,6 +186,7 @@ export default function RequestHistory({ data, actions = [], showTitle = true })
             </View>
             {actions.map((action, index) => {
               const Icon = action.icon;
+              const tone = action.tinted && Icon ? toneForIcon(Icon) : null;
               return (
                 <View
                   key={action.key}
@@ -200,26 +201,34 @@ export default function RequestHistory({ data, actions = [], showTitle = true })
                     accessibilityState={{ disabled: !!action.disabled }}
                     style={{
                       minHeight: 44,
-                      backgroundColor: GLASS.backgroundField,
-                      borderColor:
-                        action.variant === 'secondary' ? GLASS.border : '#000000',
+                      ...(tone
+                        ? null
+                        : {
+                            backgroundColor: GLASS.backgroundField,
+                            borderColor:
+                              action.variant === 'secondary' ? GLASS.border : '#000000',
+                          }),
                     }}
                     className={`flex-row items-center justify-center gap-1 rounded-xl border px-2 ${
-                      action.disabled ? 'opacity-50' : 'active:bg-white/85'
-                    }`}
+                      tone ? tone.surface : action.disabled ? '' : 'active:bg-white/85'
+                    } ${action.disabled ? 'opacity-50' : ''}`}
                   >
                     {Icon ? (
                       <Icon
                         size={14}
                         strokeWidth={1.5}
                         color={
-                          action.variant === 'secondary'
+                          tone || action.variant === 'secondary'
                             ? colorForIcon(Icon)
                             : '#000000'
                         }
                       />
                     ) : null}
-                    <Text className="shrink text-center text-[11px] font-medium text-ink">
+                    <Text
+                      className={`shrink text-center text-[11px] font-medium ${
+                        tone ? tone.text : 'text-ink'
+                      }`}
+                    >
                       {action.label}
                     </Text>
                   </Pressable>

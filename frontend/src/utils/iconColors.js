@@ -90,6 +90,43 @@ export function colorForIcon(Icon, fallback) {
   );
 }
 
+// Tailwind tint classes for action buttons colored to match their icon.
+// `surface` goes on the button, `text` on its label.
+const ICON_TONES = {
+  '#D97706': {
+    surface: 'border border-amber-600 bg-amber-50 hover:bg-amber-100 active:bg-amber-100',
+    text: 'text-amber-700',
+  },
+  '#16A34A': {
+    surface: 'border border-green-600 bg-green-50 hover:bg-green-100 active:bg-green-100',
+    text: 'text-green-700',
+  },
+  '#475569': {
+    surface: 'border border-slate-500 bg-slate-50 hover:bg-slate-100 active:bg-slate-100',
+    text: 'text-slate-700',
+  },
+  '#7C3AED': {
+    surface: 'border border-violet-600 bg-violet-50 hover:bg-violet-100 active:bg-violet-100',
+    text: 'text-violet-700',
+  },
+  '#2563EB': {
+    surface: 'border border-blue-600 bg-blue-50 hover:bg-blue-100 active:bg-blue-100',
+    text: 'text-blue-700',
+  },
+  '#0F766E': {
+    surface: 'border border-teal-700 bg-teal-50 hover:bg-teal-100 active:bg-teal-100',
+    text: 'text-teal-700',
+  },
+  '#DC2626': {
+    surface: 'border border-red-600 bg-red-50 hover:bg-red-100 active:bg-red-100',
+    text: 'text-red-700',
+  },
+};
+
+export function toneForIcon(Icon) {
+  return ICON_TONES[colorForIcon(Icon)] || null;
+}
+
 // Light tints filled inside the icon outline for the dashboard stat cards
 // (owner: sales/low-stock/quick-action/pending; supplier: pending/
 // accepted/awaiting-verify), matching each icon's stroke color above.
