@@ -2,7 +2,8 @@
 //
 // Seeds the store owner (Kael Jaca) and supplier (Jasmine) accounts plus the
 // product catalogue from the provided list. Idempotent: existing rows are
-// skipped rather than duplicated.
+// skipped rather than duplicated, and active catalogue products whose stock
+// has dropped below the catalogue baseline are topped back up to it.
 
 import db from './connection.js';
 import { migrate } from './migrate.js';
@@ -89,6 +90,15 @@ const updateCategory = db.prepare(
    SET category = ?
    WHERE id = ? AND (category IS NULL OR category = ?)`
 );
+// Keep sample runs fully stocked: running the seed again tops active catalogue
+// products back up to their baseline stock (50) instead of skipping them.
+// Archived products and products already at or above the baseline are left
+// untouched.
+const topUpStock = db.prepare(
+  `UPDATE products
+   SET stock_qty = ?, updated_at = datetime('now')
+   WHERE id = ? AND is_active = 1 AND stock_qty < ?`
+);
 // Catalogue items removed after earlier seeds: delete by owner + name on
 // every seed run (sale/restock lines referencing the product keep their
 // name/price snapshots via ON DELETE SET NULL). i-Crispy Fry duplicated
@@ -116,7 +126,9 @@ const REMOVED_PRODUCTS = [
 ];
 const existingByName = new Map(
   db
-    .prepare('SELECT id, name, category, image_url FROM products WHERE owner_id = ?')
+    .prepare(
+      'SELECT id, name, category, image_url, stock_qty, is_active FROM products WHERE owner_id = ?'
+    )
     .all(ownerId)
     .map((r) => [r.name, r])
 );
@@ -125,6 +137,7 @@ let inserted = 0;
 let skipped = 0;
 let imagesBackfilled = 0;
 let categoriesBackfilled = 0;
+let stockToppedUp = 0;
 let removedProducts = 0;
 const run = db.transaction(() => {
   for (const name of REMOVED_PRODUCTS) {
@@ -149,6 +162,13 @@ const run = db.transaction(() => {
           categoriesBackfilled++;
         }
       }
+      if (existing.is_active && existing.stock_qty < item.stock) {
+        const info = topUpStock.run(item.stock, existing.id, item.stock);
+        if (info.changes > 0) {
+          existing.stock_qty = item.stock;
+          stockToppedUp++;
+        }
+      }
       skipped++;
       continue;
     }
@@ -168,6 +188,8 @@ const run = db.transaction(() => {
       name,
       category: item.category,
       image_url: imageUrl(item),
+      stock_qty: item.stock,
+      is_active: 1,
     });
     inserted++;
   }
@@ -180,5 +202,6 @@ console.log(`  Supplier: ${SUPPLIER.username} (id ${supplierId})`);
 console.log(`  Products inserted: ${inserted}, skipped: ${skipped}`);
 console.log(`  Product images backfilled: ${imagesBackfilled}`);
 console.log(`  Product categories backfilled: ${categoriesBackfilled}`);
+console.log(`  Product stock topped up to full: ${stockToppedUp}`);
 console.log(`  Removed catalogue products deleted: ${removedProducts}`);
 console.log(`  Total products for owner: ${db.prepare('SELECT COUNT(*) AS c FROM products WHERE owner_id = ?').get(ownerId).c}`);
