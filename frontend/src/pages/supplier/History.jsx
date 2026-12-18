@@ -71,17 +71,35 @@ export default function History() {
               </thead>
               <tbody className="divide-y divide-gray200">
                 {rows.map((r) => (
-                  <tr key={r.id} className="hover:bg-white/40">
+                  <tr
+                    key={r.id}
+                    onClick={() => navigate(`/supplier/request/${r.id}`)}
+                    className="cursor-pointer hover:bg-white/40"
+                  >
                     <td className="px-4 py-3">
                       <button
                         type="button"
-                        onClick={() => navigate(`/supplier/request/${r.id}`)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(`/supplier/request/${r.id}`);
+                        }}
                         className="font-medium text-black hover:underline"
                       >
                         Request #{r.id}
                       </button>
                     </td>
-                    <td className="px-4 py-3 text-black">{r.counterpart || '—'}</td>
+                    <td className="px-4 py-3">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(`/supplier/request/${r.id}`);
+                        }}
+                        className="text-left text-black hover:underline"
+                      >
+                        {r.counterpart || '—'}
+                      </button>
+                    </td>
                     <td className="px-4 py-3 text-right text-black">{r.itemCount}</td>
                     <td className="hidden px-4 py-3 text-xs text-black whitespace-nowrap md:table-cell">
                       {formatDateTime(r.updatedAt)}

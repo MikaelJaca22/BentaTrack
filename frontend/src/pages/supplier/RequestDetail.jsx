@@ -2,13 +2,13 @@ import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Check, X, Truck, AlertTriangle } from 'lucide-react';
 import client, { extractError } from '../../api/client.js';
-import { formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.jsx';
 import Button from '../../components/Button.jsx';
 import Input from '../../components/Input.jsx';
 import Modal from '../../components/Modal.jsx';
 import Badge from '../../components/Badge.jsx';
 import ProductImage from '../../components/ProductImage.jsx';
+import RequestHistory from '../../components/RequestHistory.jsx';
 import Skeleton from '../../components/Skeleton.jsx';
 
 export default function RequestDetail() {
@@ -108,14 +108,39 @@ export default function RequestDetail() {
 
   const canAct = data.status === 'pending';
   const canDeliver = data.status === 'accepted' || data.status === 'discrepancy';
-
-  const detailRows = [
-    ['Store Owner', data.storeOwner.name],
-    ['Supplier', data.supplier.name],
-    ['Created', formatDateTime(data.createdAt)],
-    ...(data.acceptedAt ? [['Accepted', formatDateTime(data.acceptedAt)]] : []),
-    ...(data.note ? [['Note', data.note]] : []),
-    ...(data.declineReason ? [['Declined reason', data.declineReason]] : []),
+  const historyActions = [
+    ...(canAct
+      ? [
+          {
+            key: 'accept',
+            label: 'Accept',
+            variant: 'primary',
+            icon: Check,
+            onClick: accept,
+            disabled: busy,
+          },
+          {
+            key: 'decline',
+            label: 'Decline',
+            variant: 'secondary',
+            icon: X,
+            onClick: () => setDeclineOpen(true),
+            disabled: busy,
+          },
+        ]
+      : []),
+    ...(canDeliver
+      ? [
+          {
+            key: 'deliver',
+            label: 'Deliver',
+            variant: 'primary',
+            icon: Truck,
+            onClick: openDeliver,
+            disabled: busy,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -130,27 +155,6 @@ export default function RequestDetail() {
         </button>
         <h2 className="text-base font-semibold text-on-bg">Request #{data.id}</h2>
         <Badge status={data.status} />
-      </div>
-
-      <div className="glass border rounded-xl overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[420px] text-sm">
-            <thead>
-              <tr className="border-b border-gray200 text-left text-xs text-black">
-                <th className="px-4 py-2 font-semibold whitespace-nowrap">Field</th>
-                <th className="px-4 py-2 font-semibold">Details</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray200">
-              {detailRows.map(([label, value]) => (
-                <tr key={label} className="hover:bg-white/40">
-                  <td className="px-4 py-2 font-medium text-black whitespace-nowrap">{label}</td>
-                  <td className="px-4 py-2 text-black">{value}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </div>
 
       <div>
@@ -220,58 +224,11 @@ export default function RequestDetail() {
         </div>
       ) : null}
 
-      {/* Can fulfil? */}
-      {canAct ? (
-        <div className="glass border-2 border-primary rounded-xl p-4 no-print">
-          <p className="text-sm font-semibold text-black mb-3">Can fulfil this request?</p>
-          <div className="flex flex-wrap gap-2">
-            <Button icon={Check} onClick={accept} disabled={busy}>
-              Accept
-            </Button>
-            <Button variant="secondary" icon={X} onClick={() => setDeclineOpen(true)} disabled={busy}>
-              Decline with reason
-            </Button>
-          </div>
-        </div>
-      ) : null}
-
-      {canDeliver ? (
-        <div className="no-print">
-          <div className="flex flex-wrap gap-2">
-            <Button icon={Truck} onClick={openDeliver} disabled={busy}>
-              Accept, prepare and deliver goods
-            </Button>
-          </div>
-        </div>
-      ) : null}
-
-      <div className="glass border rounded-xl overflow-hidden">
-        <p className="px-4 pt-3 text-xs font-medium text-black">History</p>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-sm">
-            <thead>
-              <tr className="border-b border-gray200 text-left text-xs text-black">
-                <th className="px-4 py-2 font-semibold">Date</th>
-                <th className="px-4 py-2 font-semibold">Actor</th>
-                <th className="px-4 py-2 font-semibold">Event</th>
-                <th className="px-4 py-2 font-semibold">Message</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray200">
-              {data.events.map((e) => (
-                <tr key={e.id} className="hover:bg-white/40">
-                  <td className="px-4 py-2.5 text-xs text-black whitespace-nowrap">
-                    {formatDateTime(e.createdAt)}
-                  </td>
-                  <td className="px-4 py-2.5 text-black">{e.actorName}</td>
-                  <td className="px-4 py-2.5 font-medium text-black">{e.eventType}</td>
-                  <td className="px-4 py-2.5 text-xs text-black">{e.message || '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <RequestHistory
+        data={data}
+        actions={historyActions}
+        showTitle={false}
+      />
 
       {/* Decline modal */}
       <Modal

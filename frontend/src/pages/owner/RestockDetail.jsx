@@ -2,7 +2,6 @@ import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate, useOutletContext } from 'react-router-dom';
 import { ArrowLeft, Check, AlertTriangle, RefreshCw } from 'lucide-react';
 import client, { extractError } from '../../api/client.js';
-import { formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.jsx';
 import Button from '../../components/Button.jsx';
 import Input from '../../components/Input.jsx';
@@ -10,6 +9,7 @@ import Modal from '../../components/Modal.jsx';
 import Badge from '../../components/Badge.jsx';
 import ProductImage from '../../components/ProductImage.jsx';
 import SupplierPicker from '../../components/SupplierPicker.jsx';
+import RequestHistory from '../../components/RequestHistory.jsx';
 import Skeleton from '../../components/Skeleton.jsx';
 
 export default function RestockDetail() {
@@ -139,15 +139,26 @@ export default function RestockDetail() {
 
   const canVerify = data.status === 'delivered';
   const canResend = data.status === 'declined';
-
-  const detailRows = [
-    ['Store Owner', data.storeOwner.name],
-    ['Supplier', data.supplier.name],
-    ['Created', formatDateTime(data.createdAt)],
-    ...(data.acceptedAt ? [['Accepted', formatDateTime(data.acceptedAt)]] : []),
-    ...(data.note ? [['Note', data.note]] : []),
-    ...(data.declineReason ? [['Declined reason', data.declineReason]] : []),
-  ];
+  const historyActions = canVerify
+    ? [
+        {
+          key: 'verify',
+          label: 'Verify & Confirm',
+          variant: 'primary',
+          icon: Check,
+          onClick: () => openMode('verify'),
+          disabled: busy,
+        },
+        {
+          key: 'discrepancy',
+          label: 'Report Discrepancy',
+          variant: 'secondary',
+          icon: AlertTriangle,
+          onClick: () => openMode('discrepancy'),
+          disabled: busy,
+        },
+      ]
+    : [];
 
   return (
     <div className="space-y-4">
@@ -161,27 +172,6 @@ export default function RestockDetail() {
         </button>
         <h2 className="text-base font-semibold text-on-bg">Request #{data.id}</h2>
         <Badge status={data.status} />
-      </div>
-
-      <div className="glass border rounded-xl overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[420px] text-sm">
-            <thead>
-              <tr className="border-b border-gray200 text-left text-xs text-black">
-                <th className="px-4 py-2 font-semibold whitespace-nowrap">Field</th>
-                <th className="px-4 py-2 font-semibold">Details</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray200">
-              {detailRows.map(([label, value]) => (
-                <tr key={label} className="hover:bg-white/40">
-                  <td className="px-4 py-2 font-medium text-black whitespace-nowrap">{label}</td>
-                  <td className="px-4 py-2 text-black">{value}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </div>
 
       <div>
@@ -219,25 +209,6 @@ export default function RestockDetail() {
         </div>
       </div>
 
-      {/* Store verifies delivery? actions */}
-      {canVerify ? (
-        <div className="glass border-2 border-primary rounded-xl p-4 no-print">
-          <p className="text-sm font-semibold text-black mb-1">Store verifies delivery?</p>
-          <p className="text-xs text-black mb-3">
-            Enter quantity received per item. If every item matches delivered, confirm to complete
-            and update inventory. Otherwise report a discrepancy.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button icon={Check} onClick={() => openMode('verify')}>
-              Verify &amp; Confirm
-            </Button>
-            <Button variant="secondary" icon={AlertTriangle} onClick={() => openMode('discrepancy')}>
-              Report Discrepancy
-            </Button>
-          </div>
-        </div>
-      ) : null}
-
       {canResend ? (
         <div className="no-print">
           <Button variant="secondary" icon={RefreshCw} onClick={openResend}>
@@ -246,34 +217,11 @@ export default function RestockDetail() {
         </div>
       ) : null}
 
-      {/* Event timeline */}
-      <div className="glass border rounded-xl overflow-hidden">
-        <p className="px-4 pt-3 text-xs font-medium text-black">History</p>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-sm">
-            <thead>
-              <tr className="border-b border-gray200 text-left text-xs text-black">
-                <th className="px-4 py-2 font-semibold">Date</th>
-                <th className="px-4 py-2 font-semibold">Actor</th>
-                <th className="px-4 py-2 font-semibold">Event</th>
-                <th className="px-4 py-2 font-semibold">Message</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray200">
-              {data.events.map((e) => (
-                <tr key={e.id} className="hover:bg-white/40">
-                  <td className="px-4 py-2.5 text-xs text-black whitespace-nowrap">
-                    {formatDateTime(e.createdAt)}
-                  </td>
-                  <td className="px-4 py-2.5 text-black">{e.actorName}</td>
-                  <td className="px-4 py-2.5 font-medium text-black">{e.eventType}</td>
-                  <td className="px-4 py-2.5 text-xs text-black">{e.message || '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <RequestHistory
+        data={data}
+        actions={historyActions}
+        showTitle={false}
+      />
 
       {/* Verify / Discrepancy modal */}
       <Modal

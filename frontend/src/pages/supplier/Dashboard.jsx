@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Mail, CheckCircle2, ArrowUpFromLine, ArrowRight } from 'lucide-react';
 import client from '../../api/client.js';
 import { useToast } from '../../components/Toast.jsx';
@@ -18,6 +18,7 @@ import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
 export default function SupplierDashboard() {
   const toast = useToast();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [counts, setCounts] = useState({
     pending: 0,
@@ -208,16 +209,32 @@ export default function SupplierDashboard() {
                 </thead>
                 <tbody className="divide-y divide-gray200">
                   {recent.map((r) => (
-                    <tr key={r.id} className="hover:bg-white/40">
+                    <tr
+                      key={r.id}
+                      onClick={() => navigate(`/supplier/request/${r.id}`)}
+                      className="cursor-pointer hover:bg-white/40"
+                    >
                       <td className="px-4 py-3">
                         <Link
                           to={`/supplier/request/${r.id}`}
+                          onClick={(e) => e.stopPropagation()}
                           className="font-medium text-black hover:underline"
                         >
                           Request #{r.id}
                         </Link>
                       </td>
-                      <td className="px-4 py-3 text-black">{r.counterpart || '—'}</td>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/supplier/request/${r.id}`);
+                          }}
+                          className="text-left text-black hover:underline"
+                        >
+                          {r.counterpart || '—'}
+                        </button>
+                      </td>
                       <td className="px-4 py-3 text-right text-black">{r.itemCount}</td>
                       <td className="px-4 py-3">
                         <Badge status={r.status} />

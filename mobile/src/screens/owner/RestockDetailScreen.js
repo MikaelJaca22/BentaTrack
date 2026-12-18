@@ -2,7 +2,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, TextInput } from 'react-native';
 import { Check, AlertTriangle, RefreshCw } from 'lucide-react-native';
 import client, { extractError } from '../../api/client.js';
-import { formatDateTime } from '../../config.js';
 import { useToast } from '../../components/Toast.js';
 import Button from '../../components/Button.js';
 import Badge from '../../components/Badge.js';
@@ -11,6 +10,7 @@ import GlassSurface from '../../components/GlassSurface.js';
 import ScreenScroll from '../../components/ScreenScroll.js';
 import Sheet from '../../components/Sheet.js';
 import SupplierPicker from '../../components/SupplierPicker.js';
+import RequestHistory from '../../components/RequestHistory.js';
 import OnBgText from '../../components/OnBgText.js';
 import { SkeletonList } from '../../components/Skeleton.js';
 import { GLASS } from '../../theme.js';
@@ -129,15 +129,26 @@ export default function RestockDetailScreen({ route, navigation }) {
 
   const canVerify = data.status === 'delivered';
   const canResend = data.status === 'declined';
-
-  const detailRows = [
-    ['Store Owner', data.storeOwner.name],
-    ['Supplier', data.supplier.name],
-    ['Created', formatDateTime(data.createdAt)],
-    ...(data.acceptedAt ? [['Accepted', formatDateTime(data.acceptedAt)]] : []),
-    ...(data.note ? [['Note', data.note]] : []),
-    ...(data.declineReason ? [['Declined reason', data.declineReason]] : []),
-  ];
+  const historyActions = canVerify
+    ? [
+        {
+          key: 'verify',
+          label: 'Verify & Confirm',
+          variant: 'primary',
+          icon: Check,
+          onPress: () => openMode('verify'),
+          disabled: busy,
+        },
+        {
+          key: 'discrepancy',
+          label: 'Report Discrepancy',
+          variant: 'secondary',
+          icon: AlertTriangle,
+          onPress: () => openMode('discrepancy'),
+          disabled: busy,
+        },
+      ]
+    : [];
 
   return (
     <ScreenScroll>
@@ -145,26 +156,6 @@ export default function RestockDetailScreen({ route, navigation }) {
         <OnBgText className="text-base font-semibold">Request #{data.id}</OnBgText>
         <Badge status={data.status} />
       </View>
-
-      <GlassSurface className="mb-3 w-full">
-        <View className="flex-row items-center border-b border-white/50 px-4 py-2">
-          <Text style={{ width: 110 }} className="text-xs font-semibold text-gray600">
-            Field
-          </Text>
-          <Text className="flex-1 text-xs font-semibold text-gray600">Details</Text>
-        </View>
-        {detailRows.map(([label, value], i) => (
-          <View
-            key={label}
-            className={`flex-row items-start px-4 py-2 ${i > 0 ? 'border-t border-white/40' : ''}`}
-          >
-            <Text style={{ width: 110 }} className="text-sm font-medium text-ink">
-              {label}
-            </Text>
-            <Text className="min-w-0 flex-1 text-sm text-ink">{value}</Text>
-          </View>
-        ))}
-      </GlassSurface>
 
       <GlassSurface variant="transparent" className="mb-3 w-full">
         <View className="flex-row items-center border-b border-white/50 px-4 py-2">
@@ -203,60 +194,17 @@ export default function RestockDetailScreen({ route, navigation }) {
         ))}
       </GlassSurface>
 
-      {canVerify ? (
-        <GlassSurface className="mb-3 w-full" borderColor="#000000" innerClassName="border-2">
-          <View className="p-4">
-            <Text className="mb-1 text-sm font-semibold text-ink">Store verifies delivery?</Text>
-            <Text className="mb-3 text-xs text-gray600">
-              Enter quantity received per item. If every item matches delivered, confirm. Otherwise report a discrepancy.
-            </Text>
-            <View className="flex-row gap-2">
-              <Button icon={Check} onPress={() => openMode('verify')} className="flex-1">
-                Verify
-              </Button>
-              <Button variant="secondary" icon={AlertTriangle} onPress={() => openMode('discrepancy')} className="flex-1">
-                Discrepancy
-              </Button>
-            </View>
-          </View>
-        </GlassSurface>
-      ) : null}
-
       {canResend ? (
         <Button variant="secondary" icon={RefreshCw} onPress={openResend} className="mb-3">
           Resend to another supplier
         </Button>
       ) : null}
 
-      <GlassSurface className="w-full">
-        <Text className="px-4 pt-3 text-xs font-medium text-gray600">History</Text>
-        <View className="flex-row items-center border-b border-white/50 px-4 pb-2 pt-1">
-          <Text style={{ width: 92 }} className="text-xs font-semibold text-gray600">
-            Date
-          </Text>
-          <Text className="min-w-0 flex-1 px-1 text-xs font-semibold text-gray600">Actor / Event</Text>
-          <Text className="min-w-0 flex-1 text-xs font-semibold text-gray600">Message</Text>
-        </View>
-        {data.events.map((e, i) => (
-          <View
-            key={String(e.id)}
-            className={`flex-row items-start px-4 py-2.5 ${i > 0 ? 'border-t border-white/40' : ''}`}
-          >
-            <Text style={{ width: 92 }} className="text-[11px] leading-tight text-gray600" numberOfLines={2}>
-              {formatDateTime(e.createdAt)}
-            </Text>
-            <View className="min-w-0 flex-1 px-1">
-              <Text className="text-xs text-ink" numberOfLines={2}>
-                {e.actorName}
-              </Text>
-              <Text className="text-[11px] font-medium text-gray600" numberOfLines={2}>
-                {e.eventType}
-              </Text>
-            </View>
-            <Text className="min-w-0 flex-1 text-xs text-gray600">{e.message || '—'}</Text>
-          </View>
-        ))}
-      </GlassSurface>
+      <RequestHistory
+        data={data}
+        actions={historyActions}
+        showTitle={false}
+      />
 
       {/* Verify / Discrepancy sheet */}
       <Sheet

@@ -19,6 +19,8 @@ import Button from '../../components/Button.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ProductImage from '../../components/ProductImage.jsx';
 import Modal from '../../components/Modal.jsx';
+import ReceiptCard from '../../components/ReceiptCard.jsx';
+import ReceiptPopup from '../../components/ReceiptPopup.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
 import useRefreshOnTabActivate from '../../hooks/useRefreshOnTabActivate.js';
 
@@ -47,6 +49,8 @@ export default function NewSale() {
   const [tendered, setTendered] = useState('');
   const [busy, setBusy] = useState(false);
   const [saleResult, setSaleResult] = useState(null); // receipt after commit
+  // Receipt popup opened by the "View Receipt" button on the result panel.
+  const [receiptOpen, setReceiptOpen] = useState(false);
 
   async function loadProducts() {
     try {
@@ -197,19 +201,6 @@ export default function NewSale() {
     setQtyText(String(next));
   }
 
-  function setQty(id, qty) {
-    setCart((prev) => {
-      const line = prev.find((c) => c.product.id === id);
-      if (!line) return prev;
-      if (qty > line.product.stockQty) {
-        toast.error(`Only ${line.product.stockQty} in stock`);
-        qty = line.product.stockQty;
-      }
-      if (qty <= 0) return prev.filter((c) => c.product.id !== id);
-      return prev.map((c) => (c.product.id === id ? { ...c, quantity: qty } : c));
-    });
-  }
-
   function removeLine(id) {
     setCart((prev) => prev.filter((c) => c.product.id !== id));
   }
@@ -277,6 +268,7 @@ export default function NewSale() {
     setCart([]);
     setTendered('');
     setSaleResult(null);
+    setReceiptOpen(false);
     setStep('search');
   }
 
@@ -284,6 +276,7 @@ export default function NewSale() {
   if (saleResult) {
     const low = saleResult.lowStock || [];
     return (
+      <>
       <div className="space-y-5">
         <div className="glass border rounded-xl p-5">
           <div className="flex items-center gap-2 text-black">
@@ -295,10 +288,7 @@ export default function NewSale() {
             {formatMoney(saleResult.sale.total)}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button
-              variant="secondary"
-              onClick={() => navigate(`/owner/receipt/${saleResult.sale.id}`)}
-            >
+            <Button variant="secondary" onClick={() => setReceiptOpen(true)}>
               View Receipt
             </Button>
             <Button variant="ghost" onClick={startOver}>
@@ -356,6 +346,19 @@ export default function NewSale() {
           </div>
         )}
       </div>
+
+      {/* Print-only copy outside the modal so window.print() is not clipped by
+          the modal's fixed/scrollable container. */}
+      <div className="hidden print:block">
+        <ReceiptCard data={saleResult} className="print-area print-center" />
+      </div>
+
+      <ReceiptPopup
+        open={receiptOpen}
+        onClose={() => setReceiptOpen(false)}
+        data={saleResult}
+      />
+      </>
     );
   }
 
@@ -568,12 +571,7 @@ export default function NewSale() {
             />
           ) : (
             <>
-              <SalesTable
-                groups={groupedCart}
-                editable
-                onSetQty={setQty}
-                onRemove={removeLine}
-              />
+              <SalesTable groups={groupedCart} editable onRemove={removeLine} />
               <div className="flex gap-2">
                 <Button variant="secondary" onClick={() => setStep('search')}>
                   More Items
@@ -823,9 +821,10 @@ function groupByCategory(entries, getProduct) {
 }
 
 // The sale being built, as one table per category with a subtotal under each.
-// Editable (Review step) shows quantity steppers and a remove button;
-// read-only (Payment step) just lists quantities and amounts.
-function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
+// Editable (Review step) shows a remove button (quantities are set in the
+// product quantity modal); read-only (Payment step) just lists quantities
+// and amounts.
+function SalesTable({ groups, editable = false, onRemove }) {
   return (
     <div className="space-y-4">
       {groups.map(({ category, items, subtotal }) => (
@@ -844,7 +843,9 @@ function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
                     <th className="px-3 py-2 font-semibold">Product</th>
                     <th className="px-3 py-2 font-semibold">Category</th>
                     <th className="px-3 py-2 font-semibold text-right">Price</th>
-                    <th className="px-3 py-2 font-semibold text-center">Qty</th>
+                    {!editable && (
+                      <th className="px-3 py-2 font-semibold text-center">Qty</th>
+                    )}
                     <th className="px-3 py-2 font-semibold text-right">Amount</th>
                     {editable && (
                       <th className="px-3 py-2">
@@ -880,30 +881,11 @@ function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
                       <td className="px-3 py-2 text-right text-black whitespace-nowrap">
                         {formatMoney(c.product.price)}
                       </td>
-                      <td className="px-3 py-2">
-                        {editable ? (
-                          <div className="flex items-center justify-center gap-2">
-                            <button
-                              onClick={() => onSetQty(c.product.id, c.quantity - 1)}
-                              className="inline-flex items-center justify-center p-2 rounded-lg border border-black touch-target"
-                              aria-label={`Decrease ${c.product.name}`}
-                            >
-                              <Minus size={14} strokeWidth={1.5}  color="#DC2626" />
-                            </button>
-                            <span className="w-8 text-center font-medium">{c.quantity}</span>
-                            <button
-                              onClick={() => onSetQty(c.product.id, c.quantity + 1)}
-                              disabled={c.quantity >= c.product.stockQty}
-                              className="inline-flex items-center justify-center p-2 rounded-lg border border-black disabled:opacity-40 touch-target"
-                              aria-label={`Increase ${c.product.name}`}
-                            >
-                              <SquarePlus size={14} strokeWidth={1.5}  color="#16A34A" />
-                            </button>
-                          </div>
-                        ) : (
+                      {!editable && (
+                        <td className="px-3 py-2">
                           <p className="text-center text-black">{c.quantity}</p>
-                        )}
-                      </td>
+                        </td>
+                      )}
                       <td className="px-3 py-2 text-right font-semibold text-black whitespace-nowrap">
                         {formatMoney(c.product.price * c.quantity)}
                       </td>

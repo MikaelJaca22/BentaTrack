@@ -55,37 +55,19 @@
   box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
 }
 
-/* Shared store-photo backdrop for both dashboards. The photo shows in full
-   color, blurred (4px, the same as the login page's left panel in
-   AuthLayout) and overscanned by 8px so the blur doesn't leak transparent
-   edges. The blur lives on a ::before layer so the content itself stays
-   sharp. */
+/* Authenticated app shell (store owner and supplier): plain white page. */
 .screen-bg {
   position: relative;
   isolation: isolate;
   overflow-x: hidden;
   overflow-x: clip;
-  background-color: #f5f5f5;
+  background-color: #ffffff;
 }
 
-.screen-bg::before {
-  content: '';
-  position: absolute;
-  inset: -8px;
-  z-index: -1;
-  background-image: url('/storefront-bg.png');
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
-  filter: blur(4px);
-}
-
-/* Labels that sit directly on the backdrop (for example the category
-   headings on New Sale) use white text with a soft dark halo so they stay
-   legible over the full-color blurred photo. */
+/* Text sitting directly on the page uses plain dark ink on white. */
 .text-on-bg {
-  color: #ffffff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 10px rgba(0, 0, 0, 0.35);
+  color: #0a0a0a;
+  text-shadow: none;
 }
 
 /* Hover transitions for every button (elements without Tailwind transition-*
@@ -134,7 +116,7 @@ body,
 
 body {
   margin: 0;
-  background-color: #f5f5f5;
+  background-color: #ffffff;
   color: #0a0a0a;
   -webkit-font-smoothing: antialiased;
 }

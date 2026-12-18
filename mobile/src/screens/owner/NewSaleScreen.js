@@ -26,6 +26,7 @@ import ScreenScroll from '../../components/ScreenScroll.js';
 import SearchField from '../../components/SearchField.js';
 import EmptyState from '../../components/EmptyState.js';
 import OnBgText from '../../components/OnBgText.js';
+import ReceiptPopup from '../../components/ReceiptPopup.js';
 import { SkeletonList } from '../../components/Skeleton.js';
 import { useTabBarVisibility } from '../../context/TabBarVisibilityContext.js';
 import { useResponsive } from '../../theme.js';
@@ -71,6 +72,8 @@ export default function NewSaleScreen() {
   const [tendered, setTendered] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
+  // Receipt popup opened by the "View Receipt" button on the result panel.
+  const [receiptOpen, setReceiptOpen] = useState(false);
   const showCartBar = step === 'search' && !result && cart.length > 0;
 
   async function loadProducts() {
@@ -253,17 +256,8 @@ export default function NewSaleScreen() {
     setQtyText(String(next));
   }
 
-  function setQty(id, qty) {
-    setCart((prev) => {
-      const line = prev.find((c) => c.product.id === id);
-      if (!line) return prev;
-      if (qty > line.product.stockQty) {
-        toast.error(`Only ${line.product.stockQty} in stock`);
-        qty = line.product.stockQty;
-      }
-      if (qty <= 0) return prev.filter((c) => c.product.id !== id);
-      return prev.map((c) => (c.product.id === id ? { ...c, quantity: qty } : c));
-    });
+  function removeLine(id) {
+    setCart((prev) => prev.filter((c) => c.product.id !== id));
   }
 
   const grandTotal = useMemo(() => cart.reduce((s, c) => s + c.product.price * c.quantity, 0), [cart]);
@@ -314,6 +308,7 @@ export default function NewSaleScreen() {
     setCart([]);
     setTendered('');
     setResult(null);
+    setReceiptOpen(false);
     setStep('search');
   }
 
@@ -340,7 +335,7 @@ export default function NewSaleScreen() {
                   <Button
                     variant="secondary"
                     className={stackActions ? 'w-full' : 'flex-1'}
-                    onPress={() => navigation.navigate('Receipt', { id: result.sale.id })}
+                    onPress={() => setReceiptOpen(true)}
                   >
                     View Receipt
                   </Button>
@@ -595,8 +590,7 @@ export default function NewSaleScreen() {
                     <SalesTable
                       groups={groupedCart}
                       editable
-                      onSetQty={setQty}
-                      onRemove={(id) => setQty(id, 0)}
+                      onRemove={removeLine}
                     />
                     <View className={stackActions ? 'mt-4 gap-2' : 'mt-4 flex-row gap-2'}>
                       <Button
@@ -915,6 +909,13 @@ export default function NewSaleScreen() {
           </View>
         ) : null}
       </Sheet>
+
+      {/* Receipt popup opened from the result panel's "View Receipt" button. */}
+      <ReceiptPopup
+        visible={receiptOpen}
+        onClose={() => setReceiptOpen(false)}
+        data={result}
+      />
     </View>
   );
 }
@@ -941,17 +942,15 @@ function groupByCategory(entries, getProduct) {
 }
 
 // The sale being built, as one table per category with a subtotal under each.
-// Editable (Review step) shows quantity steppers and a remove button;
-// read-only (Payment step) just lists quantities and amounts.
-function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
+// Editable (Review step) shows a remove button (quantities are set in the
+// product quantity sheet); read-only (Payment step) just lists quantities
+// and amounts.
+function SalesTable({ groups, editable = false, onRemove }) {
   const { width } = useResponsive();
   const compact = width < 400;
-  const qtyW = editable ? (compact ? 84 : 100) : 44;
+  const qtyW = 44;
   const amountW = compact ? 64 : 76;
   const trashW = 34;
-  const stepBtn = `rounded-lg border border-black bg-white/85 ${
-    compact ? 'p-1.5' : 'p-2'
-  }`;
 
   return (
     <View className="gap-4">
@@ -966,12 +965,14 @@ function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
           <GlassSurface className="w-full">
             <View className="flex-row items-center border-b border-white/50 px-3 py-2">
               <Text className="flex-1 text-xs font-semibold text-gray600">Product</Text>
-              <Text
-                style={{ width: qtyW }}
-                className="text-center text-xs font-semibold text-gray600"
-              >
-                Qty
-              </Text>
+              {!editable ? (
+                <Text
+                  style={{ width: qtyW }}
+                  className="text-center text-xs font-semibold text-gray600"
+                >
+                  Qty
+                </Text>
+              ) : null}
               <Text
                 style={{ width: amountW }}
                 className="text-right text-xs font-semibold text-gray600"
@@ -1003,33 +1004,11 @@ function SalesTable({ groups, editable = false, onSetQty, onRemove }) {
                     </Text>
                   </View>
                 </View>
-                {editable ? (
-                  <View style={{ width: qtyW }} className="flex-row items-center justify-center">
-                    <Pressable
-                      onPress={() => onSetQty(c.product.id, c.quantity - 1)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Decrease ${c.product.name}`}
-                      className={stepBtn}
-                    >
-                      <Minus size={14} color="#DC2626"  />
-                    </Pressable>
-                    <Text className={`${compact ? 'w-6 text-xs' : 'w-7 text-sm'} text-center font-medium`}>
-                      {c.quantity}
-                    </Text>
-                    <Pressable
-                      onPress={() => onSetQty(c.product.id, c.quantity + 1)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Increase ${c.product.name}`}
-                      className={stepBtn}
-                    >
-                      <Plus size={14} color="#16A34A"  />
-                    </Pressable>
-                  </View>
-                ) : (
+                {!editable ? (
                   <Text style={{ width: qtyW }} className="text-center text-sm text-ink">
                     {c.quantity}
                   </Text>
-                )}
+                ) : null}
                 <Text
                   style={{ width: amountW }}
                   className="text-right text-sm font-semibold text-ink"
